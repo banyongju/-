@@ -1031,10 +1031,24 @@ function hurt(b,d){
     // 이름을도무지뭔지모르겠는년: 맞을수록 점점 피폐해지는 대사, 체력(300 기준)이 많이 깎이면 결국 자폭
     const mhp=b.maxHp||300,t1=mhp*0.6,t2=mhp*0.3,t3=mhp*0.15;
     if(b.hp<=t3){
-      fl.push({x:b.x,y:b.y-b.r-16,o:b,life:1.2,t:'...더는 못참아!!',col:'#ff5a4a'});
-      burst(b.x,b.y,'#ff5a4a',40,340);burst(b.x,b.y,'#ffe08a',30,300);shk=Math.max(shk,.6);sfx('ko');
-      for(const o of balls){if(o===b||o.dummy||!o.alive)continue;if(Math.hypot(o.x-b.x,o.y-b.y)<b.r+70)hurt(o,60);}
-      b.hp=0;b.alive=false;burst(b.x,b.y,b.c,36,300);
+      // 존나 큰 자폭: 화면이 크게 흔들리고, 겹겹이 폭발+핏빛 파편이 사방으로 튀며
+      // 맵 위 모든 애들(자기 자신 제외)의 체력이 1로 깎인다(1 밑으로는 절대 안 내려감 = 죽이진 않음)
+      fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1.4,t:'...더는 못참아!!!',col:'#ff2a2a'});
+      burst(b.x,b.y,'#ffffff',24,420);
+      burst(b.x,b.y,'#ff5a4a',60,380);
+      burst(b.x,b.y,'#ffe08a',50,320);
+      burst(b.x,b.y,'#8b0000',70,260);
+      burst(b.x,b.y,'#4a0000',40,160);
+      shk=1.8;sfx('ko');sfx('ult');
+      for(const o of balls){
+        if(o===b||o.dummy||!o.alive)continue;
+        const lost=Math.max(0,o.hp-1);
+        o.hp=Math.min(o.hp,1);o.flash=.3;
+        burst(o.x,o.y,'#b80000',18,220);
+        burst(o.x,o.y,'#ff2a2a',10,150);
+        if(lost>0)fl.push({x:o.x,y:o.y-o.r,life:.8,t:'-'+(+lost.toFixed(1)),col:'#b80000'});
+      }
+      b.hp=0;b.alive=false;burst(b.x,b.y,b.c,50,340);
       return;
     }
     let msg;
