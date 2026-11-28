@@ -1089,31 +1089,42 @@ function hurt(b,d){
     if(b.hp<=t3){
       // 존나 큰 자폭: 화면이 크게 흔들리고, 겹겹이 폭발+핏빛 파편이 사방으로 튀며
       // 맵 위 모든 애들(자기 자신 제외)의 체력이 1로 깎인다(1 밑으로는 절대 안 내려감 = 죽이진 않음)
-      fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1.4,t:'...더는 못참아!!!',col:'#ff2a2a'});
+      const boomMsgs=['...더는 못참아!!!','그만...그만해!!!','다 같이 죽자!!!','끝까지 간다!!!'];
+      fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1.4,t:boomMsgs[Math.floor(Math.random()*boomMsgs.length)],col:'#ff2a2a'});
       burst(b.x,b.y,'#ffffff',24,420);
       burst(b.x,b.y,'#ff5a4a',60,380);
       burst(b.x,b.y,'#ffe08a',50,320);
-      burst(b.x,b.y,'#8b0000',70,260);
-      burst(b.x,b.y,'#4a0000',40,160);
+      burst(b.x,b.y,'#8b0000',140,320);
+      burst(b.x,b.y,'#b80000',120,260);
+      burst(b.x,b.y,'#4a0000',90,200);
+      burst(b.x,b.y,'#ff2a2a',60,440);
       shk=1.8;sfx('ko');sfx('ult');
       shrooms.push({x:b.x,y:b.y,life:1.7,maxLife:1.7});
-      for(let i=0;i<10;i++)bloodStains.push(mkBloodStain(b.x+(Math.random()-.5)*b.r*3,b.y+(Math.random()-.5)*b.r*3,6+Math.random()*16));
+      for(let i=0;i<22;i++)bloodStains.push(mkBloodStain(b.x+(Math.random()-.5)*b.r*4.5,b.y+(Math.random()-.5)*b.r*4.5,8+Math.random()*22));
       for(const o of balls){
         if(o===b||o.dummy||!o.alive)continue;
         const lost=Math.max(0,o.hp-1);
         o.hp=Math.min(o.hp,1);o.flash=.3;
-        burst(o.x,o.y,'#b80000',18,220);
-        burst(o.x,o.y,'#ff2a2a',10,150);
+        burst(o.x,o.y,'#b80000',40,280);
+        burst(o.x,o.y,'#8b0000',30,220);
+        burst(o.x,o.y,'#ff2a2a',22,180);
         if(lost>0)fl.push({x:o.x,y:o.y-o.r,life:.8,t:'-'+(+lost.toFixed(1)),col:'#b80000'});
-        for(let i=0;i<5;i++)bloodStains.push(mkBloodStain(o.x+(Math.random()-.5)*o.r*2.5,o.y+(Math.random()-.5)*o.r*2.5,4+Math.random()*10));
+        for(let i=0;i<10;i++)bloodStains.push(mkBloodStain(o.x+(Math.random()-.5)*o.r*3.5,o.y+(Math.random()-.5)*o.r*3.5,5+Math.random()*14));
       }
       b.hp=0;b.alive=false;burst(b.x,b.y,b.c,50,340);
       return;
     }
     let msg;
-    if(b.hp<=t2)msg='그래...차라리 죽여...';
-    else if(b.hp<=t1)msg='시발시발시발시발!!!!';
-    else msg=Math.random()<.5?'아파...왜이러는거야...?':'흑...괴로워 그만해..!';
+    if(b.hp<=t2){
+      const m2=['그래...차라리 죽여...','제발...끝내줘...','더 못 버티겠어...','이러다 죽겠어...'];
+      msg=m2[Math.floor(Math.random()*m2.length)];
+    }else if(b.hp<=t1){
+      const m1=['시발시발시발시발!!!!','아 진짜 뭐야!!!','존나 아프다고!!!','그만 좀 하라고!!!'];
+      msg=m1[Math.floor(Math.random()*m1.length)];
+    }else{
+      const m0=['아파...왜이러는거야...?','흑...괴로워 그만해..!','으으...아파...','왜 자꾸 때려...'];
+      msg=m0[Math.floor(Math.random()*m0.length)];
+    }
     fl.push({x:b.x,y:b.y-b.r-16,o:b,life:1.1,t:msg,col:'#aee0f5'});
   }
   if(b.hp<=0){
