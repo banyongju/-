@@ -1802,7 +1802,7 @@ function drawBull(b){
   const now=performance.now(),dw=b.r*4.6,k=dw/240,dh=320*k,X0=b.x-dw/2,Y0=b.y-b.r*.35-dh*.84+Math.sin(now/500)*3;
   if(!b.hd){b.hd=[0,1].map(i=>({x:i?160:80,y:285,tx:i?160:80,ty:285,next:0,rot:0,trot:0}));b.hdT=now;b.poseT=(now-dkT0)/1000;}
   const rdt=Math.min(.1,(now-b.hdT)/1000);b.hdT=now;
-  const poseSpd=(b.grab&&(b.grab.phase==='flail'||b.grab.phase==='spin'))?2:1; // 필살기: 포즈 애니메이션 2배속
+  const poseSpd=(b.grab&&(b.grab.phase==='flail'||b.grab.phase==='spin'))?4:1; // 필살기: 포즈 애니메이션 4배속
   const dt=rdt*poseSpd;
   b.poseT=(b.poseT||0)+dt;
   ctx.drawImage(bullBody,X0,Y0,dw,dh);
