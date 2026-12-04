@@ -1243,8 +1243,9 @@ function step(dt){
     if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy);b.wb=(b.wb||0)+1;sfx('bounce');}
     if(b.y>H-b.r){b.y=H-b.r;b.vy=-Math.abs(b.vy);b.wb=(b.wb||0)+1;sfx('bounce');}
     if(b.dkThrown&&(b.wb||0)>b.dkThrownWb){
-      // DK웨스트 필살기: 빙빙 돌려 던진 적이 벽에 튕기는 순간 충격 피해
+      // DK웨스트 필살기: 빙빙 돌려 던진 적이 벽에 튕기는 순간 충격 피해 + 평범한 벽 튕김보다 더 세고 빠르게 튕겨나감
       b.dkThrown=false;hurt(b,45);b.stun=Math.max(b.stun||0,.6);
+      b.vx*=1.7;b.vy*=1.7;
       burst(b.x,b.y,'#ff3b1f',30,380);shk=Math.max(shk,.5);
       fl.push({x:b.x,y:b.y-b.r-16,life:.8,t:'쾅!! 벽 충돌',col:'#ff3b1f'});sfx('ko');
     }
@@ -1814,7 +1815,16 @@ function drawBull(b){
   b.poseT=(b.poseT||0)+dt;
   ctx.drawImage(bullBody,X0,Y0,dw,dh);
   const slot=Math.floor(b.poseT/2);
-  if(b.slotN!==slot){b.slotN=slot;let np;do{np=Math.floor(Math.random()*BPOSE.length)}while(np===b.pose);b.pose=np;}
+  if(b.slotN!==slot){
+    b.slotN=slot;
+    // 포즈가 랜덤으로 같은 게 연달아/자주 나오는 느낌을 줄이려고, 전체 포즈를 한 번씩 다 쓴 뒤에만 다시 섞는 '가방' 방식 사용
+    if(!b.poseBag||!b.poseBag.length){
+      b.poseBag=BPOSE.map((_,idx)=>idx);
+      for(let s=b.poseBag.length-1;s>0;s--){const r=Math.floor(Math.random()*(s+1));[b.poseBag[s],b.poseBag[r]]=[b.poseBag[r],b.poseBag[s]];}
+      if(b.poseBag[0]===b.pose){const s=b.poseBag.length-1;[b.poseBag[0],b.poseBag[s]]=[b.poseBag[s],b.poseBag[0]];} // 방금 쓴 포즈가 바로 또 나오는 것만 방지
+    }
+    b.pose=b.poseBag.shift();
+  }
   b.hd.forEach((h,i)=>{
     const P=BPOSE[b.pose][i];
     if(!(b.grab&&b.grab.phase==='spin'&&b.grab.handIdx===i)){h.tx=P[0];h.ty=P[1];h.trot=P[2];} // 잡은 손은 풍차 돌리는 동안 포즈를 안 바꾸고 그대로 붙잡고 있음
