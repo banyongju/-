@@ -1414,7 +1414,7 @@ function step(dt){
         else{b.pw=performance.now()+4000;fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1.3,t:'강화 손바닥!',col:'#ff7a2f'});shk=.3;}}}
     if(b.grab){
       const gt=(performance.now()-b.grab.t0)/1000;
-      hold=true;b.vx*=.9;b.vy*=.9;
+      // DK 본체는 필살기 중에도 제자리에 멈추지 않고 평소처럼 계속 움직인다
       if(b.grab.phase==='flail'){
         if(!b.grab.target&&gt>=1.1){ // 2배속 포즈가 최소 한 바퀴(1초) 눈에 보이고 나서야 잡을 수 있음
           // 그림자(불맨)의 실제 손바닥 위치에 적이 닿으면 잡는다(손 위치 정보가 아직 없으면 몸 근처로 대체)
