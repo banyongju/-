@@ -1595,7 +1595,7 @@ function spawnClones(b){
   const an=Math.random()*6.283;
   for(let i=0;i<5;i++){
     if(b.cl[i]&&b.cl[i].alive)continue;
-    const a=an+i*1.2566,c={id:20+i+b.team*10,x:b.x+Math.cos(a)*50,y:b.y+Math.sin(a)*50,vx:Math.cos(a)*320,vy:Math.sin(a)*320,r:20,hp:120,c:b.c,t:0,len:0,dmg:0,cap:0,spin:0,ang:0,flash:0,alive:true,name:'',skill:'seq',g:.2+Math.random()*.6,boost:0,img:FACES[i],treasure:false,show:null,seq:['lor','jam','sky'],si:i%3,ult:999,p:b.p,team:b.team,clone:true,own:b};
+    const a=an+i*1.2566,c={id:20+i+b.team*10,x:b.x+Math.cos(a)*50,y:b.y+Math.sin(a)*50,vx:Math.cos(a)*320,vy:Math.sin(a)*320,r:20,hp:120,c:b.c,t:0,len:0,dmg:0,cap:0,spin:0,ang:0,flash:0,alive:true,name:'',skill:'seq',g:.2+Math.random()*.6,boost:0,img:FACES[i],treasure:false,show:null,seq:['lor','jam','sky','buff','shield'],si:i%5,ult:999,p:b.p,team:b.team,clone:true,own:b};
     b.cl[i]=c;balls.push(c);
   }
 }
