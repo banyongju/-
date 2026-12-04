@@ -1431,7 +1431,7 @@ function step(dt){
             if(caught){b.grab.target=o;b.grab.phase='spin';b.grab.spinT0=performance.now();o.stun=0;burst(o.x,o.y,'#ff7a2f',20,260);fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1,t:'잡았다!',col:'#ff4f2f'});shk=.4;break;}
           }
         }
-        if(gt>=2.2&&!b.grab.target){b.grab=null;}
+        // 한 명이라도 잡힐 때까지 시간제한 없이 계속 2배속 포즈를 유지한다(타임아웃으로 풀리지 않음)
       }else if(b.grab.phase==='spin'){
         const T=b.grab.target;
         if(!T||!T.alive){b.grab=null;}
