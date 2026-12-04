@@ -112,7 +112,7 @@ const WN=['검','창','단검'];
 const CFG=[{len:48,dmg:5,spin:3.2,cap:110},{len:72,dmg:5,spin:2.4,cap:130},{len:30,dmg:5,spin:5.6,cap:80}];
 let shk=0;
 let shatterFx=null;
-let proj=[];let kwaves=[];
+let proj=[];let kwaves=[];let gifts=[];
 let gfields=[];
 let items=[],itemSpawnT=3;
 const ITEM_TYPES=[
@@ -983,7 +983,7 @@ function reset(){
     if(practice&&!raidMode&&slot===1){b.dummy=true;b.skill=null;b.name='루아녹스';b.img=ruaImg;b.x=430;b.y=300;b.vx=b.vy=0;}
     if(c===25&&!b.dummy&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
     return b});
-  stopSlice();parts=[];fl=[];proj=[];kwaves=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];bloodStains=[];shrooms=[];deathBooms=[];freezeT=0;buildUI();
+  stopSlice();parts=[];fl=[];proj=[];kwaves=[];gifts=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];bloodStains=[];shrooms=[];deathBooms=[];freezeT=0;buildUI();
   try{fuSrc&&fuSrc.stop()}catch(e){}fuSrc=null;
   dkT0=performance.now();
   if(balls.some(x=>x.name==='DK웨스트'&&!x.dummy))playDK();
@@ -1205,7 +1205,7 @@ function step(dt){
   proj=proj.filter(q=>q.life>0&&q.x>-20&&q.x<W+20&&q.y>-20&&q.y<H+20);
   for(const gf of gfields){gf.life-=dt;for(const o of balls){if(!o.alive||o.team===gf.team||air(o))continue;if(Math.hypot(o.x-gf.x,o.y-gf.y)<gf.r+o.r)o.slowT=Math.max(o.slowT||0,.25);}}
   gfields=gfields.filter(gf=>gf.life>0);
-  wpStep(dt);camFxStep(dt);biaFxStep(dt);fireFbStep(dt);bpelStep(dt);ppeunProjStep(dt);itemsStep(dt);banyongThrowsStep(dt);banyongPetsStep(dt);banyongBulletsStep(dt);kingcarCombsStep(dt);jamesThrowsStep(dt);kwaveStep(dt);
+  wpStep(dt);camFxStep(dt);biaFxStep(dt);fireFbStep(dt);bpelStep(dt);ppeunProjStep(dt);itemsStep(dt);banyongThrowsStep(dt);banyongPetsStep(dt);banyongBulletsStep(dt);kingcarCombsStep(dt);jamesThrowsStep(dt);kwaveStep(dt);giftStep(dt);
   for(const k in cd){cd[k]-=dt;if(cd[k]<=0)delete cd[k];}
   for(const b of balls){
     if(!b.alive)continue;
@@ -4408,7 +4408,7 @@ function kayStep(b,dt){
         name:pick.name,skill:null,g:0,boost:0,
         img:pick.img,shadowImg:null,treasure:false,freeform:false,animFrames:null,
         show:null,seq:null,si:0,ult:999,dmgMul:1,p:b.team,team:b.team,isBoss:false,
-        kayPet:true,owner:b,mega:false,megaT:pick.name==='귀뚤이'?KAY_MEGA_DELAY:-1,regenT:0,waveT:0};
+        kayPet:true,owner:b,mega:false,megaT:pick.name==='귀뚤이'?KAY_MEGA_DELAY:-1,regenT:0,waveT:0,atkT:0,dashT:0};
       balls.push(pet);b.pet=pet;
       burst(pet.x,pet.y,'#7ad0ff',16,220);
     }
@@ -4437,6 +4437,64 @@ function kayStep(b,dt){
         kwaves.push({x:p.x,y:p.y,team:p.team,t0:performance.now(),dmg:9*(p.dmgMul||1),hit:new Set()});
         playKricketune();
         fl.push({x:p.x,y:p.y-p.r-14,o:p,life:.8,t:'음파 공격!',col:'#ffb14a'});
+      }
+    }
+    // 새싹이: 주기적으로 발밑에 덩굴 장판을 깔아 밟은 적을 느리게 한다
+    else if(p.name==='새싹이'){
+      p.atkT=(p.atkT||0)+dt;
+      if(p.atkT>=4){p.atkT=0;
+        gfields.push({x:p.x,y:p.y,r:70,life:2.2,team:p.team});
+        fl.push({x:p.x,y:p.y-p.r-14,o:p,life:.8,t:'덩굴 소환!',col:'#6fe36f'});
+        burst(p.x,p.y,'#6fe36f',14,180);
+      }
+    }
+    // 노목이: 주기적으로 가까운 적에게 선물상자를 투척 - 맞으면 랜덤 효과(폭발/상대 체력회복 등 복불복)
+    else if(p.name==='노목이'){
+      p.atkT=(p.atkT||0)+dt;
+      if(p.atkT>=3){
+        const T=nearest(p);
+        if(T){p.atkT=0;
+          const dx=T.x-p.x,dy=T.y-p.y,d=Math.hypot(dx,dy)||1;
+          gifts.push({x:p.x+dx/d*(p.r+8),y:p.y+dy/d*(p.r+8),vx:dx/d*300,vy:dy/d*300,life:2,team:p.team,dmgMul:p.dmgMul||1,owner:p});
+          fl.push({x:p.x,y:p.y-p.r-14,o:p,life:.8,t:'선물상자 투척!',col:'#ff6a6a'});
+        }
+      }
+    }
+    // 동덕이: 가까운 적에게 주기적으로 돌진해 뿔로 들이받는다
+    else if(p.name==='동덕이'){
+      if(p.dashT>0){p.dashT-=dt;if(p.dashT<=0)p.boost=0;}
+      else{
+        p.atkT=(p.atkT||0)+dt;
+        if(p.atkT>=2.6){
+          const T=nearest(p);
+          if(T){const d=Math.hypot(T.x-p.x,T.y-p.y)||1;
+            if(d<220){p.atkT=0;p.dashT=.3;p.boost=1;
+              const ux=(T.x-p.x)/d,uy=(T.y-p.y)/d;
+              p.vx=ux*560;p.vy=uy*560;
+              if(d<p.r+T.r+36){hurt(T,10*(p.dmgMul||1));T.vx+=ux*320;T.vy+=uy*320;burst(T.x,T.y,'#8a7a5a',14,230);}
+              fl.push({x:p.x,y:p.y-p.r-14,o:p,life:.8,t:'뿔 공격!',col:'#c9a86a'});
+            }
+          }
+        }
+      }
+    }
+    // 비똥이: 주기적으로 지금까지 등장한 캐릭터 중 하나를 랜덤으로 그려서(스케치) 아주 약하게 소환
+    else if(p.name==='비똥이'){
+      if(p.sketchT===undefined)p.sketchT=0;
+      if(!p.sketch||!p.sketch.alive){
+        p.sketchT-=dt;
+        if(p.sketchT<=0){
+          const pool=ROSTER.filter(i=>i!==26);
+          const idx=pool[Math.floor(Math.random()*pool.length)];
+          const sk=mk(idx);
+          sk.id=kayPetIdSeq++;sk.x=p.x+(Math.random()-.5)*50;sk.y=p.y+(Math.random()-.5)*50;
+          sk.team=p.team;sk.p=p.team;sk.isBoss=false;
+          sk.hp=sk.maxHp=26;sk.dmgMul=(sk.dmgMul||1)*.2;sk.r=Math.max(14,(sk.r||26)*.55);
+          sk.kayPet=true;sk.owner=b;sk.sketchOf=true;
+          balls.push(sk);p.sketch=sk;p.sketchT=9;
+          fl.push({x:p.x,y:p.y-p.r-14,o:p,life:1,t:'스케치: '+NAMES[idx]+'!',col:'#ff8fd6'});
+          burst(sk.x,sk.y,'#ff8fd6',16,220);
+        }
       }
     }
   }
@@ -4468,6 +4526,45 @@ function drawKwaves(){
     ctx.beginPath();ctx.arc(w.x,w.y,R,0,6.283);ctx.stroke();
     ctx.globalAlpha=fade*.4;ctx.lineWidth=3;
     ctx.beginPath();ctx.arc(w.x,w.y,Math.max(0,R-22),0,6.283);ctx.stroke();
+    ctx.restore();
+  }
+}
+function giftStep(dt){
+  for(const g of gifts){
+    g.x+=g.vx*dt;g.y+=g.vy*dt;g.life-=dt;
+    if(g.hit)continue;
+    for(const o of balls){
+      if(!o.alive||o.team===g.team||air(o))continue;
+      if(Math.hypot(o.x-g.x,o.y-g.y)<o.r+10){
+        g.hit=true;
+        const roll=Math.random(),dm=g.dmgMul||1;
+        if(roll<.35){ // 꽝(?!) - 폭발 피해
+          for(const o2 of balls){if(o2.alive&&o2.team!==g.team&&!air(o2)&&Math.hypot(o2.x-g.x,o2.y-g.y)<72)hurt(o2,14*dm);}
+          burst(g.x,g.y,'#ff8a3a',22,260);shk=Math.max(shk,.25);
+          fl.push({x:g.x,y:g.y-20,life:.8,t:'꽝! 폭탄이었다!',col:'#ff6a3a'});
+        }else if(roll<.55){ // 대박(?) - 적 체력 회복이라는 최악의 꽝
+          o.hp=Math.min(o.maxHp||300,o.hp+20);
+          burst(g.x,g.y,'#4ade80',14,180);
+          fl.push({x:o.x,y:o.y-o.r-14,o,life:.9,t:'대박?! 체력 +20',col:'#4ade80'});
+        }else if(roll<.8){ // 폭죽 - 기절+약한 피해
+          o.stun=Math.max(o.stun||0,1.0);hurt(o,6*dm);
+          burst(g.x,g.y,'#ffd54a',16,220);
+          fl.push({x:g.x,y:g.y-20,life:.8,t:'폭죽! 깜짝이야',col:'#ffd54a'});
+        }else{ // 괜찮은 선물 - 그냥 아픈 피해
+          hurt(o,16*dm);
+          burst(g.x,g.y,'#ff6a6a',16,220);
+          fl.push({x:g.x,y:g.y-20,life:.8,t:'선물 안에 벽돌?!',col:'#ff6a6a'});
+        }
+      }
+    }
+  }
+  gifts=gifts.filter(g=>g.life>0&&!g.hit);
+}
+function drawGifts(){
+  for(const g of gifts){
+    ctx.save();ctx.translate(g.x,g.y);ctx.rotate(performance.now()/260);
+    ctx.fillStyle='#d9435a';ctx.fillRect(-9,-9,18,18);
+    ctx.fillStyle='#ffe08a';ctx.fillRect(-9,-2.5,18,5);ctx.fillRect(-2.5,-9,5,18);
     ctx.restore();
   }
 }
@@ -6155,7 +6252,7 @@ function draw(){
     ctx.fillStyle='#fff';ctx.fillText(Math.ceil(b.hp),b.x,ny);
     if(z>0)ctx.restore();
   }
-  drawShows();drawClaws();drawCukuFx();drawGrab();drawWonka();drawCam();drawBia();drawBiaApo();drawFireFx();drawFireTrail();drawFireballs();drawNeraFx();drawNeraReinc();drawMintFx();drawDaeseokFx();drawBarrelFx();drawBarrelUltFx();drawBpel();drawPpeunBuffFx();drawPpeunProj();drawPpeunFx();drawBoseungFx();drawBoseungUltFx();drawBakeFx();drawBakeUlt2();drawSong();drawItems();drawBanyongThrows();drawBanyongPets();drawBanyongBullets();drawKingcarIdle();drawKingcarCombs();drawKingcarCharge();drawRage();drawJamesThrows();drawJamesLanded();drawJamesForming();drawKwaves();drawTears();drawShrooms();drawFinalText();drawShatterFx();drawYellowMarks();drawGreenThrows();drawBlueFlowersAndChain();drawOrangeAttack();
+  drawShows();drawClaws();drawCukuFx();drawGrab();drawWonka();drawCam();drawBia();drawBiaApo();drawFireFx();drawFireTrail();drawFireballs();drawNeraFx();drawNeraReinc();drawMintFx();drawDaeseokFx();drawBarrelFx();drawBarrelUltFx();drawBpel();drawPpeunBuffFx();drawPpeunProj();drawPpeunFx();drawBoseungFx();drawBoseungUltFx();drawBakeFx();drawBakeUlt2();drawSong();drawItems();drawBanyongThrows();drawBanyongPets();drawBanyongBullets();drawKingcarIdle();drawKingcarCombs();drawKingcarCharge();drawRage();drawJamesThrows();drawJamesLanded();drawJamesForming();drawKwaves();drawGifts();drawTears();drawShrooms();drawFinalText();drawShatterFx();drawYellowMarks();drawGreenThrows();drawBlueFlowersAndChain();drawOrangeAttack();
   for(const q of proj){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);if(q.cookie){ctx.fillStyle='#d9a356';ctx.beginPath();ctx.arc(0,0,8,0,6.283);ctx.fill();ctx.strokeStyle='#8a5a28';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#5a3418';for(const[cx,cy]of[[-3,-2],[3,-1],[0,3],[-2,2.5],[3,2]]){ctx.beginPath();ctx.arc(cx,cy,1.1,0,6.283);ctx.fill();}ctx.restore();continue;}if(q.spark){ctx.shadowColor=q.col;ctx.shadowBlur=12;ctx.fillStyle=q.col;star(0,0,8);ctx.fillStyle='#fff';star(0,0,3.5);ctx.restore();continue;}if(q.fire){const fk=.85+.15*Math.sin(performance.now()/40+q.x);ctx.shadowColor='#ff6a00';ctx.shadowBlur=22;ctx.globalAlpha=.6;ctx.fillStyle='#ff6a00';ctx.beginPath();ctx.arc(0,0,13*fk,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#ffcf4d';ctx.beginPath();ctx.arc(0,0,8*fk,0,6.283);ctx.fill();ctx.restore();continue;}if(q.soundwave){const u=1-Math.max(0,Math.min(1,q.life/2));ctx.rotate(-q.rot);for(let k=0;k<3;k++){const rr=6+((u+k*.33)%1)*22,al=1-((u+k*.33)%1);ctx.globalAlpha=al*.8;ctx.strokeStyle='#ffb14a';ctx.lineWidth=2.4;ctx.shadowColor='#ffb14a';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.stroke();}ctx.restore();continue;}if(q.glove){ctx.shadowColor='#ff8a3a';ctx.shadowBlur=10;ctx.fillStyle='#ff8a3a';ctx.beginPath();ctx.arc(0,0,9,0,6.283);ctx.fill();ctx.fillStyle='#ffd0a8';ctx.beginPath();ctx.arc(3,0,4,0,6.283);ctx.fill();ctx.restore();continue;}if(q.knife){if(aquaKnifeImg&&aquaKnifeImg.complete){const s=1.3,iw=aquaKnifeImg.naturalWidth*s,ih=aquaKnifeImg.naturalHeight*s;ctx.drawImage(aquaKnifeImg,-iw/2,-ih/2,iw,ih);}else{ctx.fillStyle='#e0f4ff';ctx.fillRect(-9,-2,18,4);}ctx.restore();continue;}if(q.word){ctx.rotate(-q.rot);ctx.font='700 14px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.fillStyle='#c9a8ff';const chs=[...q.txt],lh=17,oy=-((chs.length-1)*lh)/2;for(let ci=0;ci<chs.length;ci++){if(q.vertical){const cy=oy+ci*lh;ctx.strokeText(chs[ci],0,cy);ctx.fillText(chs[ci],0,cy);}else{const cx=oy+ci*lh;ctx.strokeText(chs[ci],cx,0);ctx.fillText(chs[ci],cx,0);}}ctx.restore();continue;}ctx.scale(1.7,1.7);ctx.fillStyle='#fff';ctx.strokeStyle='#222';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(9,7);ctx.lineTo(-9,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#1d3b2a';ctx.fillRect(-9,3,18,4);ctx.restore();}
   for(const p of parts){ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.col;ctx.fillRect(p.x-2,p.y-2,4,4)}
   for(const f of fl){
