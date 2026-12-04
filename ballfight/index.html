@@ -4391,12 +4391,17 @@ function biaStep(b,dt){
 }
 function kayStep(b,dt){
   if(!b.alive)return;
-  // 펫이 죽었으면 케이 체력 50 소모 후 리스폰 대기 (포켓몬이 다 죽어서 0 이하가 되면 케이도 죽는다)
+  // 펫이 죽으면 체력 소모 + 리스폰 대기. 단, 케이는 PET_POOL의 모든 포켓몬 종류가 "전부" 한 번씩 죽어야만 사망한다(같은 종이 반복해서 죽는 건 안 셈)
   if(b.pet&&!b.pet.alive){
-    b.pet=null;b.petRespawn=1.4;
-    b.hp-=50;b.flash=.15;
-    fl.push({x:b.x,y:b.y-b.r-20,o:b,life:1.1,t:'-50',col:'#ff5a4a'});
-    if(b.hp<=0){b.hp=0;b.alive=false;burst(b.x,b.y,b.c,36,300);sfx('ko');return;}
+    b.deadPetSet=b.deadPetSet||new Set();
+    const firstTimeDead=!b.deadPetSet.has(b.pet.name);
+    if(firstTimeDead)b.deadPetSet.add(b.pet.name);
+    b.pet=null;b.petRespawn=1.4;b.flash=.15;
+    if(firstTimeDead){b.hp=Math.max(0,b.hp-50);fl.push({x:b.x,y:b.y-b.r-20,o:b,life:1.1,t:'-50',col:'#ff5a4a'});}
+    else fl.push({x:b.x,y:b.y-b.r-20,o:b,life:1.1,t:'또...?',col:'#ff5a4a'});
+    const allPetsDead=b.deadPetSet.size>=PET_POOL.length;
+    if(allPetsDead){b.hp=0;b.alive=false;burst(b.x,b.y,b.c,36,300);sfx('ko');return;}
+    else if(b.hp<=0){b.hp=1;} // 아직 모든 포켓몬이 다 죽은 게 아니면 체력 1로 버틴다
   }
   if(!b.pet){
     b.petRespawn=(b.petRespawn||0)-dt;
