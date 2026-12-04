@@ -1237,7 +1237,7 @@ function step(dt){
     if(b.skill==='flower'&&!b.dummy)flowerStep(b,dt);
     if(b.skill==='seth'&&!b.dummy)sethStep(b,dt);
     if(b.skill==='song'&&!b.dummy)songStep(b,dt);
-    if(b.skill&&b.skill!=='cuku'&&b.skill!=='dk'&&b.skill!=='wonka'&&b.skill!=='cam'&&b.skill!=='bia'&&b.skill!=='fire'&&b.skill!=='nera'&&b.skill!=='mint'&&b.skill!=='daeseok'&&b.skill!=='barrel'&&b.skill!=='ppeun'&&b.skill!=='boseung'&&b.skill!=='bake'&&b.skill!=='flower'&&b.skill!=='seth'&&b.skill!=='song'&&b.skill!=='banyong'&&b.skill!=='kingcar'&&b.skill!=='rage'&&b.skill!=='james'){if(!((b.seq||b.skill==='moing')&&b.show))b.g=Math.min(1,b.g+dt*(b.asLeft>0?1.6:1)/(b.skill==='shiny'?2:b.skill==='seq'?2:b.skill==='moing'?3:6));if(b.g>=1&&!b.show&&!(b.stun>0)){b.g=0;useSkill(b);}}
+    if(b.skill&&b.skill!=='cuku'&&b.skill!=='dk'&&b.skill!=='wonka'&&b.skill!=='cam'&&b.skill!=='bia'&&b.skill!=='fire'&&b.skill!=='nera'&&b.skill!=='mint'&&b.skill!=='daeseok'&&b.skill!=='barrel'&&b.skill!=='ppeun'&&b.skill!=='boseung'&&b.skill!=='bake'&&b.skill!=='flower'&&b.skill!=='seth'&&b.skill!=='song'&&b.skill!=='banyong'&&b.skill!=='kingcar'&&b.skill!=='rage'&&b.skill!=='james'){if(!((b.seq||b.skill==='moing')&&b.show))b.g=Math.min(1,b.g+dt*(b.asLeft>0?1.6:1)/(b.skill==='shiny'?2:b.skill==='seq'?1:b.skill==='moing'?3:6));if(b.g>=1&&!b.show&&!(b.stun>0)){b.g=0;useSkill(b);}}
     if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx);b.wb=(b.wb||0)+1;sfx('bounce');}
     if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx);b.wb=(b.wb||0)+1;sfx('bounce');}
     if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy);b.wb=(b.wb||0)+1;sfx('bounce');}
