@@ -1848,6 +1848,21 @@ function drawBull(b){
       }
     }
     ctx.save();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(cx,cy,19*k,0,6.283);ctx.fill();ctx.restore();
+    if(b.grab&&(b.grab.phase==='flail'||b.grab.phase==='spin')){
+      // 필살기 중엔 손이 빠르게 움직이니까 잔상을 남긴다
+      (b.handTrail=b.handTrail||[]).push({x:cx,y:cy,rot:h.rot+spin,flip:!!i,w,hh,img:im,t:now});
+    }
+    if(b.handTrail&&b.handTrail.length){
+      b.handTrail=b.handTrail.filter(g=>now-g.t<220);
+      for(const g of b.handTrail){
+        const al=Math.max(0,1-(now-g.t)/220);
+        if(al<=0)continue;
+        ctx.save();ctx.globalAlpha=al*.5;ctx.globalCompositeOperation='lighter';
+        ctx.translate(g.x,g.y);ctx.rotate(g.rot);if(g.flip)ctx.scale(-1,1);
+        ctx.drawImage(g.img,-g.w/2,-g.hh*.2,g.w,g.hh);
+        ctx.restore();
+      }
+    }
     ctx.save();ctx.translate(cx,cy);ctx.rotate(h.rot+spin);ctx.shadowColor=b.pw>now?'#ff5a1f':'#ffd400';ctx.shadowBlur=b.pw>now?30:((h.fl>now)?32:10);if(i)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-hh*.2,w,hh);ctx.restore();
   });
 }
