@@ -1420,15 +1420,16 @@ function step(dt){
           // 그림자(불맨)의 실제 손바닥 위치에 적이 닿으면 잡는다(손 위치 정보가 아직 없으면 몸 근처로 대체)
           for(const o of balls){
             if(o===b||o.team===b.team||!o.alive||air(o)||o.dummy)continue;
-            let caught=false;
+            let caught=false,handIdx=undefined;
             if(b.hd&&b.hd.length){
-              for(const h of b.hd){
+              for(let hi=0;hi<b.hd.length;hi++){
+                const h=b.hd[hi];
                 if(h.wx===undefined)continue;
-                if(Math.hypot(o.x-h.wx,o.y-h.wy)<(h.wrad||50)+o.r){caught=true;break;}
+                if(Math.hypot(o.x-h.wx,o.y-h.wy)<(h.wrad||50)+o.r){caught=true;handIdx=hi;break;}
               }
             }
             if(!caught&&!(b.hd&&b.hd.some(h=>h.wx!==undefined))&&Math.hypot(o.x-b.x,o.y-b.y)<b.r+o.r+55)caught=true;
-            if(caught){b.grab.target=o;b.grab.phase='spin';b.grab.spinT0=performance.now();o.stun=0;burst(o.x,o.y,'#ff7a2f',20,260);fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1,t:'잡았다!',col:'#ff4f2f'});shk=.4;break;}
+            if(caught){b.grab.target=o;b.grab.handIdx=handIdx;b.grab.phase='spin';b.grab.spinT0=performance.now();o.stun=0;burst(o.x,o.y,'#ff7a2f',20,260);fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1,t:'잡았다!',col:'#ff4f2f'});shk=.4;break;}
           }
         }
         // 한 명이라도 잡힐 때까지 시간제한 없이 계속 2배속 포즈를 유지한다(타임아웃으로 풀리지 않음)
@@ -1436,8 +1437,11 @@ function step(dt){
         const T=b.grab.target;
         if(!T||!T.alive){b.grab=null;}
         else{
-          const st=(performance.now()-b.grab.spinT0)/1000,ang=st*20,rad=b.r+T.r+6;
-          T.x=b.x+Math.cos(ang)*rad;T.y=b.y+Math.sin(ang)*rad;T.vx=0;T.vy=0;T.stun=.1;
+          // 잡은 손(핸드)을 축으로 풍차 돌리기: 그 손의 실제 월드 좌표가 중심이 된다(손이 없으면 몸통 중심으로 대체)
+          const hnd=(b.grab.handIdx!==undefined&&b.hd&&b.hd[b.grab.handIdx]&&b.hd[b.grab.handIdx].wx!==undefined)?b.hd[b.grab.handIdx]:null;
+          const pivX=hnd?hnd.wx:b.x,pivY=hnd?hnd.wy:b.y;
+          const st=(performance.now()-b.grab.spinT0)/1000,ang=st*20,rad=T.r+26;
+          T.x=pivX+Math.cos(ang)*rad;T.y=pivY+Math.sin(ang)*rad;T.vx=0;T.vy=0;T.stun=.1;
           if(st>=.9){
             T.vx=Math.cos(ang)*1400;T.vy=Math.sin(ang)*1400;T.stun=0;T.dkThrown=true;T.dkThrownWb=T.wb||0;
             fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1,t:'던진다!!',col:'#ff3b1f'});
@@ -1809,7 +1813,8 @@ function drawBull(b){
   const slot=Math.floor(b.poseT/2);
   if(b.slotN!==slot){b.slotN=slot;let np;do{np=Math.floor(Math.random()*BPOSE.length)}while(np===b.pose);b.pose=np;}
   b.hd.forEach((h,i)=>{
-    const P=BPOSE[b.pose][i];h.tx=P[0];h.ty=P[1];h.trot=P[2];
+    const P=BPOSE[b.pose][i];
+    if(!(b.grab&&b.grab.phase==='spin'&&b.grab.handIdx===i)){h.tx=P[0];h.ty=P[1];h.trot=P[2];} // 잡은 손은 풍차 돌리는 동안 포즈를 안 바꾸고 그대로 붙잡고 있음
     const f=1-Math.exp(-dt*7);h.x+=(h.tx-h.x)*f;h.y+=(h.ty-h.y)*f;h.rot+=(h.trot-h.rot)*f;
     const pi2=slot,im=HAND.palm;
     const em=b.pw>now?1.3:1,w=im.width/4*k*1.12*em,hh=im.height/4*k*1.12*em,cx=X0+h.x*k,cy=Y0+h.y*k;
@@ -4563,25 +4568,17 @@ function drawWonka(){
 }
 
 function drawGrab(){
-  // DK웨스트 필살기: 팔 휘두르기(flail)는 뒤에 있는 그림자(불맨)의 손바닥 포즈 애니메이션이
-  // 2배속으로 대신 보여주므로(drawBull), 여기서는 적을 잡은 뒤 빙빙 돌리는(spin) 연출만 그린다.
+  // DK웨스트 필살기: 팔 휘두르기(flail)와 실제로 잡은 손으로 풍차 돌리기(spin)는 전부
+  // 그림자(불맨)의 진짜 손바닥(drawBull)이 보여주므로, 여기서는 돌리는 축(손) 둘레에
+  // 은은한 강조 링만 그린다.
   const now=performance.now();
   for(const b of balls){
-    if(!b.grab||!b.alive)continue;
-    const w=120,h=200;
-    ctx.save();
-    if(b.grab.phase==='spin'){
-      const st=(now-b.grab.spinT0)/1000,ang=st*20,rad=b.r+10;
-      ctx.strokeStyle='rgba(255,90,30,.6)';ctx.lineWidth=4;
-      ctx.beginPath();ctx.arc(b.x,b.y,rad,0,6.283);ctx.stroke();
-      for(let sd=0;sd<2;sd++){
-        const a2=ang+sd*3.14,hx=b.x+Math.cos(a2)*rad*.6,hy=b.y+Math.sin(a2)*rad*.6;
-        ctx.save();ctx.translate(hx,hy);ctx.rotate(a2);
-        ctx.shadowColor='#ff5a1f';ctx.shadowBlur=24;ctx.drawImage(HAND.palm,-w/2,-h*.15,w,h);
-        ctx.restore();
-      }
-    }
-    ctx.restore();
+    if(!b.grab||!b.alive||b.grab.phase!=='spin')continue;
+    const T=b.grab.target;if(!T)continue;
+    const hnd=(b.grab.handIdx!==undefined&&b.hd&&b.hd[b.grab.handIdx]&&b.hd[b.grab.handIdx].wx!==undefined)?b.hd[b.grab.handIdx]:null;
+    const px=hnd?hnd.wx:b.x,py=hnd?hnd.wy:b.y,rad=T.r+26;
+    ctx.save();ctx.strokeStyle='rgba(255,90,30,.55)';ctx.lineWidth=4;ctx.shadowColor='#ff5a1f';ctx.shadowBlur=18;
+    ctx.beginPath();ctx.arc(px,py,rad,0,6.283);ctx.stroke();ctx.restore();
   }
 }
 function drawCukuFx(){
