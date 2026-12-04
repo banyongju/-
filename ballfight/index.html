@@ -1127,18 +1127,22 @@ function hurt(b,d){
       }
       return;
     }
-    let msg;
-    if(b.hp<=t2){
-      const m2=['그래...차라리 죽여...','제발...끝내줘...','더 못 버티겠어...','이러다 죽겠어...','그냥 날 죽여줘...','숨쉬기도 힘들어...','이럴 거면 차라리...','제발 그만...죽고싶어...'];
-      msg=m2[Math.floor(Math.random()*m2.length)];
-    }else if(b.hp<=t1){
-      const m1=['시발시발시발시발!!!!','아 진짜 뭐야!!!','존나 아프다고!!!','그만 좀 하라고!!!','아 시발 뭐하는거야!!!','존나게 아프잖아 미친놈아!!!','죽을래 진짜!!!','장난하냐 씨발!!!'];
-      msg=m1[Math.floor(Math.random()*m1.length)];
-    }else{
-      const m0=['아파...왜이러는거야...?','흑...괴로워 그만해..!','으으...아파...','왜 자꾸 때려...','아파...너무 아파...','그만해줘 제발...','흑흑...아파 죽겠어...','뭐야 진짜 아프잖아...'];
-      msg=m0[Math.floor(Math.random()*m0.length)];
+    if(!(b.quoteCd>0)){
+      let msg;
+      if(b.hp<=t2){
+        const m2=['그래...차라리 죽여...','제발...끝내줘...','더 못 버티겠어...','이러다 죽겠어...','그냥 날 죽여줘...','숨쉬기도 힘들어...','이럴 거면 차라리...','제발 그만...죽고싶어...'];
+        msg=m2[Math.floor(Math.random()*m2.length)];
+      }else if(b.hp<=t1){
+        const m1=['시발시발시발시발!!!!','아 진짜 뭐야!!!','존나 아프다고!!!','그만 좀 하라고!!!','아 시발 뭐하는거야!!!','존나게 아프잖아 미친놈아!!!','죽을래 진짜!!!','장난하냐 씨발!!!'];
+        msg=m1[Math.floor(Math.random()*m1.length)];
+      }else{
+        const m0=['아파...왜이러는거야...?','흑...괴로워 그만해..!','으으...아파...','왜 자꾸 때려...','아파...너무 아파...','그만해줘 제발...','흑흑...아파 죽겠어...','뭐야 진짜 아프잖아...'];
+        msg=m0[Math.floor(Math.random()*m0.length)];
+      }
+      const qLife=1.4;
+      fl.push({x:b.x,y:b.y-b.r-16,o:b,life:qLife,t:msg,col:'#aee0f5'});
+      b.quoteCd=qLife; // 이 대사가 다 보일 때까지는 맞아도 새 대사로 안 바뀜
     }
-    fl.push({x:b.x,y:b.y-b.r-16,o:b,life:1.1,t:msg,col:'#aee0f5'});
   }
   if(b.hp<=0){
     if(b.dummy){b.hp=300;burst(b.x,b.y,'#ffd84a',20,260);}
@@ -1189,6 +1193,7 @@ function step(dt){
   for(const k in cd){cd[k]-=dt;if(cd[k]<=0)delete cd[k];}
   for(const b of balls){
     if(!b.alive)continue;
+    if(b.quoteCd>0)b.quoteCd-=dt; // 피격 대사가 너무 자주 안 바뀌게(한 대사 끝날 때까지 다음 대사 안 나오게) 쓰는 쿨타임
     if(b.clone){if(!b.own.alive){b.alive=false;burst(b.x,b.y,b.c,20,260);continue;}}
     if(b.skill==='shiny'&&!b.glow&&!b.dummy&&b.hp<=150)startAwaken(b);
     if(b.glow){
