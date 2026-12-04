@@ -4440,7 +4440,7 @@ function kayStep(b,dt){
       p.waveT=(p.waveT||0)+dt;
       if(p.waveT>=KRICKETUNE_WAVE_CD){
         p.waveT=0;
-        kwaves.push({x:p.x,y:p.y,team:p.team,t0:performance.now(),dmg:9*(p.dmgMul||1),hit:new Set()});
+        kwaves.push({x:p.x,y:p.y,team:p.team,t0:performance.now(),dmg:16*(p.dmgMul||1),hit:new Set()});
         playKricketune();
         fl.push({x:p.x,y:p.y-p.r-14,o:p,life:.8,t:'음파 공격!',col:'#ffb14a'});
       }
@@ -4461,7 +4461,7 @@ function kayStep(b,dt){
         const T=nearest(p);
         if(T){p.atkT=0;
           const dx=T.x-p.x,dy=T.y-p.y,d=Math.hypot(dx,dy)||1;
-          gifts.push({x:p.x+dx/d*(p.r+8),y:p.y+dy/d*(p.r+8),vx:dx/d*300,vy:dy/d*300,life:2,team:p.team,dmgMul:p.dmgMul||1,owner:p});
+          gifts.push({x:p.x+dx/d*(p.r+8),y:p.y+dy/d*(p.r+8),vx:dx/d*300,vy:dy/d*300,life:2,team:p.team,dmgMul:p.dmgMul||1,owner:p,target:T});
           fl.push({x:p.x,y:p.y-p.r-14,o:p,life:.8,t:'선물상자 투척!',col:'#ff6a6a'});
         }
       }
@@ -4477,7 +4477,7 @@ function kayStep(b,dt){
             if(d<220){p.atkT=0;p.dashT=.3;p.boost=1;
               const ux=(T.x-p.x)/d,uy=(T.y-p.y)/d;
               p.vx=ux*560;p.vy=uy*560;
-              if(d<p.r+T.r+36){hurt(T,10*(p.dmgMul||1));T.vx+=ux*320;T.vy+=uy*320;burst(T.x,T.y,'#8a7a5a',14,230);}
+              if(d<p.r+T.r+36){hurt(T,18*(p.dmgMul||1));T.vx+=ux*320;T.vy+=uy*320;burst(T.x,T.y,'#8a7a5a',14,230);}
               fl.push({x:p.x,y:p.y-p.r-14,o:p,life:.8,t:'뿔 공격!',col:'#c9a86a'});
             }
           }
@@ -4495,7 +4495,7 @@ function kayStep(b,dt){
           const sk=mk(idx);
           sk.id=kayPetIdSeq++;sk.x=p.x+(Math.random()-.5)*50;sk.y=p.y+(Math.random()-.5)*50;
           sk.team=p.team;sk.p=p.team;sk.isBoss=false;
-          sk.hp=sk.maxHp=26;sk.dmgMul=(sk.dmgMul||1)*.2;sk.r=Math.max(14,(sk.r||26)*.55);
+          sk.hp=sk.maxHp=26;sk.dmgMul=(sk.dmgMul||1)*.35;sk.r=Math.max(14,(sk.r||26)*.55);
           sk.kayPet=true;sk.owner=b;sk.sketchOf=true;
           balls.push(sk);p.sketch=sk;p.sketchT=9;
           fl.push({x:p.x,y:p.y-p.r-14,o:p,life:1,t:'스케치: '+NAMES[idx]+'!',col:'#ff8fd6'});
@@ -4537,27 +4537,31 @@ function drawKwaves(){
 }
 function giftStep(dt){
   for(const g of gifts){
+    if(g.target&&g.target.alive){ // 던진 후에도 목표를 계속 추적(호밍)해서 잘 맞는다
+      const dx=g.target.x-g.x,dy=g.target.y-g.y,d=Math.hypot(dx,dy)||1,spd=Math.hypot(g.vx,g.vy)||300;
+      g.vx=dx/d*spd;g.vy=dy/d*spd;
+    }
     g.x+=g.vx*dt;g.y+=g.vy*dt;g.life-=dt;
     if(g.hit)continue;
     for(const o of balls){
       if(!o.alive||o.team===g.team||air(o))continue;
-      if(Math.hypot(o.x-g.x,o.y-g.y)<o.r+10){
+      if(Math.hypot(o.x-g.x,o.y-g.y)<o.r+16){
         g.hit=true;
         const roll=Math.random(),dm=g.dmgMul||1;
         if(roll<.35){ // 꽝(?!) - 폭발 피해
-          for(const o2 of balls){if(o2.alive&&o2.team!==g.team&&!air(o2)&&Math.hypot(o2.x-g.x,o2.y-g.y)<72)hurt(o2,14*dm);}
+          for(const o2 of balls){if(o2.alive&&o2.team!==g.team&&!air(o2)&&Math.hypot(o2.x-g.x,o2.y-g.y)<72)hurt(o2,22*dm);}
           burst(g.x,g.y,'#ff8a3a',22,260);shk=Math.max(shk,.25);
           fl.push({x:g.x,y:g.y-20,life:.8,t:'꽝! 폭탄이었다!',col:'#ff6a3a'});
         }else if(roll<.55){ // 대박(?) - 적 체력 회복이라는 최악의 꽝
           o.hp=Math.min(o.maxHp||300,o.hp+20);
           burst(g.x,g.y,'#4ade80',14,180);
           fl.push({x:o.x,y:o.y-o.r-14,o,life:.9,t:'대박?! 체력 +20',col:'#4ade80'});
-        }else if(roll<.8){ // 폭죽 - 기절+약한 피해
-          o.stun=Math.max(o.stun||0,1.0);hurt(o,6*dm);
+        }else if(roll<.8){ // 폭죽 - 기절+피해
+          o.stun=Math.max(o.stun||0,1.0);hurt(o,12*dm);
           burst(g.x,g.y,'#ffd54a',16,220);
           fl.push({x:g.x,y:g.y-20,life:.8,t:'폭죽! 깜짝이야',col:'#ffd54a'});
         }else{ // 괜찮은 선물 - 그냥 아픈 피해
-          hurt(o,16*dm);
+          hurt(o,24*dm);
           burst(g.x,g.y,'#ff6a6a',16,220);
           fl.push({x:g.x,y:g.y-20,life:.8,t:'선물 안에 벽돌?!',col:'#ff6a6a'});
         }
@@ -4588,7 +4592,7 @@ function treeStep(dt){
       if(!t.hit&&ft>=TREE_FALL*0.85){
         t.hit=true;
         const lx=t.x+Math.cos(t.ang)*TREE_LEN,ly=t.y+Math.sin(t.ang)*TREE_LEN;
-        for(const o of balls){if(o.alive&&o.team!==t.team&&!air(o)&&Math.hypot(o.x-lx,o.y-ly)<58)hurt(o,22*(t.dmgMul||1));}
+        for(const o of balls){if(o.alive&&o.team!==t.team&&!air(o)&&Math.hypot(o.x-lx,o.y-ly)<58)hurt(o,32*(t.dmgMul||1));}
         burst(lx,ly,'#8a5a2a',20,240);shk=Math.max(shk,.2);
       }
       if(ft>=TREE_FALL+0.5)t.state='done';
