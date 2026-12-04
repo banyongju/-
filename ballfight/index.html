@@ -1410,16 +1410,25 @@ function step(dt){
     }
     if(b.kbT>0){b.kbT-=dt;if((b.wb||0)>(b.kbWb||0)){b.kbWb=b.wb;hurt(b,4);burst(b.x,b.y,'#ff7a2f',12,300);shk=.18;fl.push({x:b.x,y:b.y-b.r-10,life:.5,t:'쾅!',col:'#ff7a2f'});}}
     if(b.skill==='dk'&&!b.dummy){b.g=Math.min(1,(b.g||0)+dt/6);if(b.g>=1&&!(b.stun>0)){b.g=0;b.cnt=(b.cnt||0)+1;
-        if(b.cnt%b.ult===0){b.grab={t0:performance.now(),phase:'flail'};if(dksrc)try{dksrc.playbackRate.value=1.8;}catch(e){}fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1.4,t:'필살기!! 팔 휘두르기',col:'#ff4f2f'});shk=.3;}
+        if(b.cnt%b.ult===0){b.grab={t0:performance.now(),phase:'flail'};if(dksrc)try{dksrc.playbackRate.value=2;}catch(e){}fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1.4,t:'필살기!! 포즈 2배속!',col:'#ff4f2f'});shk=.3;}
         else{b.pw=performance.now()+4000;fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1.3,t:'강화 손바닥!',col:'#ff7a2f'});shk=.3;}}}
     if(b.grab){
       const gt=(performance.now()-b.grab.t0)/1000;
       hold=true;b.vx*=.9;b.vy*=.9;
       if(b.grab.phase==='flail'){
         if(!b.grab.target){
+          // 그림자(불맨)의 실제 손바닥 위치에 적이 닿으면 잡는다(손 위치 정보가 아직 없으면 몸 근처로 대체)
           for(const o of balls){
             if(o===b||o.team===b.team||!o.alive||air(o)||o.dummy)continue;
-            if(Math.hypot(o.x-b.x,o.y-b.y)<b.r+o.r+55){b.grab.target=o;b.grab.phase='spin';b.grab.spinT0=performance.now();o.stun=0;burst(o.x,o.y,'#ff7a2f',20,260);fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1,t:'잡았다!',col:'#ff4f2f'});shk=.4;break;}
+            let caught=false;
+            if(b.hd&&b.hd.length){
+              for(const h of b.hd){
+                if(h.wx===undefined)continue;
+                if(Math.hypot(o.x-h.wx,o.y-h.wy)<(h.wrad||50)+o.r){caught=true;break;}
+              }
+            }
+            if(!caught&&!(b.hd&&b.hd.some(h=>h.wx!==undefined))&&Math.hypot(o.x-b.x,o.y-b.y)<b.r+o.r+55)caught=true;
+            if(caught){b.grab.target=o;b.grab.phase='spin';b.grab.spinT0=performance.now();o.stun=0;burst(o.x,o.y,'#ff7a2f',20,260);fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1,t:'잡았다!',col:'#ff4f2f'});shk=.4;break;}
           }
         }
         if(gt>=1.4&&!b.grab.target){b.grab=null;if(dksrc)try{dksrc.playbackRate.value=1;}catch(e){}}
@@ -1791,22 +1800,26 @@ function mkHand(kind){
 const HAND={palm:mkHand('palm'),back:mkHand('back')};
 function drawBull(b){
   const now=performance.now(),dw=b.r*4.6,k=dw/240,dh=320*k,X0=b.x-dw/2,Y0=b.y-b.r*.35-dh*.84+Math.sin(now/500)*3;
-  if(!b.hd){b.hd=[0,1].map(i=>({x:i?160:80,y:285,tx:i?160:80,ty:285,next:0,rot:0,trot:0}));b.hdT=now;}
-  const dt=Math.min(.1,(now-b.hdT)/1000);b.hdT=now;
+  if(!b.hd){b.hd=[0,1].map(i=>({x:i?160:80,y:285,tx:i?160:80,ty:285,next:0,rot:0,trot:0}));b.hdT=now;b.poseT=(now-dkT0)/1000;}
+  const rdt=Math.min(.1,(now-b.hdT)/1000);b.hdT=now;
+  const poseSpd=(b.grab&&(b.grab.phase==='flail'||b.grab.phase==='spin'))?2:1; // 필살기: 포즈 애니메이션 2배속
+  const dt=rdt*poseSpd;
+  b.poseT=(b.poseT||0)+dt;
   ctx.drawImage(bullBody,X0,Y0,dw,dh);
-  const slot=Math.floor((now-dkT0)/2000);
+  const slot=Math.floor(b.poseT/2);
   if(b.slotN!==slot){b.slotN=slot;let np;do{np=Math.floor(Math.random()*BPOSE.length)}while(np===b.pose);b.pose=np;}
   b.hd.forEach((h,i)=>{
     const P=BPOSE[b.pose][i];h.tx=P[0];h.ty=P[1];h.trot=P[2];
     const f=1-Math.exp(-dt*7);h.x+=(h.tx-h.x)*f;h.y+=(h.ty-h.y)*f;h.rot+=(h.trot-h.rot)*f;
     const pi2=slot,im=HAND.palm;
     const em=b.pw>now?1.3:1,w=im.width/4*k*1.12*em,hh=im.height/4*k*1.12*em,cx=X0+h.x*k,cy=Y0+h.y*k;
+    h.wx=cx;h.wy=cy;h.wrad=Math.max(w,hh)*.45; // 필살기: 실제 손바닥 위치/크기를 물리 코드에서도 쓸 수 있게 저장
     {
       const up=i?upRImg:upLImg,fo=i?foRImg:foLImg;
       if(up.complete&&fo.complete){
         const sx=i?198:42,ex=i?199:41,sgn=i?-1:1,px=X0+sx*k,py=Y0+102*k,dx=cx-px,dy=cy-py,d=Math.hypot(dx,dy)||1;
         const l1=83*k,l2=79*k,stretch=Math.max(1,d/(l1+l2)),L1=l1*stretch,L2=l2*stretch;
-        const bs=(((Math.floor((now-dkT0)/2000))+i)%2?1:-1),ux=dx/d,uy=dy/d;
+        const bs=((slot+i)%2?1:-1),ux=dx/d,uy=dy/d;
         const aa=(L1*L1-L2*L2+d*d)/(2*d),hh2=Math.sqrt(Math.max(0,L1*L1-aa*aa))*bs;
         const exx=px+ux*aa-uy*hh2,eyy=py+uy*aa+ux*hh2;
         const seg=(img,ox,oy,pvx,pvy,rx,ry,fx,fy,tx,ty)=>{
@@ -1822,7 +1835,7 @@ function drawBull(b){
     if(h.lpi!==pi2){h.lpi=pi2;h.n=(h.n||0)+(h.lpi===undefined?0:1);}
     h.ang=(h.ang||0);h.ang+=((h.n||0)*Math.PI*(i?-1:1)-h.ang)*(1-Math.exp(-dt*8));
     const spin=h.ang,rt=h.rot+spin,hx=cx-Math.sin(rt)*hh/2,hy=cy+Math.cos(rt)*hh/2;
-    if(mode==='fight'&&!over&&b.alive&&started){
+    if(mode==='fight'&&!over&&b.alive&&started&&!(b.grab&&b.grab.phase==='flail')){
       for(const o of balls){
         if(o.team===b.team||!o.alive||air(o))continue;
         const dd=Math.hypot(o.x-hx,o.y-hy);
@@ -4535,21 +4548,14 @@ function drawWonka(){
 }
 
 function drawGrab(){
-  // DK웨스트 필살기: 팔을 빠르게 휘두르다가(flail) 적을 잡으면 빙빙 돌리다(spin) 던짐
+  // DK웨스트 필살기: 팔 휘두르기(flail)는 뒤에 있는 그림자(불맨)의 손바닥 포즈 애니메이션이
+  // 2배속으로 대신 보여주므로(drawBull), 여기서는 적을 잡은 뒤 빙빙 돌리는(spin) 연출만 그린다.
   const now=performance.now();
   for(const b of balls){
     if(!b.grab||!b.alive)continue;
-    const gt=(now-b.grab.t0)/1000,w=120,h=200;
+    const w=120,h=200;
     ctx.save();
-    if(b.grab.phase==='flail'){
-      const freq=10+gt*14; // 시간이 지날수록(음악처럼) 점점 빨라지는 팔 휘두르기
-      for(let sd=0;sd<2;sd++){
-        const sw=Math.sin(now/1000*freq+sd*3.14)*1.1,ax=b.x+(sd?1:-1)*b.r*.7,ay=b.y-b.r*.2;
-        ctx.save();ctx.translate(ax,ay);ctx.rotate(sw+(sd?.5:-.5));
-        ctx.shadowColor='#ff5a1f';ctx.shadowBlur=24;ctx.drawImage(HAND.palm,-w/2,-h*.15,w,h);
-        ctx.restore();
-      }
-    }else if(b.grab.phase==='spin'){
+    if(b.grab.phase==='spin'){
       const st=(now-b.grab.spinT0)/1000,ang=st*20,rad=b.r+10;
       ctx.strokeStyle='rgba(255,90,30,.6)';ctx.lineWidth=4;
       ctx.beginPath();ctx.arc(b.x,b.y,rad,0,6.283);ctx.stroke();
