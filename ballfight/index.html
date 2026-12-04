@@ -1211,6 +1211,7 @@ function step(dt){
     if(!b.alive)continue;
     if(b.quoteCd>0)b.quoteCd-=dt; // 피격 대사가 너무 자주 안 바뀌게(한 대사 끝날 때까지 다음 대사 안 나오게) 쓰는 쿨타임
     if(b.clone){if(!b.own.alive){b.alive=false;burst(b.x,b.y,b.c,20,260);continue;}}
+    if(b.kayPet&&b.owner&&!b.owner.alive){b.alive=false;burst(b.x,b.y,b.c,20,260);continue;}
     if(b.skill==='shiny'&&!b.glow&&!b.dummy&&b.hp<=150)startAwaken(b);
     if(b.glow){
       if(b.clawA&&!b.clawDone&&performance.now()-b.clawA>=175){
@@ -1502,7 +1503,7 @@ function step(dt){
   const dueBooms=deathBooms.filter(db=>db.t<=0);
   deathBooms=deathBooms.filter(db=>db.t>0);
   for(const db of dueBooms)tearBoom(db.x,db.y);
-  const alive=balls.filter(b=>b.alive&&!b.clone&&!b.banyongPet);
+  const alive=balls.filter(b=>b.alive&&!b.clone&&!b.banyongPet&&!b.kayPet);
   const teamsAlive=new Set(alive.map(b=>b.team));
   if(!over&&!practice&&teamsAlive.size<=1){
     over=alive[0]||{draw:true};sfx('win');
@@ -4390,11 +4391,12 @@ function biaStep(b,dt){
 }
 function kayStep(b,dt){
   if(!b.alive)return;
-  // 펫이 죽었으면 케이 체력 50 소모 후 리스폰 대기
+  // 펫이 죽었으면 케이 체력 50 소모 후 리스폰 대기 (포켓몬이 다 죽어서 0 이하가 되면 케이도 죽는다)
   if(b.pet&&!b.pet.alive){
     b.pet=null;b.petRespawn=1.4;
-    b.hp=Math.max(1,b.hp-50);b.flash=.15;
+    b.hp-=50;b.flash=.15;
     fl.push({x:b.x,y:b.y-b.r-20,o:b,life:1.1,t:'-50',col:'#ff5a4a'});
+    if(b.hp<=0){b.hp=0;b.alive=false;burst(b.x,b.y,b.c,36,300);sfx('ko');return;}
   }
   if(!b.pet){
     b.petRespawn=(b.petRespawn||0)-dt;
