@@ -1437,10 +1437,13 @@ function step(dt){
         const T=b.grab.target;
         if(!T||!T.alive){b.grab=null;}
         else{
-          // 잡은 손(핸드)을 축으로 풍차 돌리기: 그 손의 실제 월드 좌표가 중심이 된다(손이 없으면 몸통 중심으로 대체)
-          const hnd=(b.grab.handIdx!==undefined&&b.hd&&b.hd[b.grab.handIdx]&&b.hd[b.grab.handIdx].wx!==undefined)?b.hd[b.grab.handIdx]:null;
-          const pivX=hnd?hnd.wx:b.x,pivY=hnd?hnd.wy:b.y;
-          const st=(performance.now()-b.grab.spinT0)/1000,ang=st*20,rad=T.r+26;
+          // 잡은 팔의 어깨를 축으로, 팔 길이만큼 뻗어서 풍차 돌리기(손이 어디 있는지는 이 축/반지름을 그대로 따라감)
+          let pivX=b.x,pivY=b.y,rad=T.r+26;
+          if(b.grab.handIdx!==undefined){
+            const i=b.grab.handIdx,dw=b.r*4.6,k=dw/240,dh=320*k,X0=b.x-dw/2,Y0=b.y-b.r*.35-dh*.84,sx=i?198:42;
+            pivX=X0+sx*k;pivY=Y0+102*k;rad=162*k+T.r*.6; // 162=어깨~손 최대 길이(상완83+전완79)
+          }
+          const st=(performance.now()-b.grab.spinT0)/1000,ang=st*20;
           T.x=pivX+Math.cos(ang)*rad;T.y=pivY+Math.sin(ang)*rad;T.vx=0;T.vy=0;T.stun=.1;
           if(st>=.9){
             T.vx=Math.cos(ang)*1400;T.vy=Math.sin(ang)*1400;T.stun=0;T.dkThrown=true;T.dkThrownWb=T.wb||0;
@@ -1817,7 +1820,11 @@ function drawBull(b){
     if(!(b.grab&&b.grab.phase==='spin'&&b.grab.handIdx===i)){h.tx=P[0];h.ty=P[1];h.trot=P[2];} // 잡은 손은 풍차 돌리는 동안 포즈를 안 바꾸고 그대로 붙잡고 있음
     const f=1-Math.exp(-dt*7);h.x+=(h.tx-h.x)*f;h.y+=(h.ty-h.y)*f;h.rot+=(h.trot-h.rot)*f;
     const pi2=slot,im=HAND.palm;
-    const em=b.pw>now?1.3:1,w=im.width/4*k*1.12*em,hh=im.height/4*k*1.12*em,cx=X0+h.x*k,cy=Y0+h.y*k;
+    const em=b.pw>now?1.3:1,w=im.width/4*k*1.12*em,hh=im.height/4*k*1.12*em;
+    let cx=X0+h.x*k,cy=Y0+h.y*k;
+    if(b.grab&&b.grab.phase==='spin'&&b.grab.handIdx===i&&b.grab.target&&b.grab.target.alive){
+      cx=b.grab.target.x;cy=b.grab.target.y; // 풍차 돌리기: 잡은 손이 실제로 적이 있는 자리까지 뻗어서 함께 돈다
+    }
     h.wx=cx;h.wy=cy;h.wrad=Math.max(w,hh)*.45; // 필살기: 실제 손바닥 위치/크기를 물리 코드에서도 쓸 수 있게 저장
     {
       const up=i?upRImg:upLImg,fo=i?foRImg:foLImg;
@@ -4575,8 +4582,11 @@ function drawGrab(){
   for(const b of balls){
     if(!b.grab||!b.alive||b.grab.phase!=='spin')continue;
     const T=b.grab.target;if(!T)continue;
-    const hnd=(b.grab.handIdx!==undefined&&b.hd&&b.hd[b.grab.handIdx]&&b.hd[b.grab.handIdx].wx!==undefined)?b.hd[b.grab.handIdx]:null;
-    const px=hnd?hnd.wx:b.x,py=hnd?hnd.wy:b.y,rad=T.r+26;
+    let px=b.x,py=b.y,rad=T.r+26;
+    if(b.grab.handIdx!==undefined){
+      const i=b.grab.handIdx,dw=b.r*4.6,k=dw/240,dh=320*k,X0=b.x-dw/2,Y0=b.y-b.r*.35-dh*.84,sx=i?198:42;
+      px=X0+sx*k;py=Y0+102*k;rad=162*k+T.r*.6;
+    }
     ctx.save();ctx.strokeStyle='rgba(255,90,30,.55)';ctx.lineWidth=4;ctx.shadowColor='#ff5a1f';ctx.shadowBlur=18;
     ctx.beginPath();ctx.arc(px,py,rad,0,6.283);ctx.stroke();ctx.restore();
   }
