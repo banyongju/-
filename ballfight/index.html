@@ -2660,6 +2660,7 @@ function drawBpel(){
 function barrelHit(b,ang,cone,range,dmg,kb,n){
   const angles=[];
   for(let i=0;i<n;i++)angles.push(ang+(Math.random()-.5)*cone*1.7);
+  let landed=false; // 샷건이 실제로 명중했는지(빗나가면 그냥 쏘는 소리만, 맞으면 묵직한 피격음 추가)
   for(const o of balls){
     if(!o.alive||o===b||o.team===b.team||air(o))continue;
     const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;
@@ -2674,6 +2675,7 @@ function barrelHit(b,ang,cone,range,dmg,kb,n){
       if(diff<=angRadius)hits++;
     }
     if(hits>0){
+      landed=true;
       const frac=hits/n;
       const distMul=1+(1-Math.min(1,d/range))*1.4;
       hurt(o,dmg*frac*distMul*(b.dmgMul||1));
@@ -2681,6 +2683,7 @@ function barrelHit(b,ang,cone,range,dmg,kb,n){
       burst(o.x,o.y,'#ffd84a',Math.max(4,Math.round(12*frac)),280);
     }
   }
+  if(landed)sfx('ko');
   for(const a of angles){
     const sp=1050+Math.random()*260,life=range/sp;
     bpel.push({x:b.x+Math.cos(ang)*(b.r+12),y:b.y+Math.sin(ang)*(b.r+12),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life,maxLife:life,src:b,team:b.team});
