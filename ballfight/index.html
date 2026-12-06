@@ -160,7 +160,7 @@ function restoreFireLoop(){if(!fsGain)return;const t=AC.currentTime;try{fsGain.g
 
 let lastSfxT={};
 function sfx(type){
-  const now=performance.now(),cd={hit:45,bounce:140,click:30,slash:60}[type]||0;
+  const now=performance.now(),cd={hit:45,bounce:140,click:30,slash:60,shotgun:40}[type]||0;
   if(cd&&lastSfxT[type]&&now-lastSfxT[type]<cd)return;
   lastSfxT[type]=now;
   try{
@@ -210,6 +210,21 @@ function sfx(type){
       o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(260,t+.05);
       g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);
       o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.07);
+    }else if(type==='shotgun'){ // 진짜 샷건 발사음: 노이즈 버스트(탄 산탄음) + 저음 쿵 임팩트
+      const dur=.22;
+      const buf=AC.createBuffer(1,Math.max(1,Math.round(AC.sampleRate*dur)),AC.sampleRate);
+      const data=buf.getChannelData(0);
+      for(let i=0;i<data.length;i++){const k=1-i/data.length;data[i]=(Math.random()*2-1)*k*k;}
+      const noise=AC.createBufferSource();noise.buffer=buf;
+      const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=.7;
+      bp.frequency.setValueAtTime(1500,t);bp.frequency.exponentialRampToValueAtTime(350,t+dur);
+      const ng=AC.createGain();ng.gain.setValueAtTime(.55,t);ng.gain.exponentialRampToValueAtTime(.001,t+dur);
+      noise.connect(bp);bp.connect(ng);ng.connect(AC.destination);
+      const thump=AC.createOscillator(),tg=AC.createGain();thump.type='sine';
+      thump.frequency.setValueAtTime(140,t);thump.frequency.exponentialRampToValueAtTime(42,t+.13);
+      tg.gain.setValueAtTime(.4,t);tg.gain.exponentialRampToValueAtTime(.001,t+.16);
+      thump.connect(tg);tg.connect(AC.destination);
+      noise.start(t);noise.stop(t+dur);thump.start(t);thump.stop(t+.17);
     }else if(type==='slash'){
       const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();
       o.type='sawtooth';o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(240,t+.09);
@@ -2577,7 +2592,7 @@ function neraStep(b,dt){
 }
 const BARREL_MELEE_R=70,BARREL_MELEE_DMG=10,BARREL_MELEE_KB=280;
 const BARREL_RANGE=250,BARREL_CONE=.42,BARREL_SHOT_DMG=20,BARREL_SHOT_KB=380;
-const BARREL_RELOAD_T=1.25,BARREL_MAX_AMMO=2,BARREL_FIRE_CD=1.25,BARREL_AIM_WINDOW=.5;
+const BARREL_RELOAD_T=1.25,BARREL_MAX_AMMO=2,BARREL_FIRE_CD=2,BARREL_AIM_WINDOW=.5;
 const BARREL_ULT_USES=10,BARREL_ULT_DMG=.18,BARREL_ULT_KB=950,BARREL_RAGE_DUR=3;
 function barrelUltStart(b){
   const T=nearest(b);
@@ -2716,7 +2731,7 @@ function barrelStep(b,dt){
         b.barrelAmmo--;
         barrelHit(b,b.barrelFollowAng||b.barrelAng,BARREL_CONE,BARREL_RANGE,BARREL_SHOT_DMG,BARREL_SHOT_KB,24);
         b.barrelShot={t0:now};
-        shk=Math.max(shk,.4);sfx('ult');
+        shk=Math.max(shk,.4);sfx('shotgun');
         b.cnt=(b.cnt||0)+1;
         if(b.cnt%b.ult===0&&!(b.barrelRageT>0)){barrelUltStart(b);return;}
       }
@@ -2748,7 +2763,7 @@ function barrelStep(b,dt){
       b.barrelFireCd=.22;
       barrelHit(b,b.barrelAng,BARREL_CONE,BARREL_RANGE,14,BARREL_SHOT_KB*.7,26);
       b.barrelShot={t0:now};
-      shk=Math.max(shk,.3);sfx('ult');
+      shk=Math.max(shk,.3);sfx('shotgun');
       b.cnt=(b.cnt||0)+1;
       if(b.cnt%b.ult===0&&!(b.barrelRageT>0)){barrelUltStart(b);return;}
     }
@@ -2758,7 +2773,7 @@ function barrelStep(b,dt){
       b.barrelAmmo--;b.barrelAim=null;b.barrelFireCd=BARREL_FIRE_CD;
       barrelHit(b,b.barrelAng,BARREL_CONE,BARREL_RANGE,BARREL_SHOT_DMG,BARREL_SHOT_KB,24);
       b.barrelShot={t0:now};
-      shk=Math.max(shk,.4);sfx('ult');
+      shk=Math.max(shk,.4);sfx('shotgun');
       b.cnt=(b.cnt||0)+1;
       if(b.cnt%b.ult===0&&!(b.barrelRageT>0)){barrelUltStart(b);return;}
       if((b.barrelAmmo||0)>0){
