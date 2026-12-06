@@ -4467,7 +4467,7 @@ function kayStep(b,dt){
       burst(pet.x,pet.y,'#7ad0ff',16,220);
       if(pick.name==='귀뚤이'){
         // 귀뚤이 등장: 존나 큰 울음소리에 적 전원이 잠깐 경직
-        for(const o of balls){if(o.alive&&o.team!==b.team&&!air(o))o.stun=Math.max(o.stun||0,1.2);}
+        for(const o of balls){if(o.alive&&o.team!==b.team&&!air(o))o.stun=Math.max(o.stun||0,0.7);} // 귀뚤이 너프: 등장 경직 1.2->0.7초
         fl.push({x:pet.x,y:pet.y-pet.r-14,o:pet,life:1.1,t:'귀뚤이 등장! 적 전원 경직!',col:'#ffb14a'});
         burst(pet.x,pet.y,'#ffb14a',26,280);shk=Math.max(shk,.25);
       }
@@ -4488,7 +4488,7 @@ function kayStep(b,dt){
       }
     }
     if(p.megaThrowT0&&!p.mega&&(performance.now()-p.megaThrowT0)/1000>=MEGA_THROW_DUR){
-      p.mega=true;p.dmgMul=1.4;p.megaFlashT=1.2;
+      p.mega=true;p.dmgMul=1.2;p.megaFlashT=1.2; // 귀뚤이 너프: 메가 대미지 배율 1.4->1.2
       fl.push({x:p.x,y:p.y-p.r-14,o:p,life:1.5,t:'메가 '+p.name+'로 각성!!',col:'#7ad0ff'});
       burst(p.x,p.y,'#7ad0ff',28,300);
       burst(p.x,p.y,'#ffd54a',34,340);
@@ -4504,7 +4504,7 @@ function kayStep(b,dt){
       p.waveT=(p.waveT||0)+dt;
       if(p.waveT>=KRICKETUNE_WAVE_CD){
         p.waveT=0;
-        kwaves.push({x:p.x,y:p.y,team:p.team,t0:performance.now(),dmg:16*(p.dmgMul||1),hit:new Set()});
+        kwaves.push({x:p.x,y:p.y,team:p.team,t0:performance.now(),dmg:10*(p.dmgMul||1),hit:new Set()}); // 귀뚤이 너프: 음파 대미지 16->10
         playKricketune();
         fl.push({x:p.x,y:p.y-p.r-14,o:p,life:.8,t:'음파 공격!',col:'#ffb14a'});
       }
@@ -4512,8 +4512,8 @@ function kayStep(b,dt){
     // 새싹이: 주기적으로 나무를 심고, 점점 자라다가 가까운 적 쪽으로 쓰러지며 깔리면 피해
     else if(p.name==='새싹이'){
       p.atkT=(p.atkT||0)+dt;
-      if(p.atkT>=5){p.atkT=0;
-        trees.push({x:p.x,y:p.y,team:p.team,dmgMul:p.dmgMul||1,t0:performance.now(),state:'grow',ang:0,hit:false});
+      if(p.atkT>=3.5){p.atkT=0; // 새싹이 버프: 나무 심는 주기 5->3.5초
+        trees.push({x:p.x,y:p.y,team:p.team,dmgMul:(p.dmgMul||1)*1.3,t0:performance.now(),state:'grow',ang:0,hit:false}); // 새싹이 버프: 대미지 1.3배
         fl.push({x:p.x,y:p.y-p.r-14,o:p,life:.8,t:'나무를 심었다!',col:'#6fe36f'});
         burst(p.x,p.y,'#6fe36f',10,140);
       }
@@ -4535,13 +4535,13 @@ function kayStep(b,dt){
       if(p.dashT>0){p.dashT-=dt;if(p.dashT<=0)p.boost=0;}
       else{
         p.atkT=(p.atkT||0)+dt;
-        if(p.atkT>=2.6){
+        if(p.atkT>=2){ // 동덕이 버프: 돌진 주기 2.6->2초
           const T=nearest(p);
           if(T){const d=Math.hypot(T.x-p.x,T.y-p.y)||1;
-            if(d<220){p.atkT=0;p.dashT=.3;p.boost=1;
+            if(d<260){p.atkT=0;p.dashT=.3;p.boost=1; // 동덕이 버프: 돌진 사거리 220->260
               const ux=(T.x-p.x)/d,uy=(T.y-p.y)/d;
               p.vx=ux*560;p.vy=uy*560;
-              if(d<p.r+T.r+36){hurt(T,18*(p.dmgMul||1));T.vx+=ux*320;T.vy+=uy*320;burst(T.x,T.y,'#8a7a5a',14,230);}
+              if(d<p.r+T.r+36){hurt(T,26*(p.dmgMul||1));T.vx+=ux*320;T.vy+=uy*320;burst(T.x,T.y,'#8a7a5a',14,230);} // 동덕이 버프: 대미지 18->26
               fl.push({x:p.x,y:p.y-p.r-14,o:p,life:.8,t:'뿔 공격!',col:'#c9a86a'});
             }
           }
@@ -4559,9 +4559,9 @@ function kayStep(b,dt){
           const sk=mk(idx);
           sk.id=kayPetIdSeq++;sk.x=p.x+(Math.random()-.5)*50;sk.y=p.y+(Math.random()-.5)*50;
           sk.team=p.team;sk.p=p.team;sk.isBoss=false;
-          sk.hp=sk.maxHp=60;sk.dmgMul=(sk.dmgMul||1)*.35;sk.r=Math.max(14,(sk.r||26)*.55); // 체력이 너무 낮아(26) 전투 중 몇 초 만에 바로 죽어버리던 문제 보완
+          sk.hp=sk.maxHp=60;sk.dmgMul=(sk.dmgMul||1)*.22;sk.r=Math.max(14,(sk.r||26)*.55);sk.ult=999; // 비똥이 너프: 대미지 배율 .35->.22, 필살기(ult)는 아예 못 쓰게 막음
           sk.kayPet=true;sk.owner=b;sk.sketchOf=true;
-          balls.push(sk);p.sketch=sk;p.sketchT=9;
+          balls.push(sk);p.sketch=sk;p.sketchT=13; // 비똥이 너프: 스케치 재소환 주기 9->13초
           fl.push({x:p.x,y:p.y-p.r-14,o:p,life:1,t:'스케치: '+NAMES[idx]+'!',col:'#ff8fd6'});
           burst(sk.x,sk.y,'#ff8fd6',16,220);
         }
@@ -4669,7 +4669,7 @@ function treeStep(dt){
       if(!t.hit&&ft>=TREE_FALL*0.85){
         t.hit=true;
         const lx=t.x+Math.cos(t.ang)*TREE_LEN,ly=t.y+Math.sin(t.ang)*TREE_LEN;
-        for(const o of balls){if(o.alive&&o.team!==t.team&&!air(o)&&Math.hypot(o.x-lx,o.y-ly)<58)hurt(o,32*(t.dmgMul||1));}
+        for(const o of balls){if(o.alive&&o.team!==t.team&&!air(o)&&Math.hypot(o.x-lx,o.y-ly)<72)hurt(o,32*(t.dmgMul||1));} // 새싹이 버프: 나무 피격 판정 범위 58->72
         burst(lx,ly,'#8a5a2a',20,240);shk=Math.max(shk,.2);
       }
       if(ft>=TREE_FALL+0.5)t.state='done';
@@ -5065,7 +5065,7 @@ const BOSEUNG_DASH_SPD=980,BOSEUNG_DASH_DUR=.6,BOSEUNG_MARK_GAP=.05,BOSEUNG_MARK
 const BOSEUNG_FIN_SKILLS=4,BOSEUNG_FIN_SKILLS_AWAKEN=3,BOSEUNG_SKILL_PERIOD=5,BOSEUNG_AWAKEN_DMG_MUL=1.3,BOSEUNG_AWAKEN_CD_MUL=.7,BOSEUNG_GLITCH_DMG=55,BOSEUNG_GLITCH_DUR=1100,BOSEUNG_GLITCH_KB=520,BOSEUNG_GLITCH_WINDUP=420,BOSEUNG_GLITCH_LINE_GAP=130;
 const KAY_ULT_PERIOD=6;
 const KAY_FIELD_R=170*1.5,KAY_FIELD_LIFE=5; // 설치형 장판 반경(기존 170의 1.5배), 지속 시간(초)
-const KRICKETUNE_WAVE_CD=3;
+const KRICKETUNE_WAVE_CD=4; // 귀뚤이 너프: 음파 공격 주기를 3초->4초로 늘림
 const KAY_MEGA_DELAY=3;
 const MEGA_THROW_DUR=0.55,MEGA_FREEZE_DUR=1.3; // 40만원 던지고 각성할 때까지 걸리는 시간 / 그동안 다른 애들이 멈춰있는 시간
 const screenCutEl=document.getElementById('screenCut');
