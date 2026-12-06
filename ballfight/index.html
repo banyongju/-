@@ -2577,8 +2577,8 @@ function neraStep(b,dt){
 }
 const BARREL_MELEE_R=70,BARREL_MELEE_DMG=10,BARREL_MELEE_KB=280;
 const BARREL_RANGE=250,BARREL_CONE=.42,BARREL_SHOT_DMG=20,BARREL_SHOT_KB=380;
-const BARREL_RELOAD_T=4,BARREL_MAX_AMMO=2,BARREL_FIRE_CD=.4,BARREL_AIM_WINDOW=.5;
-const BARREL_ULT_USES=10,BARREL_ULT_DMG=.18,BARREL_ULT_KB=950;
+const BARREL_RELOAD_T=1.25,BARREL_MAX_AMMO=2,BARREL_FIRE_CD=1.25,BARREL_AIM_WINDOW=.5;
+const BARREL_ULT_USES=10,BARREL_ULT_DMG=.18,BARREL_ULT_KB=950,BARREL_RAGE_DUR=3;
 function barrelUltStart(b){
   const T=nearest(b);
   if(!T)return;
@@ -2615,7 +2615,7 @@ function barrelUltStep(b,dt){
   }else if(U.ph===1){
     if(U.t>=.22){U.ph=2;U.t=0;barrelUltBlast(b,'#ff6a1a');}
   }else if(U.ph===2){
-    if(U.t>=.5)b.barrelUlt=null;
+    if(U.t>=.5){b.barrelUlt=null;b.barrelRageT=BARREL_RAGE_DUR;} // 필살기 직후 3초간 폭주 상태(연사)로 전환
   }
 }
 let bpel=[];
@@ -2696,7 +2696,8 @@ function barrelStep(b,dt){
   const now=performance.now();
   const T=nearest(b);
   if(T)b.barrelAng=Math.atan2(T.y-b.y,T.x-b.x);
-  const berserk=balls.some(x=>x.alive&&x.skill==='moing')&&balls.some(x=>x.alive&&x.ally===true);
+  if(b.barrelRageT>0)b.barrelRageT=Math.max(0,b.barrelRageT-dt); // 필살기 직후 폭주 유지 시간
+  const berserk=(balls.some(x=>x.alive&&x.skill==='moing')&&balls.some(x=>x.alive&&x.ally===true))||b.barrelRageT>0;
   b.barrelBerserk=berserk;
   b.barrelMCd=(b.barrelMCd||0)-dt;
   if(T&&!(b.stun>0)&&b.barrelMCd<=0&&Math.hypot(T.x-b.x,T.y-b.y)<b.r+T.r+BARREL_MELEE_R*.6){
@@ -2714,7 +2715,7 @@ function barrelStep(b,dt){
         b.barrelShot={t0:now};
         shk=Math.max(shk,.4);sfx('ult');
         b.cnt=(b.cnt||0)+1;
-        if(b.cnt%b.ult===0){barrelUltStart(b);return;}
+        if(b.cnt%b.ult===0&&!(b.barrelRageT>0)){barrelUltStart(b);return;}
       }
     }
   }
@@ -2746,7 +2747,7 @@ function barrelStep(b,dt){
       b.barrelShot={t0:now};
       shk=Math.max(shk,.3);sfx('ult');
       b.cnt=(b.cnt||0)+1;
-      if(b.cnt%b.ult===0){barrelUltStart(b);return;}
+      if(b.cnt%b.ult===0&&!(b.barrelRageT>0)){barrelUltStart(b);return;}
     }
   }else if(b.barrelAim){
     const at=(now-b.barrelAim.t0)/1000;
@@ -2756,7 +2757,7 @@ function barrelStep(b,dt){
       b.barrelShot={t0:now};
       shk=Math.max(shk,.4);sfx('ult');
       b.cnt=(b.cnt||0)+1;
-      if(b.cnt%b.ult===0){barrelUltStart(b);return;}
+      if(b.cnt%b.ult===0&&!(b.barrelRageT>0)){barrelUltStart(b);return;}
       if((b.barrelAmmo||0)>0){
         b.barrelFollowT=.4;b.barrelFollowAng=b.barrelAng;
         fl.push({x:b.x,y:b.y-b.r-16,o:b,life:1,t:'더블배럴!!',col:'#ff6a1a'});
@@ -4518,7 +4519,7 @@ function kayStep(b,dt){
           const sk=mk(idx);
           sk.id=kayPetIdSeq++;sk.x=p.x+(Math.random()-.5)*50;sk.y=p.y+(Math.random()-.5)*50;
           sk.team=p.team;sk.p=p.team;sk.isBoss=false;
-          sk.hp=sk.maxHp=26;sk.dmgMul=(sk.dmgMul||1)*.35;sk.r=Math.max(14,(sk.r||26)*.55);
+          sk.hp=sk.maxHp=60;sk.dmgMul=(sk.dmgMul||1)*.35;sk.r=Math.max(14,(sk.r||26)*.55); // 체력이 너무 낮아(26) 전투 중 몇 초 만에 바로 죽어버리던 문제 보완
           sk.kayPet=true;sk.owner=b;sk.sketchOf=true;
           balls.push(sk);p.sketch=sk;p.sketchT=9;
           fl.push({x:p.x,y:p.y-p.r-14,o:p,life:1,t:'스케치: '+NAMES[idx]+'!',col:'#ff8fd6'});
