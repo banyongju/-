@@ -160,7 +160,7 @@ function restoreFireLoop(){if(!fsGain)return;const t=AC.currentTime;try{fsGain.g
 
 let lastSfxT={};
 function sfx(type){
-  const now=performance.now(),cd={hit:45,bounce:140,click:30,slash:60,shotgun:40}[type]||0;
+  const now=performance.now(),cd={hit:45,bounce:140,click:30,slash:60,shotgun:40,reload:120}[type]||0;
   if(cd&&lastSfxT[type]&&now-lastSfxT[type]<cd)return;
   lastSfxT[type]=now;
   try{
@@ -225,6 +225,22 @@ function sfx(type){
       tg.gain.setValueAtTime(.4,t);tg.gain.exponentialRampToValueAtTime(.001,t+.16);
       thump.connect(tg);tg.connect(AC.destination);
       noise.start(t);noise.stop(t+dur);thump.start(t);thump.stop(t+.17);
+    }else if(type==='reload'){ // 샷건 펌프 장전음: 딱-딱 끊어지는 2단 금속 클릭(치익-철컥)
+      [0,.11].forEach((dt2,i)=>{
+        const dur=.045;
+        const buf=AC.createBuffer(1,Math.max(1,Math.round(AC.sampleRate*dur)),AC.sampleRate);
+        const data=buf.getChannelData(0);
+        for(let k=0;k<data.length;k++){const e=1-k/data.length;data[k]=(Math.random()*2-1)*e*e;}
+        const noise=AC.createBufferSource();noise.buffer=buf;
+        const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.setValueAtTime(1200,t+dt2);
+        const ng=AC.createGain();ng.gain.setValueAtTime(.3,t+dt2);ng.gain.exponentialRampToValueAtTime(.001,t+dt2+dur);
+        noise.connect(hp);hp.connect(ng);ng.connect(AC.destination);
+        const o=AC.createOscillator(),g=AC.createGain();o.type='square';
+        o.frequency.setValueAtTime(i===0?780:520,t+dt2);
+        g.gain.setValueAtTime(.12,t+dt2);g.gain.exponentialRampToValueAtTime(.001,t+dt2+.035);
+        o.connect(g);g.connect(AC.destination);
+        noise.start(t+dt2);noise.stop(t+dt2+dur);o.start(t+dt2);o.stop(t+dt2+.04);
+      });
     }else if(type==='slash'){
       const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();
       o.type='sawtooth';o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(240,t+.09);
@@ -2742,7 +2758,7 @@ function barrelStep(b,dt){
     if(b.g>=1&&!(b.stun>0)&&(b.barrelAmmo||0)<BARREL_MAX_AMMO){
       b.g=0;b.barrelAmmo=Math.min(BARREL_MAX_AMMO,(b.barrelAmmo||0)+1);
       fl.push({x:b.x,y:b.y-b.r-16,o:b,life:.9,t:'장전!',col:'#ffd84a'});
-      burst(b.x,b.y,'#8a8f98',10,160);sfx('skill');
+      burst(b.x,b.y,'#8a8f98',10,160);sfx('reload');
     }
     if(!b.barrelAim&&(b.barrelAmmo||0)>0&&!(b.stun>0)&&!(b.barrelFollowT>0)){
       b.barrelAim={t0:now};
@@ -2786,7 +2802,7 @@ function barrelStep(b,dt){
         b.g=0;b.barrelAmmo=Math.min(BARREL_MAX_AMMO,(b.barrelAmmo||0)+1);
         b.barrelAim={t0:now};
         fl.push({x:b.x,y:b.y-b.r-16,o:b,life:.9,t:'재장전!',col:'#ffd84a'});
-        burst(b.x,b.y,'#8a8f98',10,160);sfx('skill');
+        burst(b.x,b.y,'#8a8f98',10,160);sfx('reload');
       }
     }
   }
