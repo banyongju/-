@@ -4407,7 +4407,12 @@ function kayStep(b,dt){
   if(!b.pet){
     b.petRespawn=(b.petRespawn||0)-dt;
     if(b.petRespawn<=0){
-      const pick=PET_POOL[Math.floor(Math.random()*PET_POOL.length)];
+      // 중복 없이: 아직 안 죽은 포켓몬만 나온다. 귀뚤이는 나머지가 다 죽은 뒤 마지막으로만 나온다
+      const dead=b.deadPetSet||new Set();
+      const left=PET_POOL.filter(q=>!dead.has(q.name));
+      const others=left.filter(q=>q.name!=='귀뚤이');
+      const choices=others.length?others:left;
+      const pick=choices[Math.floor(Math.random()*choices.length)];
       const a=Math.random()*6.283,dist=b.r+40;
       const pet={id:kayPetIdSeq++,x:b.x+Math.cos(a)*dist,y:b.y+Math.sin(a)*dist,vx:0,vy:0,r:24,
         hp:50,maxHp:50,c:b.c,t:0,len:0,dmg:0,cap:0,spin:0,ang:0,flash:0,alive:true,
