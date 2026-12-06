@@ -4496,7 +4496,7 @@ function kayStep(b,dt){
       if(!p.sketch||!p.sketch.alive){
         p.sketchT-=dt;
         if(p.sketchT<=0){
-          const pool=ROSTER.filter(i=>i!==26);
+          const pool=ROSTER.filter(i=>i!==26&&i!==25); // 25(눈물소녀)는 자폭 시 맵 전체 체력을 1로 깎는, 스탯과 무관하게 강력한 패시브가 있어 "약한 스케치"로는 부적합하므로 제외
           const idx=pool[Math.floor(Math.random()*pool.length)];
           const sk=mk(idx);
           sk.id=kayPetIdSeq++;sk.x=p.x+(Math.random()-.5)*50;sk.y=p.y+(Math.random()-.5)*50;
@@ -5705,7 +5705,7 @@ function flowerStep(b,dt){
       b.ghostT=.15;
       (b.ftrail=b.ftrail||[]).push({x:b.x,y:b.y,t:now,img:cs.poseImg}); // 잔상을 다시 매 스텝마다 쌓이게(쓰로틀 제거) - 한 번에 하나씩 다시 추가해보며 깜빡임 원인을 가려보는 중
       for(const o of balls){
-        if(!o.alive||o.team===b.team||cs.hit[o.id])continue;
+        if(!o.alive||o.team===b.team||o.skill==='kay'||cs.hit[o.id])continue; // 케이는 무적이라 체인 타겟에서 제외(안 그러면 영원히 안 끝나는 연쇄로 이어짐)
         if(Math.hypot(o.x-b.x,o.y-b.y)<b.r*.75+o.r){
           cs.hit[o.id]=1;hurt(o,10);
           if(!o.alive)cs.killed=true; // 이 타격으로 적을 실제로 죽였으면 체인을 끝낼 신호
@@ -5718,18 +5718,19 @@ function flowerStep(b,dt){
         let nxt=null,bestD=Infinity;
         if(!cs.killed){
           for(const o of balls){
-            if(!o.alive||o.team===b.team||cs.hit[o.id])continue;
+            if(!o.alive||o.team===b.team||o.skill==='kay'||cs.hit[o.id])continue;
             const d=Math.hypot(o.x-b.x,o.y-b.y);
             if(d<bestD){bestD=d;nxt=o;}
           }
           if(!nxt){
             // 적이 2명 이상 남아있을 때만 "연쇄"가 성립 - 전부 한 번씩 쳤는데 아직 아무도 안 죽었으면
             // 기록을 초기화해서 다시 처음부터, 둘 중 하나가 죽을 때까지 계속 이어짐. 적이 1명뿐이면 거기서 끝.
-            const enemyCount=balls.filter(o=>o.alive&&o.team!==b.team).length;
+            // 케이는 무적이라 셈에서 제외(그렇지 않으면 케이+케이 펫만 남았을 때 케이는 절대 안 죽으니 영원히 연쇄가 이어짐)
+            const enemyCount=balls.filter(o=>o.alive&&o.team!==b.team&&o.skill!=='kay').length;
             if(enemyCount>=2){
               cs.hit={};
               for(const o of balls){
-                if(!o.alive||o.team===b.team)continue;
+                if(!o.alive||o.team===b.team||o.skill==='kay')continue;
                 const d=Math.hypot(o.x-b.x,o.y-b.y);
                 if(d<bestD){bestD=d;nxt=o;}
               }
