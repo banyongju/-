@@ -4414,7 +4414,8 @@ function kayStep(b,dt){
       const choices=others.length?others:left;
       const pick=choices[Math.floor(Math.random()*choices.length)];
       const a=Math.random()*6.283,dist=b.r+40;
-      const pet={id:kayPetIdSeq++,x:b.x+Math.cos(a)*dist,y:b.y+Math.sin(a)*dist,vx:0,vy:0,r:24,
+      const pet={id:kayPetIdSeq++,x:b.x+Math.cos(a)*dist,y:b.y+Math.sin(a)*dist,vx:Math.cos(a)*230,vy:Math.sin(a)*230, // 나오자마자 바로 움직이게
+        r:24,
         hp:30,maxHp:30,c:b.c,t:0,len:0,dmg:0,cap:0,spin:0,ang:0,flash:0,alive:true,
         name:pick.name,skill:null,g:0,boost:0,
         img:pick.img,shadowImg:null,treasure:false,freeform:false,animFrames:null,
