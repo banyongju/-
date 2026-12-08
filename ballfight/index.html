@@ -6205,21 +6205,33 @@ function stepGreenThrows(b,dt){
   }
 }
 function drawKayGunFx(){
+  const now=performance.now();
   for(const b of balls){
     if(b.skill!=='kay'||!b.alive)continue;
     const ang=b.kayAng||0;
     const hx=b.x+Math.cos(ang)*(b.r*.55),hy=b.y+Math.sin(ang)*(b.r*.55);
     if(kayGunImg&&kayGunImg.complete){
-      ctx.save();ctx.translate(hx,hy);ctx.rotate(ang);ctx.scale(-1,1);
-      ctx.drawImage(kayGunImg,-KAY_GUN_W,-KAY_GUN_H/2,KAY_GUN_W,KAY_GUN_H);
+      // 레일건 총구(뾰족한 쪽)가 겨냥 방향(앞)을 향하도록 그립을 몸 쪽(0)에, 총구를 바깥쪽(+KAY_GUN_W)에 그린다
+      ctx.save();ctx.translate(hx,hy);ctx.rotate(ang);
+      ctx.drawImage(kayGunImg,0,-KAY_GUN_H/2,KAY_GUN_W,KAY_GUN_H);
       ctx.globalCompositeOperation='source-atop';ctx.globalAlpha=.5;
-      ctx.fillStyle='#ff2fb0';ctx.fillRect(-KAY_GUN_W,-KAY_GUN_H/2,KAY_GUN_W,KAY_GUN_H);
+      ctx.fillStyle='#ff2fb0';ctx.fillRect(0,-KAY_GUN_H/2,KAY_GUN_W,KAY_GUN_H);
       ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
       ctx.restore();
     }
-    if(b.kayShot&&performance.now()-b.kayShot.t0<120){
-      const k=1-(performance.now()-b.kayShot.t0)/120;
-      ctx.save();ctx.translate(hx+Math.cos(ang)*KAY_GUN_W,hy+Math.sin(ang)*KAY_GUN_W);
+    if(b.kayShot&&now-b.kayShot.t0<150){
+      const el=now-b.kayShot.t0,k=1-el/150;
+      const mx=hx+Math.cos(ang)*KAY_GUN_W,my=hy+Math.sin(ang)*KAY_GUN_W;
+      // 레일건 발사 섬광: 총구에서 쭉 뻗어나가는 핑크 레이저 빔
+      ctx.save();
+      ctx.strokeStyle='#ff2fb0';ctx.globalAlpha=k;ctx.lineCap='round';
+      ctx.shadowColor='#ff8fd6';ctx.shadowBlur=18;
+      ctx.lineWidth=7*k+2;
+      ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx+Math.cos(ang)*420,my+Math.sin(ang)*420);ctx.stroke();
+      ctx.strokeStyle='#ffe3f4';ctx.lineWidth=2.5*k+1;ctx.shadowBlur=0;
+      ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx+Math.cos(ang)*420,my+Math.sin(ang)*420);ctx.stroke();
+      ctx.restore();
+      ctx.save();ctx.translate(mx,my);
       ctx.globalAlpha=k;ctx.fillStyle='#ffd6f2';ctx.shadowColor='#ff2fb0';ctx.shadowBlur=16;
       ctx.beginPath();ctx.arc(0,0,7+6*k,0,6.283);ctx.fill();
       ctx.restore();
