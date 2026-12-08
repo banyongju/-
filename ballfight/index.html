@@ -1139,7 +1139,7 @@ function dd(x){if(x.skill==='kay')return 0;if(x.skill==='cuku')return 10;const m
 function applyBurn(o,dmg,dur){if(!o||!o.alive)return;o.burnT=dur;o.burnDmg=Math.max(o.burnDmg||0,dmg);}
 function hurt(b,d){
   d*=DMGX;
-  if(b.skill==='kay')return; // 케이는 일단 무적
+  if(b.skill==='kay'){b.hp=Math.max(1,b.hp-10);b.flash=.15;fl.push({x:b.x,y:b.y-b.r,life:.8,t:'-10',col:'#ff5a4a'});burst(b.x,b.y,b.c,8,170);sfx('hit');return;} // 케이는 무적 대신 모든 피해를 무조건 고정 10으로만 받는다(원래 들어오던 피해량 무시, 직접 공격으로는 죽지 않고 1까지만 깎임 - 사망은 펫 전멸 룰로만)
   if(b.kayPet&&b.mega)d*=.4; // 메가 각성: 받는 대미지 0.4배
   if(b.kfieldBuff)d*=.8; // 케이 장판 버프: 받는 대미지 0.8배
   if(b.hardenT>0)d*=.6; // 동덕이(아노리스): 집게 연타 직후 잠깐 굳기(battle armor 모티브) - 받는 대미지 0.6배
