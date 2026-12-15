@@ -1180,7 +1180,10 @@ function hurt(b,d){
   }
   b.hp-=d;b.flash=.15;
   fl.push({x:b.x,y:b.y-b.r,life:.8,t:'-'+(+d.toFixed(1)),col:'#ff5a4a'});
-  burst(b.x,b.y,b.c,8,170);
+  { // 색종이(파티클) 튀는 양/속도를 대미지에 비례하게: 약공격은 적게 조용히, 강공격(필살기급)은 크고 화려하게
+    const bn=Math.max(3,Math.min(20,Math.round(d*.5))),bsp=Math.max(90,Math.min(260,80+d*4));
+    burst(b.x,b.y,b.c,bn,bsp);
+  }
   impactRing(b.x,b.y,'#ffffff',b.r*.4,b.r+18+Math.min(26,d*.8),.22+Math.min(.16,d*.006)); // 모든 타격에 공통으로 퍼지는 충격 링(전체 비주얼 업데이트: 맞는 느낌 강화)
   if(d>=12)scrFlash=Math.max(scrFlash,Math.min(.4,d*.012)); // 묵직한 한 방은 화면 가장자리가 살짝 번쩍이도록(전체 비주얼 업데이트)
   sfx('hit');
@@ -1329,6 +1332,15 @@ function step(dt){
       }}
     }
     const sm=b.slowT>0?.4:1;b.ang+=b.spin*dt;b.x+=b.vx*dt*sm;b.y+=b.vy*dt*sm;b.flash=Math.max(0,b.flash-dt);
+    { // 전체 공통 고속 이동 잔상: 어떤 캐릭터든 빨리 움직일 때(돌진/투척 반동 등) 옅은 꼬리를 남겨 속도감 강화
+      const spd=Math.hypot(b.vx,b.vy);
+      if(spd>480&&b.alive&&!b.freeform){
+        if(!b.spdTrailT||performance.now()-b.spdTrailT>40){
+          b.spdTrailT=performance.now();
+          parts.push({x:b.x,y:b.y,vx:-b.vx*.05,vy:-b.vy*.05,life:.16+Math.min(.14,spd*.0002),col:b.c});
+        }
+      }
+    }
     b.boost=Math.max(0,b.boost-dt);b.pinT=Math.max(0,(b.pinT||0)-dt);if(b.pinT<=0&&b.hbsStack)b.hbsStack=0;
     if(b.hbsDropT>0){b.hbsDropT=Math.max(0,b.hbsDropT-dt);if(b.hbsDropT<=0){burst(b.x,b.y-b.r*.8,'#6b7b8c',24,280);shk=Math.max(shk,.26);}} // 못이 실제로 착지하는 순간 강하게 퐉! 하고 꽂히는 임팩트
     b.hbsPullT=Math.max(0,(b.hbsPullT||0)-dt);
