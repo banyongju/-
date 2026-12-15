@@ -1245,8 +1245,17 @@ function useSkill(b){
       burst(e.x,e.y,'#6b7b8c',14,200);
       if(Math.random()<0.75){ // 황보승 못뽑기(출혈) 확률 25% -> 75% 상향
         // 운 좋으면: 위에서 못을 떨어뜨려 고정시킴과 동시에, 황보승이 못을 하나 더 던져 날아가 박힌 못을 뽑아내며 출혈을 일으킨다
+        // 도박사 스택형: 여기서 한 번 더 50% 도박 - 더 가면(성공) 3갈래로 튕기는 못을 빠르게 날리고, 멈추면(실패/안전) 못 하나만 뽑아내되 출혈 대미지를 더 크게 줌
         const d2=Math.hypot(e.x-b.x,e.y-b.y)||1;
-        proj.push({x:b.x+Math.cos(ang)*(b.r+10),y:b.y+Math.sin(ang)*(b.r+10),vx:(e.x-b.x)/d2*640,vy:(e.y-b.y)/d2*640,team:b.team,life:1.4,rot:ang,dmg:6*(b.dmgMul||1),nailBleed:true});
+        if(Math.random()<0.5){
+          // 더 간다! 3갈래로 퍼지는 못을 빠르게 날려 각각 벽에 튕기며 날아다닌다
+          for(const sa of[ang-0.35,ang,ang+0.35]){
+            proj.push({x:b.x+Math.cos(sa)*(b.r+10),y:b.y+Math.sin(sa)*(b.r+10),vx:Math.cos(sa)*820,vy:Math.sin(sa)*820,team:b.team,life:1.8,rot:sa,dmg:5*(b.dmgMul||1),nailBleed:true,nailBounce:true});
+          }
+        }else{
+          // 여기서 멈춘다: 안전하게 못 하나만 뽑아내되, 출혈 대미지를 더 크게 준다
+          proj.push({x:b.x+Math.cos(ang)*(b.r+10),y:b.y+Math.sin(ang)*(b.r+10),vx:(e.x-b.x)/d2*640,vy:(e.y-b.y)/d2*640,team:b.team,life:1.4,rot:ang,dmg:6*(b.dmgMul||1),nailBleed:true,nailBleedBig:true});
+        }
       }
     }
     burst(b.x,b.y,'#6b7b8c',12,180);
@@ -1262,7 +1271,7 @@ function step(dt){
   checkFlowerUnlock();
   checkPpeunOriginalUnlock();
   for(const b of balls){if(b.song&&!b.alive){try{b.song.stop()}catch(e){}b.song=null}}
-  for(const q of proj){if(q.homing&&q.homeT&&q.homeT.alive){const hdx=q.homeT.x-q.x,hdy=q.homeT.y-q.y,hdd=Math.hypot(hdx,hdy)||1,hsp=Math.hypot(q.vx,q.vy)||360;q.vx+=(hdx/hdd*hsp-q.vx)*Math.min(1,dt*6);q.vy+=(hdy/hdd*hsp-q.vy)*Math.min(1,dt*6);}q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=dt*8;q.life-=dt;if(q.cookie||q.spark){if(q.x<8){q.x=8;q.vx=Math.abs(q.vx);}if(q.x>W-8){q.x=W-8;q.vx=-Math.abs(q.vx);}if(q.y<8){q.y=8;q.vy=Math.abs(q.vy);}if(q.y>H-8){q.y=H-8;q.vy=-Math.abs(q.vy);}q.vx*=.992;q.vy*=.992;}if(q.fire){q.trT=(q.trT||0)-dt;if(q.trT<=0){q.trT=.03;parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:.25+Math.random()*.1,col:Math.random()<.5?'#ff8a1e':'#ffcf4d'});}}for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+(q.spark?5:(q.glove?14:(q.soundwave?24:12)))){hurt(o,q.dmg||6);burst(q.x,q.y,q.col||(q.soundwave?'#ffb14a':'#ffffff'),q.fire?16:6,q.fire?200:120);if(q.nailBleed){applyBleed(o,3*(q.dmgMul||1),3);o.pinT=0;o.stun=0;}q.life=0;break;}}}
+  for(const q of proj){if(q.homing&&q.homeT&&q.homeT.alive){const hdx=q.homeT.x-q.x,hdy=q.homeT.y-q.y,hdd=Math.hypot(hdx,hdy)||1,hsp=Math.hypot(q.vx,q.vy)||360;q.vx+=(hdx/hdd*hsp-q.vx)*Math.min(1,dt*6);q.vy+=(hdy/hdd*hsp-q.vy)*Math.min(1,dt*6);}q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=dt*8;q.life-=dt;if(q.cookie||q.spark||q.nailBounce){if(q.x<8){q.x=8;q.vx=Math.abs(q.vx);}if(q.x>W-8){q.x=W-8;q.vx=-Math.abs(q.vx);}if(q.y<8){q.y=8;q.vy=Math.abs(q.vy);}if(q.y>H-8){q.y=H-8;q.vy=-Math.abs(q.vy);}q.vx*=.992;q.vy*=.992;}if(q.fire){q.trT=(q.trT||0)-dt;if(q.trT<=0){q.trT=.03;parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:.25+Math.random()*.1,col:Math.random()<.5?'#ff8a1e':'#ffcf4d'});}}for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+(q.spark?5:(q.glove?14:(q.soundwave?24:12)))){hurt(o,q.dmg||6);burst(q.x,q.y,q.col||(q.soundwave?'#ffb14a':'#ffffff'),q.fire?16:6,q.fire?200:120);if(q.nailBleed){applyBleed(o,(q.nailBleedBig?6:3)*(q.dmgMul||1),3);o.pinT=0;o.stun=0;}q.life=0;break;}}}
   proj=proj.filter(q=>q.life>0&&q.x>-20&&q.x<W+20&&q.y>-20&&q.y<H+20);
   for(const gf of gfields){gf.life-=dt;for(const o of balls){if(!o.alive||o.team===gf.team||air(o))continue;if(Math.hypot(o.x-gf.x,o.y-gf.y)<gf.r+o.r)o.slowT=Math.max(o.slowT||0,.25);}}
   gfields=gfields.filter(gf=>gf.life>0);
