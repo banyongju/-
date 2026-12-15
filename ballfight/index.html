@@ -125,7 +125,7 @@ const ITEM_TYPES=[
   {k:'heal',col:'#5aff8a',label:'♥',name:'체력 회복'},
   {k:'ult',col:'#ffd23a',label:'★',name:'필살기 충전'}
 ];
-let balls=[],parts=[],fl=[],cd={},over=null,count=3,speed=1,timer=null,rings=[];
+let balls=[],parts=[],fl=[],cd={},over=null,count=3,speed=1,timer=null,rings=[],scrFlash=0;
 let bloodStains=[],shrooms=[]; // 자폭: 바닥에 오래 남는 핏자국 + 버섯구름 이펙트
 let deathBooms=[]; // 히든 죽음을각오한이름을도무지뭔지모르겠는년: 죽은 뒤에도 1초마다 예약되어 터지는 추가 자폭들
 let freezeT=0; // 자폭 터지는 순간 모든 애들이 잠깐 멈추는 연출용 타이머
@@ -973,13 +973,13 @@ document.getElementById('prbar').addEventListener('click',e=>{const t=e.target.c
 function showSelect(){
   clearTimeout(timer);stopSlice();mode='select';started=false;
   msg=over?(over.draw?'무승부!':raidMode?(over.isBoss?'레이드 패배...':'레이드 승리!'):over.p+'P 승리!'):'';
-  parts=[];fl=[];proj=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];balls=[];bloodStains=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];
+  parts=[];fl=[];proj=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];balls=[];bloodStains=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;
   selEl.style.display='';document.getElementById('raidSel').style.display='none';cv.style.display='none';ui.style.display='none';document.getElementById('bar').style.display='none';document.getElementById('prbar').style.display='none';renderSel();
 }
 function showRaidSelect(){
   clearTimeout(timer);stopSlice();mode='select';started=false;
   msg=over?(over.draw?'무승부!':(over.isBoss?'레이드 패배...':'레이드 승리!')):'';
-  parts=[];fl=[];proj=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];balls=[];bloodStains=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];
+  parts=[];fl=[];proj=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];balls=[];bloodStains=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;
   selEl.style.display='none';document.getElementById('raidSel').style.display='';cv.style.display='none';ui.style.display='none';document.getElementById('bar').style.display='none';document.getElementById('prbar').style.display='none';renderRaidSel();
 }
 selEl.addEventListener('click',e=>{
@@ -1027,7 +1027,7 @@ function reset(){
     if(practice&&!raidMode&&slot===1){b.dummy=true;b.skill=null;b.name='루아녹스';b.img=ruaImg;b.x=430;b.y=300;b.vx=b.vy=0;}
     if(c===25&&!b.dummy&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
     return b});
-  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];bloodStains=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];buildUI();
+  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];bloodStains=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;buildUI();
   try{fuSrc&&fuSrc.stop()}catch(e){}fuSrc=null;
   dkT0=performance.now();
   if(balls.some(x=>x.name==='DK웨스트'&&!x.dummy))playDK();
@@ -1182,6 +1182,7 @@ function hurt(b,d){
   fl.push({x:b.x,y:b.y-b.r,life:.8,t:'-'+(+d.toFixed(1)),col:'#ff5a4a'});
   burst(b.x,b.y,b.c,8,170);
   impactRing(b.x,b.y,'#ffffff',b.r*.4,b.r+18+Math.min(26,d*.8),.22+Math.min(.16,d*.006)); // 모든 타격에 공통으로 퍼지는 충격 링(전체 비주얼 업데이트: 맞는 느낌 강화)
+  if(d>=12)scrFlash=Math.max(scrFlash,Math.min(.4,d*.012)); // 묵직한 한 방은 화면 가장자리가 살짝 번쩍이도록(전체 비주얼 업데이트)
   sfx('hit');
   if(!b.dummy&&b.cries&&b.alive&&b.hp>0){
     // 이름을도무지뭔지모르겠는년: 맞을수록 점점 피폐해지는 대사, 체력(300 기준)이 많이 깎이면 결국 자폭
@@ -6587,6 +6588,7 @@ function drawShows(){
 }
 function draw(){
   if(shk>0){shk=Math.max(0,shk-.016);cv.style.transform='translate('+((Math.random()-.5)*70*shk/.3)+'px,'+((Math.random()-.5)*70*shk/.3)+'px)';}else if(cv.style.transform)cv.style.transform='';
+  if(scrFlash>0)scrFlash=Math.max(0,scrFlash-.016*2.2);
   updUI();
   {const d=Math.min(2,window.devicePixelRatio||1),n=Math.round(Math.max(W,(cv.clientWidth||W)*d));if(cv.width!==n){cv.width=n;cv.height=n;}const k=cv.width/W;ctx.setTransform(k,0,0,k,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';}
   ctx.clearRect(0,0,W,H);glowA+=((anyGlow()?1:0)-glowA)*.06;if(glowA>.01)drawGlowMap();roofA+=((anyRooftop()?1:0)-roofA)*.08;if(roofA>.01)drawRooftop();drawBloodStains();drawBeds();drawAquas();drawBooks();drawSeths();drawYellows();drawGreens();drawBlues();drawOranges();
@@ -6727,11 +6729,22 @@ function draw(){
     rings=rings.filter(r=>(rnow-r.t0)<r.dur*1000);
   }
   for(const f of fl){
+    if(f.born===undefined)f.born=performance.now(); // 생성 시각을 지연 기록해서, 기존 fl.push 호출부를 하나도 안 건드리고도 등장 팝 애니메이션을 추가
+    const fage=(performance.now()-f.born)/1000,fpop=fage<0.14?1+0.55*(1-fage/0.14):1; // 떠오르는 숫자/대사가 팡! 하고 커졌다가 안착
     ctx.globalAlpha=Math.min(1,f.life*2);ctx.font=(f.big?'900 34px':f.o?'700 22px':'700 18px')+' system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(f.t,f.x,f.y);
-    ctx.fillStyle=f.col;ctx.fillText(f.t,f.x,f.y);
+    ctx.save();ctx.translate(f.x,f.y);ctx.scale(fpop,fpop);
+    ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(f.t,0,0);
+    ctx.fillStyle=f.col;ctx.fillText(f.t,0,0);
+    ctx.restore();
   }
   ctx.globalAlpha=1;
+  if(scrFlash>0.015){ // 묵직한 한 방을 맞으면 화면 가장자리가 붉게 살짝 번쩍(전체 비주얼 업데이트)
+    ctx.save();
+    const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.32,W/2,H/2,Math.max(W,H)*.75);
+    vg.addColorStop(0,'rgba(255,60,40,0)');vg.addColorStop(1,'rgba(255,40,30,'+(scrFlash*.85)+')');
+    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+    ctx.restore();
+  }
   if(!started){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='700 24px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('화면을 터치하면 시작',W/2,H/2);}
 }
 let last=performance.now();
