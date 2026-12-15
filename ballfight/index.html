@@ -1248,10 +1248,12 @@ function useSkill(b){
       e.stun=Math.max(e.stun||0,HBS_PIN_DUR);e.pinT=HBS_PIN_DUR;e.pinAng=ang;
       e.hbsStack=(e.hbsStack||0)+1; // 첫 못: 출혈 없이 스택만 1
       burst(e.x,e.y,'#6b7b8c',14,200);
+      // 첫 못은 위에서 떨어져 꽂히는 것처럼 보이게, 머리 위에서 빠르게 낙하하는 연출용 못을 하나 날린다(실제 명중 판정은 이미 위에서 즉시 처리됨, 순수 연출)
+      proj.push({x:e.x,y:e.y-230,vx:0,vy:1300,team:e.team,life:.2,rot:1.5708,dmg:0,nailBleed:true});
       if(Math.random()<0.75){
         const d2=Math.hypot(e.x-b.x,e.y-b.y)||1;
         e.hbsStack+=1; // 재사용: 박힌 상태에서 못을 하나 더 던져 꽂음(스택+1, 아직 출혈 없음)
-        proj.push({x:b.x+Math.cos(ang)*(b.r+10),y:b.y+Math.sin(ang)*(b.r+10),vx:(e.x-b.x)/d2*640,vy:(e.y-b.y)/d2*640,team:b.team,life:1.4,rot:ang,dmg:6*(b.dmgMul||1),nailBleed:true});
+        proj.push({x:b.x+Math.cos(ang)*(b.r+10),y:b.y+Math.sin(ang)*(b.r+10),vx:(e.x-b.x)/d2*1050,vy:(e.y-b.y)/d2*1050,team:b.team,life:1.4,rot:ang,dmg:6*(b.dmgMul||1),nailBleed:true});
         if(Math.random()<0.5){
           // 뚫렸다! 아주 빠르게 못을 3갈래로 날려 스택을 더 쌓는다(벽에 튕기며 날아다님, 박힌 못은 그대로 유지)
           e.hbsStack+=3;
@@ -1261,7 +1263,7 @@ function useSkill(b){
         }else{
           // 안 뚫림: 지금까지 박힌 못을 전부 뽑아내며, 못 개수(스택)에 비례한 출혈 대미지를 준다
           const stackNow=e.hbsStack;
-          proj.push({x:b.x+Math.cos(ang)*(b.r+10),y:b.y+Math.sin(ang)*(b.r+10),vx:(e.x-b.x)/d2*640,vy:(e.y-b.y)/d2*640,team:b.team,life:1.4,rot:ang,dmg:4*(b.dmgMul||1),nailBleed:true,nailYank:true,bleedAmt:3*stackNow});
+          proj.push({x:b.x+Math.cos(ang)*(b.r+10),y:b.y+Math.sin(ang)*(b.r+10),vx:(e.x-b.x)/d2*1050,vy:(e.y-b.y)/d2*1050,team:b.team,life:1.4,rot:ang,dmg:4*(b.dmgMul||1),nailBleed:true,nailYank:true,bleedAmt:3*stackNow});
           e.hbsStack=0;
         }
       }
@@ -1333,7 +1335,7 @@ function step(dt){
     if(b.skill==='flower'&&!b.dummy)flowerStep(b,dt);
     if(b.skill==='seth'&&!b.dummy)sethStep(b,dt);
     if(b.skill==='song'&&!b.dummy)songStep(b,dt);
-    if(b.skill&&b.skill!=='cuku'&&b.skill!=='dk'&&b.skill!=='wonka'&&b.skill!=='cam'&&b.skill!=='bia'&&b.skill!=='fire'&&b.skill!=='nera'&&b.skill!=='mint'&&b.skill!=='daeseok'&&b.skill!=='barrel'&&b.skill!=='ppeun'&&b.skill!=='boseung'&&b.skill!=='bake'&&b.skill!=='flower'&&b.skill!=='seth'&&b.skill!=='song'&&b.skill!=='banyong'&&b.skill!=='kingcar'&&b.skill!=='rage'&&b.skill!=='james'&&b.skill!=='kay'){if(!((b.seq||b.skill==='moing')&&b.show))b.g=Math.min(1,b.g+dt*(b.asLeft>0?1.6:1)/(b.skill==='shiny'?2:b.skill==='seq'?1:b.skill==='moing'?3:6));if(b.g>=1&&!b.show&&!(b.stun>0)){b.g=0;useSkill(b);}}
+    if(b.skill&&b.skill!=='cuku'&&b.skill!=='dk'&&b.skill!=='wonka'&&b.skill!=='cam'&&b.skill!=='bia'&&b.skill!=='fire'&&b.skill!=='nera'&&b.skill!=='mint'&&b.skill!=='daeseok'&&b.skill!=='barrel'&&b.skill!=='ppeun'&&b.skill!=='boseung'&&b.skill!=='bake'&&b.skill!=='flower'&&b.skill!=='seth'&&b.skill!=='song'&&b.skill!=='banyong'&&b.skill!=='kingcar'&&b.skill!=='rage'&&b.skill!=='james'&&b.skill!=='kay'){if(!((b.seq||b.skill==='moing')&&b.show))b.g=Math.min(1,b.g+dt*(b.asLeft>0?1.6:1)/(b.skill==='shiny'?2:b.skill==='seq'?1:b.skill==='moing'?3:b.skill==='hwangbo'?4:6));if(b.g>=1&&!b.show&&!(b.stun>0)){b.g=0;useSkill(b);}}
     if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx);b.wb=(b.wb||0)+1;sfx('bounce');}
     if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx);b.wb=(b.wb||0)+1;sfx('bounce');}
     if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy);b.wb=(b.wb||0)+1;sfx('bounce');}
