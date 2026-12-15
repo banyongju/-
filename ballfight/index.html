@@ -1219,7 +1219,7 @@ function hurt(b,d){
       0;
       burst(b.x,b.y,'#ff5577',40,320);burst(b.x,b.y,'#ffe08a',40,320);shk=Math.max(shk,.7);sfx('ult');
     }
-    else{b.hp=0;b.alive=false;burst(b.x,b.y,b.c,36,300);sfx('ko');}
+    else{b.hp=0;b.alive=false;burst(b.x,b.y,b.c,36,300);impactRing(b.x,b.y,'#fff',b.r*.5,b.r*3.2,.4);impactRing(b.x,b.y,b.c,b.r*.3,b.r*2.2,.32);shk=Math.max(shk,.4);sfx('ko');} // 쓰러지는 순간도 확실히 묵직하게: 2중 충격 링 + 화면 흔들림 보강
   }
 }
 function useSkill(b){
@@ -1422,7 +1422,7 @@ function step(dt){
             const h0=ally.hp;ally.hp=Math.max(0,ally.hp-amt);const got=h0-ally.hp;
             if(got>0){b.hp=Math.min(300,b.hp+got);fl.push({x:b.x,y:b.y-b.r-10,life:.5,t:'+'+Math.ceil(got),col:'#4ade80'});}
             burst((b.x+ally.x)/2,(b.y+ally.y)/2,'#ff7aa8',6,120);
-            if(ally.hp<=0){ally.alive=false;burst(ally.x,ally.y,'#ffffff',20,220);}
+            if(ally.hp<=0){ally.alive=false;burst(ally.x,ally.y,'#ffffff',20,220);impactRing(ally.x,ally.y,'#fff',ally.r*.5,ally.r*2.6,.32);}
             if(!bedKissSrc&&bedKissBuf){try{AC.resume();const a=AC.createBufferSource(),g=AC.createGain();g.gain.value=.9;a.buffer=bedKissBuf;a.connect(g);g.connect(AC.destination);a.start(0);bedKissSrc=a;}catch(e){}}
             kb.nextTick=bt+(0.5-frac*0.38);
           }
@@ -1760,7 +1760,7 @@ function spawnAlly(b){
   const old=b.ally;
   if(old&&old.alive){
     old.hp-=40;fl.push({x:old.x,y:old.y-old.r,life:.8,t:'-40',col:'#ff5a4a'});
-    if(old.hp<=0){old.alive=false;burst(old.x,old.y,'#ffffff',24,260);}
+    if(old.hp<=0){old.alive=false;burst(old.x,old.y,'#ffffff',24,260);impactRing(old.x,old.y,'#fff',old.r*.5,old.r*2.6,.32);}
     else{old.x=allyX(b);old.y=300;old.hold2=2.4;}
   }
   if(!old||!old.alive){
