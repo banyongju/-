@@ -1597,7 +1597,7 @@ function startShow(b){
     for(let k=0;k<m;k++)rays.push({a:R(0,6.283),len:R(160,340),w:R(1.5,4.5),sp:R(-3,3)});
     bursts.push({t:0,rays,hit:{}});
   }
-  if(b.glow){const n=long?60:34;for(let i=0;i<n;i++){const a=R(0,6.283),sp=R(240,420);proj.push({x:b.x,y:b.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,team:b.team,life:1.7,rot:Math.random()*6,spark:true,dmg:2*(b.dmgMul||1),col:i%2?'#ff4fd8':'#5fe6ff'});}}
+  if(b.glow){const n=long?60:34;for(let i=0;i<n;i++){const a=R(0,6.283),sp=R(650,1050);proj.push({x:b.x,y:b.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,team:b.team,life:2.4,rot:Math.random()*6,spark:true,dmg:2*(b.dmgMul||1),col:i%2?'#ff4fd8':'#5fe6ff'});}} // 반짝이 투사체 발사 속도 대폭 상향(240~420 -> 650~1050), 더 오래 사방팔방 튕기도록 수명도 늘림
   const quiet=b.glow&&performance.now()<b.songEnd;
   b.show={t0:performance.now(),bursts,dur:long?3.6:1.2,long};b.g=0;if(!quiet)playSlice(!long,b);
   if(!quiet)0;
