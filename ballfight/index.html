@@ -1606,7 +1606,18 @@ function step(dt){
   const teamsAlive=new Set(alive.map(b=>b.team));
   if(!over&&!practice&&teamsAlive.size<=1){
     over=alive[0]||{draw:true};sfx('win');
+    if(!over.draw){ // 승리 축하 이펙트: 황금빛+핑크 색종이 폭발, 충격 링, 화면 흔들림
+      const conf=['#ffd84a','#ff6fae','#5fe6ff','#7CFF6B','#ff9a3d'];
+      for(const cc of conf)burst(over.x,over.y,cc,14,260);
+      impactRing(over.x,over.y,'#ffd84a',10,170,.6);
+      impactRing(over.x,over.y,'#ffffff',6,110,.45);
+      shk=Math.max(shk,.5);
+    }
     timer=setTimeout(raidMode?showRaidSelect:showSelect,3000);
+  }
+  if(over&&!over.draw&&over.alive&&Math.random()<dt*5){ // 승리 연출 중 계속 반짝이는 색종이 소량 흩뿌림
+    const conf=['#ffd84a','#ff6fae','#5fe6ff','#7CFF6B'];
+    burst(over.x+(Math.random()-.5)*over.r*1.6,over.y-over.r-14-Math.random()*18,conf[Math.floor(Math.random()*conf.length)],3,90);
   }
 }
 
@@ -6604,6 +6615,14 @@ function draw(){
     }
     if(b.shadowImg&&b.shadowImg.complete&&bullBody.complete)drawBull(b);
     if(b.glow){ctx.save();ctx.lineWidth=5;ctx.shadowBlur=20;const ro=performance.now()/600;ctx.shadowColor='#ff4fd8';ctx.strokeStyle='#ff4fd8';ctx.beginPath();ctx.arc(b.x,b.y,b.r+9,ro,ro+3.14);ctx.stroke();ctx.shadowColor='#5fe6ff';ctx.strokeStyle='#5fe6ff';ctx.beginPath();ctx.arc(b.x,b.y,b.r+9,ro+3.14,ro+6.28);ctx.stroke();ctx.restore();}
+    if(over&&b===over&&!over.draw){ // 우승 축하 연출: 황금빛 이중 펄스 링이 은은하게 커졌다 작아졌다
+      const wt=performance.now()/500;
+      ctx.save();ctx.globalAlpha=.55+.35*Math.sin(wt);ctx.shadowColor='#ffd84a';ctx.shadowBlur=24;ctx.strokeStyle='#ffd84a';ctx.lineWidth=4;
+      ctx.beginPath();ctx.arc(b.x,b.y,b.r+14+6*Math.sin(wt),0,6.283);ctx.stroke();
+      ctx.globalAlpha=.3+.2*Math.sin(wt+1.5);ctx.strokeStyle='#ffffff';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(b.x,b.y,b.r+22+6*Math.sin(wt+1.5),0,6.283);ctx.stroke();
+      ctx.restore();
+    }
     if(b.treasure)drawTreasure(b);
     if(b.freeform&&b.img&&b.img.complete){
       const flip=b.fcs?b.fcs.flip:(b.x<W/2);
