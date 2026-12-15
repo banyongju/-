@@ -4040,6 +4040,7 @@ function mintStep(b,dt){
     else{
       const ct=(now-P.t0)/1000,dx=T.x-b.x,dy=T.y-b.y,d=Math.hypot(dx,dy)||1,k=Math.min(1,dt*10);
       b.vx+=(dx/d*680-b.vx)*k;b.vy+=(dy/d*680-b.vy)*k;
+      if(!b.mintTrailT||now-b.mintTrailT>35){b.mintTrailT=now;parts.push({x:b.x,y:b.y,vx:-b.vx*.1,vy:-b.vy*.1,life:.22,col:'#2fe0a0'});} // 포유류 돌진 잔상 트레일
       if(!P.hit&&d<b.r+T.r+20){
         P.hit=true;hurt(T,9*(b.dmgMul||1));T.vx+=dx/d*320;T.vy+=dy/d*320;T.stun=Math.max(T.stun||0,.3);
         burst(T.x,T.y,'#2fe0a0',14,260);shk=Math.max(shk,.2);
@@ -4083,6 +4084,7 @@ function mintStep(b,dt){
       b.mintZ=ct<.5?Math.sin(ct/.5*Math.PI/2):1;
       const dx=T.x-b.x,dy=T.y-b.y,d=Math.hypot(dx,dy)||1,sp=Math.min(d*3.2,760),k=Math.min(1,dt*8);
       b.vx+=(dx/d*sp-b.vx)*k;b.vy+=(dy/d*sp-b.vy)*k;
+      if(!b.mintTrailT||now-b.mintTrailT>35){b.mintTrailT=now;parts.push({x:b.x,y:b.y,vx:-b.vx*.1,vy:-b.vy*.1,life:.22,col:'#2fe0a0'});} // 돌진 잔상 트레일
       if(ct>=.56){
         if(!A.hitRoll||air(T)){
           A.phase='miss';A.t0=now;b.mintJump=false;b.mintZ=0;
@@ -4307,8 +4309,13 @@ function drawDaeseokFx(){
       const S=b.dsSeq,ct=(now-S.t0)/1000;
       if(ct<.34){
         const u=Math.min(1,ct/.3);
-        ctx.save();ctx.globalAlpha=1-u*.3;ctx.shadowColor='#ffb020';ctx.shadowBlur=8;ctx.strokeStyle='#ffd400';ctx.lineWidth=4;ctx.lineCap='round';
-        ctx.beginPath();ctx.arc(b.x,b.y,b.r+DAESEOK_LEN*.85,S.ang-.8,ang,false);ctx.stroke();
+        ctx.save();ctx.shadowColor='#ffb020';ctx.shadowBlur=12;ctx.lineCap='round';
+        for(let s=0;s<3;s++){ // form2 스핀처럼 다층 잔상 글로우로 통일감 있게 강화
+          ctx.globalAlpha=(1-u*.3)*(.9-s*.25);
+          ctx.strokeStyle=s===0?'#ffd400':s===1?'#ffb020':'#ff8a00';
+          ctx.lineWidth=6-s*1.6;
+          ctx.beginPath();ctx.arc(b.x,b.y,b.r+DAESEOK_LEN*.85-s*2,S.ang-.8,ang,false);ctx.stroke();
+        }
         ctx.restore();
       }
     }else if(form===0&&b.dsSeq){
