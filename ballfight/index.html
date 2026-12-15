@@ -6614,6 +6614,8 @@ function draw(){
       }
     }
     if(b.flash>0){ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fill();}
+    if(b.pinT>0&&Math.floor(performance.now()/120)%2===0){ctx.fillStyle='rgba(180,185,195,.55)';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fill();} // 못박힌 상태: 회색으로 깜빡깜빡
+    if(b.bleedT>0&&Math.floor(performance.now()/120)%2===0){ctx.fillStyle='rgba(224,32,64,.6)';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fill();} // 출혈 상태: 빨간색으로 깜빡깜빡
     if(b.stun>0){ctx.fillStyle='rgba(150,220,255,.5)';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fill();ctx.strokeStyle='#e6fbff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r-4,0,6.283);ctx.stroke();}
     if(b.boseungFrozen){ctx.save();ctx.strokeStyle='#6ad7ff';ctx.lineWidth=3;ctx.shadowColor='#6ad7ff';ctx.shadowBlur=14;ctx.setLineDash([3,5]);ctx.beginPath();ctx.arc(b.x,b.y,b.r+7,0,6.283);ctx.stroke();ctx.restore();}
     if(b.slowT>0){ctx.strokeStyle='rgba(110,170,255,.9)';ctx.lineWidth=3;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(b.x,b.y,b.r+3,0,6.283);ctx.stroke();ctx.setLineDash([]);}
