@@ -1243,7 +1243,7 @@ function useSkill(b){
       hurt(e,14*(b.dmgMul||1));
       e.stun=Math.max(e.stun||0,HBS_PIN_DUR);e.pinT=HBS_PIN_DUR;e.pinAng=ang;
       burst(e.x,e.y,'#6b7b8c',14,200);
-      if(Math.random()<0.25){
+      if(Math.random()<0.75){ // 황보승 못뽑기(출혈) 확률 25% -> 75% 상향
         // 운 좋으면: 위에서 못을 떨어뜨려 고정시킴과 동시에, 황보승이 못을 하나 더 던져 날아가 박힌 못을 뽑아내며 출혈을 일으킨다
         const d2=Math.hypot(e.x-b.x,e.y-b.y)||1;
         proj.push({x:b.x+Math.cos(ang)*(b.r+10),y:b.y+Math.sin(ang)*(b.r+10),vx:(e.x-b.x)/d2*640,vy:(e.y-b.y)/d2*640,team:b.team,life:1.4,rot:ang,dmg:6*(b.dmgMul||1),nailBleed:true});
