@@ -1150,7 +1150,7 @@ function hurt(b,d){
   if(air(b)){if(!b.ivc||performance.now()-b.ivc>400){b.ivc=performance.now();fl.push({x:b.x,y:b.y-b.r,life:.6,t:'무적',col:'#9fe3ff'});}return;}
   if(b.skill==='mint'&&b.mintAct&&(b.mintAct.phase==='leap'||b.mintAct.phase==='mount')){if(!b.ivc||performance.now()-b.ivc>400){b.ivc=performance.now();fl.push({x:b.x,y:b.y-b.r,life:.6,t:'무적',col:'#9fe3ff'});}return;}
   if(isD(b))d*=.5;
-  
+  if(b.glow)d*=.9; // 굴절빛나! 각성: 공격력 2배는 삭제하고, 대신 받는 피해를 소폭(10%)만 경감
   if(b.bakeTransformed)d*=.5;
   if(b.boseungAwaken)d*=2/3;
   if(b.shield>0){const cost=d*2;if(b.shield>=cost){b.shield-=cost;fl.push({x:b.x,y:b.y-b.r,life:.6,t:'-'+Math.ceil(cost),col:'#7be8ff'});b.flash=.1;return;}d-=b.shield/2;fl.push({x:b.x,y:b.y-b.r,life:.6,t:'-'+Math.ceil(b.shield),col:'#7be8ff'});b.shield=0;b.flash=.1;}
@@ -1805,7 +1805,8 @@ function drawRooftop(){
   ctx.restore();
 }
 function startAwaken(b){
-  b.glow=true;b.dmgMul=2;b.img=glowImg;b.songEnd=performance.now()+29600;shk=.3; // 각성 시 공격력 2배(기존 1.5배에서 상향)
+  b.glow=true;b.img=glowImg;b.songEnd=performance.now()+29600;shk=.3; // 공격력 2배 버프는 삭제(롤백), 받는 피해 소폭 경감은 hurt()의 b.glow*.9 처리
+  b.cnt=(b.ult||15)-1; // 각성하자마자 다음 "빛나" 사용이 바로 필살기(빛나아아, long 버스트)가 되도록 콤보 카운터 즉시 초기화
   if(awbuf){AC.resume();const a=AC.createBufferSource();a.buffer=awbuf;a.connect(AC.destination);a.start(0);b.song=a;}
   fl.push({x:b.x,y:b.y-b.r,o:b,life:3,t:'언제 봐도 나는 빛나',col:'#7be8ff'});
   burst(b.x,b.y,'#ff4fd8',40,380);burst(b.x,b.y,'#5fe6ff',40,380);
@@ -6484,7 +6485,8 @@ function drawShows(){
       const a=1-(age/dur)**2,grow=long?1:Math.min(1.5,.5+age*2);
       for(const r of bu.rays){
         const ang=r.a+r.sp*age,len=r.len*grow;
-        const pts=rayBouncePath(b.x,b.y,ang,len); // 반짝이 광선/필살기 빛나아 광선 전부 벽에 맞으면 튕겨나간다
+        // 기본 "빛나" 광선은 안 튕기고 그대로 직선, 필살기 "빛나아아"(long) 광선만 벽에 맞으면 튕겨나간다
+        const pts=long?rayBouncePath(b.x,b.y,ang,len):[{x:b.x,y:b.y},{x:b.x+Math.cos(ang)*len,y:b.y+Math.sin(ang)*len}];
         const ex=pts[pts.length-1].x,ey=pts[pts.length-1].y;
         ctx.strokeStyle=b.glow?(long?'rgba(40,190,255,':'rgba(120,225,255,')+a+')':(long?'rgba(245,184,0,'+a+')':'rgba(255,208,60,'+a+')');
         ctx.lineWidth=r.w*(long?.6+a*.4:1);ctx.shadowBlur=long?18:8;
