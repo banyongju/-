@@ -1149,7 +1149,7 @@ function hurt(b,d){
   if(air(b)){if(!b.ivc||performance.now()-b.ivc>400){b.ivc=performance.now();fl.push({x:b.x,y:b.y-b.r,life:.6,t:'무적',col:'#9fe3ff'});}return;}
   if(b.skill==='mint'&&b.mintAct&&(b.mintAct.phase==='leap'||b.mintAct.phase==='mount')){if(!b.ivc||performance.now()-b.ivc>400){b.ivc=performance.now();fl.push({x:b.x,y:b.y-b.r,life:.6,t:'무적',col:'#9fe3ff'});}return;}
   if(isD(b))d*=.5;
-  if(b.glow)d*=.75;
+  
   if(b.bakeTransformed)d*=.5;
   if(b.boseungAwaken)d*=2/3;
   if(b.shield>0){const cost=d*2;if(b.shield>=cost){b.shield-=cost;fl.push({x:b.x,y:b.y-b.r,life:.6,t:'-'+Math.ceil(cost),col:'#7be8ff'});b.flash=.1;return;}d-=b.shield/2;fl.push({x:b.x,y:b.y-b.r,life:.6,t:'-'+Math.ceil(b.shield),col:'#7be8ff'});b.shield=0;b.flash=.1;}
