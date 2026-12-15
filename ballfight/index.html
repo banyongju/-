@@ -6485,8 +6485,8 @@ function drawShows(){
       const a=1-(age/dur)**2,grow=long?1:Math.min(1.5,.5+age*2);
       for(const r of bu.rays){
         const ang=r.a+r.sp*age,len=r.len*grow;
-        // 기본 "빛나" 광선은 안 튕기고 그대로 직선, 필살기 "빛나아아"(long) 광선만 벽에 맞으면 튕겨나간다
-        const pts=long?rayBouncePath(b.x,b.y,ang,len):[{x:b.x,y:b.y},{x:b.x+Math.cos(ang)*len,y:b.y+Math.sin(ang)*len}];
+        // 각성(글로우) 상태일 때는 기본 "빛나"/필살기 "빛나아아" 광선 전부 벽에 튕기고, 각성 전엔 안 튕기고 직선 그대로
+        const pts=b.glow?rayBouncePath(b.x,b.y,ang,len):[{x:b.x,y:b.y},{x:b.x+Math.cos(ang)*len,y:b.y+Math.sin(ang)*len}];
         const ex=pts[pts.length-1].x,ey=pts[pts.length-1].y;
         ctx.strokeStyle=b.glow?(long?'rgba(40,190,255,':'rgba(120,225,255,')+a+')':(long?'rgba(245,184,0,'+a+')':'rgba(255,208,60,'+a+')');
         ctx.lineWidth=r.w*(long?.6+a*.4:1);ctx.shadowBlur=long?18:8;
