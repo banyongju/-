@@ -1034,19 +1034,34 @@ function reset(){
   fireT0=performance.now();
   if(balls.some(x=>x.skill==='fire'&&!x.dummy))playFireLoop();
 }
+function drawLaserBeam(x0,y0,x1,y1,core,glow,width,alpha){
+  // 레이저류 공격 공통 렌더러: 외곽 글로우 + 색있는 코어 + 새하얀 중심선 + 도착점 플레어(전체 비주얼 업데이트: 레이저 전원 리메이크)
+  core=core||'#ffffff';glow=glow||'#8fe3ff';width=width||9;const al=alpha===undefined?1:alpha;
+  if(al<=0.01)return;
+  ctx.save();ctx.lineCap='round';ctx.globalAlpha=al*.35;ctx.strokeStyle=glow;ctx.lineWidth=width*2.4;ctx.shadowColor=glow;ctx.shadowBlur=24;
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+  ctx.globalAlpha=al*.9;ctx.strokeStyle=glow;ctx.lineWidth=width;ctx.shadowBlur=16;
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+  ctx.globalAlpha=al;ctx.strokeStyle=core;ctx.lineWidth=Math.max(1.5,width*.38);ctx.shadowBlur=0;
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+  ctx.restore();
+  ctx.save();ctx.globalAlpha=al*.95;ctx.fillStyle=core;ctx.shadowColor=glow;ctx.shadowBlur=22;
+  ctx.beginPath();ctx.arc(x1,y1,width*.85,0,6.283);ctx.fill();
+  ctx.restore();
+}
 function impactRing(x,y,col,r0,r1,dur){
   rings.push({x,y,col:col||'#ffffff',t0:performance.now(),dur:dur||.26,r0:r0||4,r1:r1||34});
 }
-const FX_BOOST=3.2; // 전체 이펙트 강화 배율(파티클 수/속도): 너무 밋밋하다는 피드백으로 전역 상향
+const FX_BOOST=1.7; // 전체 이펙트 강화 배율(파티클 수/속도): "색종이가 너무 튀어 안 보인다" 피드백으로 대폭 축소 재조정(3.2->1.7)
 function burst(x,y,col,n,sp){
-  const n2=Math.round(n*FX_BOOST),sp2=sp*1.8;
+  const n2=Math.round(n*FX_BOOST),sp2=sp*1.3;
   for(let i=0;i<n2;i++){const a=Math.random()*6.283,s=sp2*(.3+Math.random());
-    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:(.4+Math.random()*.3)*1.3,col});}
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:(.4+Math.random()*.3)*1.1,col});}
 }
 function burst8(x,y,col,sp){
-  const sp2=sp*1.8;
+  const sp2=sp*1.3;
   for(let i=0;i<8;i++){const a=i/8*6.283,s=sp2*(.8+Math.random()*.4);
-    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:(.45+Math.random()*.15)*1.3,col});}
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:(.45+Math.random()*.15)*1.1,col});}
 }
 function mkBloodStain(cx,cy,r){
   // 오래 남는 핏자국 하나 = 불규칙한 얼룩 덩어리 여러 개의 묶음(피가 튄 모양이 매번 그 자리에 고정되게 생성 시점에 미리 만들어둠)
@@ -1181,7 +1196,7 @@ function hurt(b,d){
   b.hp-=d;b.flash=.15;
   fl.push({x:b.x,y:b.y-b.r,life:.8,t:'-'+(+d.toFixed(1)),col:'#ff5a4a'});
   { // 색종이(파티클) 튀는 양/속도를 대미지에 비례하게: 약공격은 적게 조용히, 강공격(필살기급)은 크고 화려하게
-    const bn=Math.max(3,Math.min(20,Math.round(d*.5))),bsp=Math.max(90,Math.min(260,80+d*4));
+    const bn=Math.max(2,Math.min(16,Math.round(d*.35))),bsp=Math.max(80,Math.min(220,70+d*3));
     burst(b.x,b.y,b.c,bn,bsp);
   }
   impactRing(b.x,b.y,'#ffffff',b.r*.4,b.r+18+Math.min(26,d*.8),.22+Math.min(.16,d*.006)); // 모든 타격에 공통으로 퍼지는 충격 링(전체 비주얼 업데이트: 맞는 느낌 강화)
@@ -1332,14 +1347,22 @@ function step(dt){
       }}
     }
     const sm=b.slowT>0?.4:1;b.ang+=b.spin*dt;b.x+=b.vx*dt*sm;b.y+=b.vy*dt*sm;b.flash=Math.max(0,b.flash-dt);
-    { // 전체 공통 고속 이동 잔상: 어떤 캐릭터든 빨리 움직일 때(돌진/투척 반동 등) 옅은 꼬리를 남겨 속도감 강화
+    { // 전체 공통 고속 이동(돌진류) 잔상: 길쭉한 스트릭 파티클로 속도감을 크게 강화(전체 비주얼 업데이트: 돌진 전원 리메이크)
       const spd=Math.hypot(b.vx,b.vy);
       if(spd>480&&b.alive&&!b.freeform){
-        if(!b.spdTrailT||performance.now()-b.spdTrailT>40){
+        if(!b.spdTrailT||performance.now()-b.spdTrailT>30){
           b.spdTrailT=performance.now();
-          parts.push({x:b.x,y:b.y,vx:-b.vx*.05,vy:-b.vy*.05,life:.16+Math.min(.14,spd*.0002),col:b.c});
+          const mang=Math.atan2(b.vy,b.vx),sl=Math.min(64,b.r*1.1+spd*.035);
+          parts.push({x:b.x-Math.cos(mang)*b.r*.3,y:b.y-Math.sin(mang)*b.r*.3,vx:-b.vx*.04,vy:-b.vy*.04,life:.18+Math.min(.16,spd*.00022),col:b.c,streak:true,ang:mang,sl,sw:Math.max(3,b.r*.26)});
         }
-      }
+        // 돌진이 막 시작되는 순간(속도가 갑자기 확 튄 때) 한번 크게 터지는 돌진 섬광
+        if(!b.prevSpd)b.prevSpd=0;
+        if(spd>700&&b.prevSpd<=380){
+          burst(b.x,b.y,b.c,10,120);
+          impactRing(b.x,b.y,b.c,b.r*.3,b.r*1.8,.22);
+        }
+        b.prevSpd=spd;
+      }else if(b.alive)b.prevSpd=spd;
     }
     b.boost=Math.max(0,b.boost-dt);b.pinT=Math.max(0,(b.pinT||0)-dt);if(b.pinT<=0&&b.hbsStack)b.hbsStack=0;
     if(b.hbsDropT>0){b.hbsDropT=Math.max(0,b.hbsDropT-dt);if(b.hbsDropT<=0){burst(b.x,b.y-b.r*.8,'#6b7b8c',24,280);shk=Math.max(shk,.26);}} // 못이 실제로 착지하는 순간 강하게 퐉! 하고 꽂히는 임팩트
@@ -3371,12 +3394,7 @@ function drawKingcarCombs(){
   for(const c of kingcarCombs){
     if(c.laserFlashT>0&&c.laserTx!==undefined){
       const a=c.laserFlashT/.12;
-      ctx.save();ctx.globalAlpha=a*.4;ctx.strokeStyle='#bdf3ff';ctx.lineWidth=20;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(c.laserTx,c.laserTy);ctx.stroke();ctx.restore();
-      ctx.save();ctx.globalAlpha=a*.85;ctx.strokeStyle='#8fe3ff';ctx.lineWidth=11;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(c.laserTx,c.laserTy);ctx.stroke();ctx.restore();
-      ctx.save();ctx.globalAlpha=a;ctx.strokeStyle='#ffffff';ctx.lineWidth=4.2;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(c.laserTx,c.laserTy);ctx.stroke();ctx.restore();
+      drawLaserBeam(c.x,c.y,c.laserTx,c.laserTy,'#ffffff','#8fe3ff',12,a); // 공통 레이저 렌더러로 리메이크(도착점 플레어 포함)
     }
     const sc=(c.ownerR||26)/10;
     ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.rot+Math.PI/2);
@@ -3713,8 +3731,7 @@ function drawBanyongPets(){
   // 여기서는 미니용주 전용 비주얼(눈물레이저 빔)만 그린다.
   for(const p of balls){
     if(p.banyongPet&&p.alive&&p.style==='tears'&&p.tearBeamT>0){
-      ctx.save();ctx.strokeStyle='#7ec8ff';ctx.lineWidth=5;ctx.globalAlpha=p.tearBeamT/.18;
-      ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.tearTx,p.tearTy);ctx.stroke();ctx.restore();
+      drawLaserBeam(p.x,p.y,p.tearTx,p.tearTy,'#eaf7ff','#4aa8ff',9,p.tearBeamT/.18);
     }
     if(p.banyongPet&&p.alive&&p.style==='spin'){
       // 회전 파티클은 지우고, 끌어오는 원형 범위만 점선으로 표시
@@ -6311,15 +6328,8 @@ function drawKayGunFx(){
     if(b.kayShot&&now-b.kayShot.t0<150){
       const el=now-b.kayShot.t0,k=1-el/150;
       const mx=hx+Math.cos(ang)*KAY_GUN_W,my=hy+Math.sin(ang)*KAY_GUN_W;
-      // 레일건 발사 섬광: 총구에서 쭉 뻗어나가는 핑크 레이저 빔
-      ctx.save();
-      ctx.strokeStyle='#ff2fb0';ctx.globalAlpha=k;ctx.lineCap='round';
-      ctx.shadowColor='#ff8fd6';ctx.shadowBlur=18;
-      ctx.lineWidth=7*k+2;
-      ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx+Math.cos(ang)*420,my+Math.sin(ang)*420);ctx.stroke();
-      ctx.strokeStyle='#ffe3f4';ctx.lineWidth=2.5*k+1;ctx.shadowBlur=0;
-      ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx+Math.cos(ang)*420,my+Math.sin(ang)*420);ctx.stroke();
-      ctx.restore();
+      // 레일건 발사 섬광: 총구에서 쭉 뻗어나가는 핑크 레이저 빔(공통 레이저 렌더러로 리메이크)
+      drawLaserBeam(mx,my,mx+Math.cos(ang)*420,my+Math.sin(ang)*420,'#ffe3f4','#ff2fb0',8*k+2,k);
       ctx.save();ctx.translate(mx,my);
       ctx.globalAlpha=k;ctx.fillStyle='#ffd6f2';ctx.shadowColor='#ff2fb0';ctx.shadowBlur=16;
       ctx.beginPath();ctx.arc(0,0,7+6*k,0,6.283);ctx.fill();
@@ -6622,9 +6632,7 @@ function draw(){
       if(ddx>0.0001)t=Math.min(t,(W-b.x)/ddx);else if(ddx<-0.0001)t=Math.min(t,(0-b.x)/ddx);
       if(ddy>0.0001)t=Math.min(t,(H-b.y)/ddy);else if(ddy<-0.0001)t=Math.min(t,(0-b.y)/ddy);
       const ex=b.x+ddx*t,ey=b.y+ddy*t;
-      ctx.save();ctx.strokeStyle='#ff2d2d';ctx.lineWidth=22;ctx.globalAlpha=.85;ctx.shadowColor='#ff2d2d';ctx.shadowBlur=30;
-      ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(ex,ey);ctx.stroke();
-      ctx.restore();
+      drawLaserBeam(b.x,b.y,ex,ey,'#fff0e0','#ff2d2d',24,.95); // 공통 레이저 렌더러로 리메이크(기존보다 더 선명한 코어+도착점 플레어)
       ctx.save();ctx.strokeStyle='#ff2d2d';ctx.lineWidth=2;ctx.shadowColor='#ff2d2d';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(b.x,b.y,b.r+8+2*Math.sin(performance.now()/100),0,6.283);ctx.stroke();ctx.restore();
     }
     if(b.shadowImg&&b.shadowImg.complete&&bullBody.complete)drawBull(b);
@@ -6725,7 +6733,15 @@ function draw(){
   }
   drawShows();drawClaws();drawCukuFx();drawGrab();drawWonka();drawCam();drawBia();drawBiaApo();drawFireFx();drawFireTrail();drawFireballs();drawNeraFx();drawNeraReinc();drawMintFx();drawDaeseokFx();drawBarrelFx();drawBarrelUltFx();drawBpel();drawPpeunBuffFx();drawPpeunProj();drawPpeunFx();drawBoseungFx();drawBoseungUltFx();drawBakeFx();drawKayGunFx();drawHbsDropFx();drawHbsPinFx();drawHbsPullFx();drawBakeUlt2();drawSong();drawItems();drawBanyongThrows();drawBanyongPets();drawBanyongBullets();drawKingcarIdle();drawKingcarCombs();drawKingcarCharge();drawRage();drawJamesThrows();drawJamesLanded();drawJamesForming();drawKwaves();drawGifts();drawTrees();drawMoneyThrows();drawMegaAura();drawTears();drawShrooms();drawFinalText();drawShatterFx();drawYellowMarks();drawGreenThrows();drawBlueFlowersAndChain();drawOrangeAttack();
   for(const q of proj){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);if(q.heart){ctx.fillStyle=q.col||'#ff6fa8';ctx.shadowColor='#ff9fc2';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(0,7);ctx.bezierCurveTo(-13,-6,-13,-16,0,-9);ctx.bezierCurveTo(13,-16,13,-6,0,7);ctx.closePath();ctx.fill();ctx.restore();continue;}if(q.cookie){ctx.fillStyle='#d9a356';ctx.beginPath();ctx.arc(0,0,8,0,6.283);ctx.fill();ctx.strokeStyle='#8a5a28';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#5a3418';for(const[cx,cy]of[[-3,-2],[3,-1],[0,3],[-2,2.5],[3,2]]){ctx.beginPath();ctx.arc(cx,cy,1.1,0,6.283);ctx.fill();}ctx.restore();continue;}if(q.spark){ctx.shadowColor=q.col;ctx.shadowBlur=12;ctx.fillStyle=q.col;star(0,0,8);ctx.fillStyle='#fff';star(0,0,3.5);ctx.restore();continue;}if(q.fire){const fk=.85+.15*Math.sin(performance.now()/40+q.x);ctx.shadowColor='#ff6a00';ctx.shadowBlur=22;ctx.globalAlpha=.6;ctx.fillStyle='#ff6a00';ctx.beginPath();ctx.arc(0,0,13*fk,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#ffcf4d';ctx.beginPath();ctx.arc(0,0,8*fk,0,6.283);ctx.fill();ctx.restore();continue;}if(q.soundwave){const u=1-Math.max(0,Math.min(1,q.life/2));ctx.rotate(-q.rot);for(let k=0;k<3;k++){const rr=6+((u+k*.33)%1)*22,al=1-((u+k*.33)%1);ctx.globalAlpha=al*.8;ctx.strokeStyle='#ffb14a';ctx.lineWidth=2.4;ctx.shadowColor='#ffb14a';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.stroke();}ctx.restore();continue;}if(q.glove){ctx.shadowColor='#ff8a3a';ctx.shadowBlur=10;ctx.fillStyle='#ff8a3a';ctx.beginPath();ctx.arc(0,0,9,0,6.283);ctx.fill();ctx.fillStyle='#ffd0a8';ctx.beginPath();ctx.arc(3,0,4,0,6.283);ctx.fill();ctx.restore();continue;}if(q.knife){if(aquaKnifeImg&&aquaKnifeImg.complete){const s=1.3,iw=aquaKnifeImg.naturalWidth*s,ih=aquaKnifeImg.naturalHeight*s;ctx.drawImage(aquaKnifeImg,-iw/2,-ih/2,iw,ih);}else{ctx.fillStyle='#e0f4ff';ctx.fillRect(-9,-2,18,4);}ctx.restore();continue;}if(q.pinkLaser){ctx.fillStyle='#ff2fb0';ctx.shadowColor='#ff8fd6';ctx.shadowBlur=14;ctx.beginPath();ctx.ellipse(0,0,13,3.2,0,0,6.283);ctx.fill();ctx.globalAlpha=.6;ctx.fillStyle='#ffe3f4';ctx.beginPath();ctx.ellipse(0,0,7,1.6,0,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.restore();continue;}if(q.nailBleed){ctx.scale(1.35,1.35);ctx.fillStyle='#9aa0ab';ctx.strokeStyle='#3d4147';ctx.lineWidth=.8;ctx.fillRect(-11,-3.2,2.6,6.4);ctx.strokeRect(-11,-3.2,2.6,6.4);ctx.beginPath();ctx.moveTo(-8.4,-1);ctx.lineTo(8,-1);ctx.lineTo(8,1);ctx.lineTo(-8.4,1);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#eef0f3';ctx.fillRect(-8,-0.35,15,0.45);ctx.beginPath();ctx.moveTo(8,-2.1);ctx.lineTo(8,2.1);ctx.lineTo(13.5,0);ctx.closePath();ctx.fillStyle='#c7ccd6';ctx.fill();ctx.stroke();ctx.restore();continue;}if(q.word){ctx.rotate(-q.rot);ctx.font='700 14px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.fillStyle='#c9a8ff';const chs=[...q.txt],lh=17,oy=-((chs.length-1)*lh)/2;for(let ci=0;ci<chs.length;ci++){if(q.vertical){const cy=oy+ci*lh;ctx.strokeText(chs[ci],0,cy);ctx.fillText(chs[ci],0,cy);}else{const cx=oy+ci*lh;ctx.strokeText(chs[ci],cx,0);ctx.fillText(chs[ci],cx,0);}}ctx.restore();continue;}ctx.scale(1.7,1.7);ctx.fillStyle='#fff';ctx.strokeStyle='#222';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(9,7);ctx.lineTo(-9,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#1d3b2a';ctx.fillRect(-9,3,18,4);ctx.restore();}
-  for(const p of parts){ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.col;ctx.shadowColor=p.col;ctx.shadowBlur=10;ctx.fillRect(p.x-4.5,p.y-4.5,9,9);ctx.shadowBlur=0;}
+  for(const p of parts){
+    ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.col;ctx.shadowColor=p.col;ctx.shadowBlur=4;
+    if(p.streak){ // 돌진/고속이동 전용 길쭉한 잔상 파티클(전체 비주얼 업데이트: 돌진류 전원 리메이크)
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang||0);
+      ctx.fillRect(-p.sl/2,-p.sw/2,p.sl,p.sw);
+      ctx.restore();
+    }else ctx.fillRect(p.x-2.6,p.y-2.6,5.2,5.2); // "색종이가 너무 튀어 안 보인다" 피드백으로 파티클 크기 축소(9x9->5.2x5.2)
+    ctx.shadowBlur=0;
+  }
   if(rings.length){
     const rnow=performance.now();
     ctx.save();
