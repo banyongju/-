@@ -1265,10 +1265,10 @@ function useSkill(b){
     fl.push({x:b.x,y:b.y-b.r,life:.9,t:'+150 회복',col:'#4ade80'});burst(b.x,b.y,'#4ade80',16,200);
   }else if(b.skill==='hwangbo'){
     // 중국미남황보승: "보정! 못박히리라!" - 제자리에 멈춰서(스킬 쓰는 동안 본인도 멈춤) 가까운 적의 머리에 못을 바로 생성해 박아 넣고, 그 자리에 고정시킨다(날아가는 투사체가 아니라 즉시 명중)
-    // 도박사 스택형 캐릭터, 콤보 연출: 전부 한 프레임에 몰아서 처리하면 너무 빨라서 뭐가 통했는지 안 보인다는 피드백 -> 단계 사이에 0.3초 텀을 두고 hwangboComboStep에서 순서대로 진행, 캐릭터 밑에 콤보 텍스트 표시
+    // 도박사 스택형 캐릭터, 콤보 연출: 전부 한 프레임에 몰아서 처리하면 너무 빨라서 뭐가 통했는지 안 보인다는 피드백 -> 단계 사이에 0.5초 텀을 두고(처음엔 0.3초였는데 그것도 빠르다고 해서 늘림) hwangboComboStep에서 순서대로 진행, 캐릭터 밑에 콤보 텍스트 표시
     // 1단계(즉시): 못을 떨어뜨려 박기만 함(출혈 없음, 못 스택 1).
-    // 2단계(0.3초 후): 75% 확률로 재사용하여 못을 하나 더 던져 꽂음(스택+1, 아직 출혈 없음) - 운 나쁘면(25%) 여기서 끝난다.
-    // 3단계(다시 0.3초 후, 2단계 성공시만, 50/25/25):
+    // 2단계(0.5초 후): 75% 확률로 재사용하여 못을 하나 더 던져 꽂음(스택+1, 아직 출혈 없음) - 운 나쁘면(25%) 여기서 끝난다.
+    // 3단계(다시 0.5초 후, 2단계 성공시만, 50/25/25):
     //   50%: 뚫림 - 아주 빠르게 못을 3갈래로 날려 스택을 더 쌓는다(계속 박힌 채 유지, 벽에 튕김)
     //   25%: 재사용 - 못 3개를 튕기지 않는 일직선으로 쏘아보내 스택을 더 쌓는다(계속 박힌 채 유지, 출혈 없음)
     //   25%: 안 뚫림 - 지금까지 박힌 못을 전부 뽑아내며 못 개수에 비례한 출혈 대미지를 준다(스택 초기화)
@@ -1284,8 +1284,8 @@ function useSkill(b){
       hbsComboPopup(e,'못 x1!');
       // 첫 못은 1010 스킬처럼 머리 위에서 못이 "생성"되어 아래로 떨어져 박히는 연출(실제 명중 판정은 이미 위에서 즉시 처리됨, 순수 연출, 출혈 없음)
       e.hbsDropT=0.3;
-      // 다음 단계(재사용 판정)는 0.3초 뒤에 hwangboComboStep이 처리(바로 넘어가지 않고 텀을 둠)
-      b.hbsComboT=0.3;b.hbsComboStage=1;b.hbsComboE=e;b.hbsComboAng=ang;
+      // 다음 단계(재사용 판정)는 0.5초 뒤에 hwangboComboStep이 처리(0.3초도 빠르다는 피드백으로 더 늘림)
+      b.hbsComboT=0.5;b.hbsComboStage=1;b.hbsComboE=e;b.hbsComboAng=ang;
     }
     burst(b.x,b.y,'#6b7b8c',12,180);
     // 콤보가 다 끝날 때까지는 hwangboComboStep이 계속 제자리에 멈춰 있게 하고, 끝나면 그 안에서 다시 적을 향해 달려나가게 한다
@@ -3506,7 +3506,7 @@ function hwangboComboStep(b,dt){
       e.hbsStack+=1;
       proj.push({x:b.x+Math.cos(ang)*(b.r+10),y:b.y+Math.sin(ang)*(b.r+10),vx:(e.x-b.x)/d2*1450,vy:(e.y-b.y)/d2*1450,team:b.team,life:1.4,rot:ang,dmg:6*(b.dmgMul||1),nailBleed:true});
       hbsComboPopup(e,'못 x'+e.hbsStack+'!');
-      b.hbsComboStage=2;b.hbsComboT=0.3;
+      b.hbsComboStage=2;b.hbsComboT=0.5;
     }else{
       b.hbsComboStage=0;hwangboFinishCombo(b,e);
     }
