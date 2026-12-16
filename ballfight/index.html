@@ -5190,13 +5190,13 @@ function drawCukuFx(){
     b.tr=b.tr||[];
     const fast=true;
     if(fast){b.tr.push({x:b.x,y:b.y});if(b.tr.length>12)b.tr.shift();}else if(b.tr.length)b.tr.shift();
-    ctx.save();
+    ctx.save();ctx.shadowColor=b.c;
     for(let i=0;i<b.tr.length-1;i++){
-      const q=b.tr[i];ctx.globalAlpha=(i+1)/b.tr.length*.4;
+      const q=b.tr[i];ctx.globalAlpha=(i+1)/b.tr.length*.4;ctx.shadowBlur=(i+1)/b.tr.length*10; // 잔상에 은은한 글로우(전체 비주얼 업데이트: 캐릭터별 리워크)
       ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(q.x,q.y,b.r,0,6.283);ctx.fill();
       if(b.img&&b.img.complete){ctx.save();ctx.beginPath();ctx.arc(q.x,q.y,b.r,0,6.283);ctx.clip();ctx.drawImage(b.img,q.x-b.r,q.y-b.r,b.r*2,b.r*2);ctx.restore();}
     }
-    ctx.globalAlpha=1;
+    ctx.shadowBlur=0;ctx.globalAlpha=1;
     const stk=Math.floor((b.cw||0)/5);
     for(let k=0;k<10;k++){ctx.fillStyle=k<stk?(stk>=10?'#ff6b6b':'#ffb36b'):'rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(b.x+(k-4.5)*8,b.y-b.r-10,3,0,6.283);ctx.fill();}
     if(b.enh||b.cz){ctx.shadowColor='#ffb36b';ctx.shadowBlur=16;ctx.strokeStyle='rgba(255,179,107,.95)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(b.x,b.y,b.r+6+2*Math.sin(now/90),0,6.283);ctx.stroke();}
@@ -5208,6 +5208,7 @@ function drainHit(b,T){
   const h0=T.hp;hurt(T,6);const got=Math.max(0,h0-T.hp);
   if(got>0){b.hp=Math.min(300,b.hp+got);fl.push({x:b.x,y:b.y-b.r,life:.6,t:'+'+Math.ceil(got),col:'#4ade80'});}
   burst(T.x,T.y,'#ff7aa8',8,160);
+  impactRing(T.x,T.y,'#ff7aa8',T.r*.3,T.r*1.4,.22); // 체력 흡수가 눈에 더 잘 띄도록(전체 비주얼 업데이트: 캐릭터별 리워크)
 }
 function startMoing(b){
   b.show={t0:performance.now(),kind:'moing',dur:999,target:nearest(b)};b.g=0;
@@ -5218,12 +5219,13 @@ function drawMoing(b,s){
   ctx.save();
   s.tr=s.tr||[];
   if(!s.hit){s.tr.push({x:b.x,y:b.y});if(s.tr.length>14)s.tr.shift();}else if(s.tr.length)s.tr.shift();
+  ctx.shadowColor=b.c;
   for(let i=0;i<s.tr.length-1;i++){
-    const q=s.tr[i];ctx.globalAlpha=(i+1)/s.tr.length*.4;
+    const q=s.tr[i];ctx.globalAlpha=(i+1)/s.tr.length*.4;ctx.shadowBlur=(i+1)/s.tr.length*10; // 잔상 글로우(전체 비주얼 업데이트: 캐릭터별 리워크)
     ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(q.x,q.y,b.r,0,6.283);ctx.fill();
     if(b.img&&b.img.complete){ctx.save();ctx.beginPath();ctx.arc(q.x,q.y,b.r,0,6.283);ctx.clip();ctx.drawImage(b.img,q.x-b.r,q.y-b.r,b.r*2,b.r*2);ctx.restore();}
   }
-  ctx.globalAlpha=1;
+  ctx.shadowBlur=0;ctx.globalAlpha=1;
   ctx.translate(b.x,b.y+b.r*.45);
   ctx.fillStyle='#ff7fb2';ctx.beginPath();ctx.ellipse(0,0,10,7,0,0,6.283);ctx.fill();
   ctx.strokeStyle='rgba(120,20,70,.55)';ctx.lineWidth=1.5;ctx.stroke();
