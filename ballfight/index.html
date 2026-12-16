@@ -3470,11 +3470,20 @@ function drawRage(){
     const redP=Math.min(1,(b.rageElapsed||0)/RAGE_REDDEN_T);
     ctx.save();ctx.globalAlpha=.08+redP*0.42;ctx.fillStyle='#ff2d2d';
     ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fill();ctx.restore();
+    if(redP>.5){ // 완전히 폭주했을 때 몸 주위에 이글거리는 붉은 오라(전체 비주얼 업데이트: 캐릭터별 리워크)
+      const p2=(redP-.5)*2,pulse=.6+.4*Math.sin(performance.now()/180);
+      ctx.save();ctx.globalAlpha=p2*.5*pulse;ctx.strokeStyle='#ff4a2a';ctx.lineWidth=4;ctx.shadowColor='#ff2d2d';ctx.shadowBlur=22;
+      ctx.beginPath();ctx.arc(b.x,b.y,b.r+6,0,6.283);ctx.stroke();ctx.restore();
+    }
     // 비트 클로저(검)를 휘두르는 연출
     const swinging=b.rageSwingT>0,swingP=swinging?1-b.rageSwingT/0.35:0;
     const baseA=Math.atan2(b.vy||0,b.vx||0.0001);
     const ang=baseA-0.9+swingP*1.8;
     const sc=(b.r||26)/60;
+    if(swinging){ // 휘두를 때 불타는 듯한 글로우 궤적을 검을 따라 남김(전체 비주얼 업데이트: 캐릭터별 리워크)
+      ctx.save();ctx.globalAlpha=(1-swingP)*.6;ctx.strokeStyle='#ff5a1f';ctx.lineWidth=10*(1-swingP)+3;ctx.shadowColor='#ff3a1f';ctx.shadowBlur=20;ctx.lineCap='round';
+      ctx.beginPath();ctx.arc(b.x,b.y,b.r*1.6,ang-1.8,ang);ctx.stroke();ctx.restore();
+    }
     ctx.save();
     ctx.translate(b.x+Math.cos(ang)*b.r*0.35,b.y+Math.sin(ang)*b.r*0.35);
     ctx.rotate(ang+Math.PI/4);
@@ -3723,7 +3732,7 @@ function drawBanyongThrows(){
     if(img&&img.complete)ctx.drawImage(img,-rr,-rr,rr*2,rr*2);
     else{ctx.fillStyle='#3a7dff';ctx.fillRect(-rr,-rr,rr*2,rr*2);}
     ctx.restore();
-    ctx.save();ctx.beginPath();ctx.arc(x,yy,rr,0,6.283);ctx.strokeStyle='#3a7dff';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+    ctx.save();ctx.beginPath();ctx.arc(x,yy,rr,0,6.283);ctx.strokeStyle='#3a7dff';ctx.lineWidth=2;ctx.shadowColor='#3a7dff';ctx.shadowBlur=10;ctx.stroke();ctx.restore(); // 던져진 미니용주에 은은한 글로우(전체 비주얼 업데이트: 캐릭터별 리워크)
   }
 }
 function drawBanyongPets(){
@@ -3734,10 +3743,10 @@ function drawBanyongPets(){
       drawLaserBeam(p.x,p.y,p.tearTx,p.tearTy,'#eaf7ff','#4aa8ff',9,p.tearBeamT/.18);
     }
     if(p.banyongPet&&p.alive&&p.style==='spin'){
-      // 회전 파티클은 지우고, 끌어오는 원형 범위만 점선으로 표시
-      const pr=p.r+45;
+      // 회전 파티클은 지우고, 끌어오는 원형 범위를 점선+은은한 보라 글로우로 표시(전체 비주얼 업데이트: 캐릭터별 리워크)
+      const pr=p.r+45,pulse=.5+.5*Math.sin(performance.now()/260);
       ctx.save();
-      ctx.globalAlpha=.18;ctx.strokeStyle='#c77dff';ctx.lineWidth=2;ctx.setLineDash([4,6]);
+      ctx.globalAlpha=.22+.1*pulse;ctx.strokeStyle='#c77dff';ctx.lineWidth=2;ctx.shadowColor='#c77dff';ctx.shadowBlur=12;ctx.setLineDash([4,6]);
       ctx.beginPath();ctx.arc(p.x,p.y,pr,0,6.283);ctx.stroke();
       ctx.restore();
     }
@@ -3745,7 +3754,10 @@ function drawBanyongPets(){
 }
 function drawBanyongBullets(){
   for(const bl of banyongBullets){
-    ctx.save();ctx.beginPath();ctx.arc(bl.x,bl.y,bl.r,0,6.283);ctx.fillStyle=bl.trans?'#ff2d2d':'#3a7dff';ctx.fill();ctx.restore();
+    const col=bl.trans?'#ff2d2d':'#3a7dff';
+    ctx.save();ctx.beginPath();ctx.arc(bl.x,bl.y,bl.r,0,6.283);ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=14;ctx.fill(); // 총알에 글로우 추가(전체 비주얼 업데이트: 캐릭터별 리워크)
+    ctx.beginPath();ctx.arc(bl.x,bl.y,bl.r*.45,0,6.283);ctx.fillStyle='#fff';ctx.shadowBlur=0;ctx.fill();
+    ctx.restore();
   }
 }
 const PPEUN_POT_R=66,PPEUN_ING_R=13,PPEUN_SPAWN_T=2.8,PPEUN_MAX_ING=5,PPEUN_SELF_CHANCE=.06;
@@ -3916,8 +3928,11 @@ function ppeunProjStep(dt){
 }
 function drawPpeunProj(){
   for(const p of ppeunProj){
+    p.spin=(p.spin||0)+Math.hypot(p.vx||0,p.vy||0)*.004; // 날아갈 때 빙글빙글 회전 + 은은한 핑크 글로우(전체 비주얼 업데이트: 캐릭터별 리워크)
+    ctx.save();ctx.globalAlpha=.5;ctx.strokeStyle='#ff5fa8';ctx.lineWidth=3;ctx.shadowColor='#ff5fa8';ctx.shadowBlur=14;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r+2,0,6.283);ctx.stroke();ctx.restore();
     ctx.save();
-    ctx.translate(p.x,p.y);
+    ctx.translate(p.x,p.y);ctx.rotate(p.spin);
     ctx.beginPath();ctx.arc(0,0,p.r,0,6.283);ctx.closePath();ctx.clip();
     ctx.strokeStyle='#ff5fa8';ctx.lineWidth=2;
     if(ppeunImg&&ppeunImg.complete)ctx.drawImage(ppeunImg,-p.r,-p.r,p.r*2,p.r*2);
@@ -4479,7 +4494,7 @@ function drawNeraFx(){
       }else if(ct<.34){
         const u=Math.min(1,(ct-.16)/.18),ang=S.ang-.9+1.8*u;
         neraDrawSword(b,ang);
-        ctx.save();ctx.globalAlpha=1-u*.6;ctx.strokeStyle='#cfd3da';ctx.lineWidth=5;ctx.lineCap='round';
+        ctx.save();ctx.globalAlpha=1-u*.6;ctx.strokeStyle='#eaf7ff';ctx.lineWidth=5;ctx.lineCap='round';ctx.shadowColor='#9fe3ff';ctx.shadowBlur=16; // 베기 궤적에 은은한 아이스블루 글로우(전체 비주얼 업데이트: 캐릭터별 리워크)
         ctx.beginPath();ctx.arc(b.x,b.y,b.r+NERA_RANGE*.7,S.ang-.9,ang);ctx.stroke();
         ctx.restore();
       }
@@ -4491,18 +4506,19 @@ function drawNeraFx(){
       if(ct<.72){
         const ang=ct/.72*4*6.283;
         neraDrawSword(b,ang);
-        ctx.save();ctx.strokeStyle='rgba(207,211,218,.5)';ctx.lineWidth=3;
+        ctx.save();ctx.strokeStyle='rgba(159,227,255,.6)';ctx.lineWidth=3;ctx.shadowColor='#9fe3ff';ctx.shadowBlur=14;
         ctx.beginPath();ctx.arc(b.x,b.y,b.r+NERA_SPIN_R,0,6.283);ctx.stroke();
         ctx.restore();
       }else if(ct<2.02){
         const z=b.z||0;
-        ctx.save();ctx.globalAlpha=.4;ctx.strokeStyle='#9fe3ff';ctx.beginPath();ctx.arc(b.x,b.y-z*190,(b.r+8)*(1+z*.6),0,6.283);ctx.stroke();
+        ctx.save();ctx.globalAlpha=.4;ctx.strokeStyle='#9fe3ff';ctx.shadowColor='#9fe3ff';ctx.shadowBlur=18;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(b.x,b.y-z*190,(b.r+8)*(1+z*.6),0,6.283);ctx.stroke();
         ctx.restore();
       }else if(ct<2.2){
         const k=1-Math.min(1,(ct-2.02)/.18);
-        ctx.save();ctx.globalAlpha=k;ctx.strokeStyle='#cfd3da';ctx.lineWidth=5;
+        ctx.save();ctx.globalAlpha=k;ctx.strokeStyle='#eaf7ff';ctx.lineWidth=5;ctx.shadowColor='#9fe3ff';ctx.shadowBlur=22*k;
         ctx.beginPath();ctx.arc(b.x,b.y,NERA_SLAM_R*(1-k*.3),0,6.283);ctx.stroke();
         ctx.restore();
+        if(ct>=2.02&&!A.slammed){A.slammed=true;impactRing(b.x,b.y,'#9fe3ff',b.r*.6,NERA_SLAM_R*.6,.3);} // 착지 슬램에 임팩트 링 추가
       }
     }
     if((b.reinc||0)>0){
