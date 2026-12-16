@@ -1265,11 +1265,11 @@ function useSkill(b){
     fl.push({x:b.x,y:b.y-b.r,life:.9,t:'+150 회복',col:'#4ade80'});burst(b.x,b.y,'#4ade80',16,200);
   }else if(b.skill==='hwangbo'){
     // 중국미남황보승: "보정! 못박히리라!" - 제자리에 멈춰서(스킬 쓰는 동안 본인도 멈춤) 가까운 적의 머리에 못을 바로 생성해 박아 넣고, 그 자리에 고정시킨다(날아가는 투사체가 아니라 즉시 명중)
-    // 도박사 스택형 캐릭터: 첫 공격은 못을 떨어뜨려 박기만 함(출혈 없음, 못 스택 1).
-    // 75% 확률로 재사용하여 박힌 상태에서 못을 하나 더 던져 꽂음(스택+1, 아직 출혈 없음) - 성공하면 다시 50%(처음보다 줄어든 확률)로 또 갈림(여기가 마지막 갈림):
-    //   뚫리면(50% 성공): 아주 빠르게 못을 3갈래로 날려 스택을 더 쌓는다(계속 박힌 채 유지)
-    //   안 뚫리면(50% 실패): 지금까지 박힌 못을 전부 뽑아내며 못 개수에 비례한 출혈 대미지를 준다(스택 초기화)
-    // 재사용 실패(25%)해도 그냥 끝나지 않고, 못 3개를 일직선으로 쏘아보내 스택을 추가로 쌓는다(출혈 없음)
+    // 도박사 스택형 캐릭터: 첫 공격은 못을 떨어뜨려 박기만 함(출혈 없음, 못 스택 1). 운 나쁘면(75% 실패=25%) 여기서 끝난다.
+    // 75% 확률로 재사용하여 박힌 상태에서 못을 하나 더 던져 꽂음(스택+1, 아직 출혈 없음) - 성공하면 다시 갈림(여기가 마지막 갈림, 50/25/25):
+    //   50%: 뚫림 - 아주 빠르게 못을 3갈래로 날려 스택을 더 쌓는다(계속 박힌 채 유지, 벽에 튕김)
+    //   25%: 재사용 - 못 3개를 튕기지 않는 일직선으로 쏘아보내 스택을 더 쌓는다(계속 박힌 채 유지, 출혈 없음)
+    //   25%: 안 뚫림 - 지금까지 박힌 못을 전부 뽑아내며 못 개수에 비례한 출혈 대미지를 준다(스택 초기화)
     b.vx=0;b.vy=0;
     let e=null,m=1e9;
     for(const o of balls){if(o===b||o.team===b.team||!o.alive)continue;const dd3=Math.hypot(o.x-b.x,o.y-b.y);if(dd3<m){m=dd3;e=o}}
@@ -1285,25 +1285,25 @@ function useSkill(b){
         const d2=Math.hypot(e.x-b.x,e.y-b.y)||1;
         e.hbsStack+=1; // 재사용: 박힌 상태에서 못을 하나 더 던져 꽂음(스택+1, 아직 출혈 없음)
         proj.push({x:b.x+Math.cos(ang)*(b.r+10),y:b.y+Math.sin(ang)*(b.r+10),vx:(e.x-b.x)/d2*1450,vy:(e.y-b.y)/d2*1450,team:b.team,life:1.4,rot:ang,dmg:6*(b.dmgMul||1),nailBleed:true});
-        if(Math.random()<0.5){
-          // 뚫렸다! 아주 빠르게 못을 3갈래로 날려 스택을 더 쌓는다(벽에 튕기며 날아다님, 박힌 못은 그대로 유지)
+        const r2=Math.random();
+        if(r2<0.5){
+          // 뚫렸다!(50%) 아주 빠르게 못을 3갈래로 날려 스택을 더 쌓는다(벽에 튕기며 날아다님, 박힌 못은 그대로 유지)
           e.hbsStack+=3;
           for(const sa of[ang-0.35,ang,ang+0.35]){
             proj.push({x:b.x+Math.cos(sa)*(b.r+10),y:b.y+Math.sin(sa)*(b.r+10),vx:Math.cos(sa)*1150,vy:Math.sin(sa)*1150,team:b.team,life:1.8,rot:sa,dmg:5*(b.dmgMul||1),nailBleed:true,nailBounce:true});
           }
+        }else if(r2<0.75){
+          // 재사용(25%): 못 3개를 튕기지 않는 일직선으로 쏘아보내 스택을 더 쌓는다(계속 박힌 채 유지, 출혈 없음)
+          e.hbsStack+=3;
+          for(let i=0;i<3;i++){
+            const st=b.r+10+i*16;
+            proj.push({x:b.x+Math.cos(ang)*st,y:b.y+Math.sin(ang)*st,vx:(e.x-b.x)/d2*1450,vy:(e.y-b.y)/d2*1450,team:b.team,life:1.4,rot:ang,dmg:5*(b.dmgMul||1),nailBleed:true});
+          }
         }else{
-          // 안 뚫림: 지금까지 박힌 못을 전부 뽑아내며, 못 개수(스택)에 비례한 출혈 대미지를 준다
+          // 안 뚫림(25%): 지금까지 박힌 못을 전부 뽑아내며, 못 개수(스택)에 비례한 출혈 대미지를 준다
           const stackNow=e.hbsStack;
           proj.push({x:b.x+Math.cos(ang)*(b.r+10),y:b.y+Math.sin(ang)*(b.r+10),vx:(e.x-b.x)/d2*1450,vy:(e.y-b.y)/d2*1450,team:b.team,life:1.4,rot:ang,dmg:4*(b.dmgMul||1),nailBleed:true,nailYank:true,bleedAmt:3*stackNow});
           e.hbsStack=0;
-        }
-      }else{
-        // 재사용(75%) 실패 시 그냥 끝나지 않고, 25% 확률로 꽝은 아니었다는 듯 못 3개를 일직선으로 쏘아 보냄(튕기지 않고 직선, 출혈 없음, 스택만 추가)
-        const d2=Math.hypot(e.x-b.x,e.y-b.y)||1;
-        e.hbsStack+=3;
-        for(let i=0;i<3;i++){
-          const st=b.r+10+i*16;
-          proj.push({x:b.x+Math.cos(ang)*st,y:b.y+Math.sin(ang)*st,vx:(e.x-b.x)/d2*1450,vy:(e.y-b.y)/d2*1450,team:b.team,life:1.4,rot:ang,dmg:5*(b.dmgMul||1),nailBleed:true});
         }
       }
     }
@@ -6369,11 +6369,13 @@ function drawHbsDropFx(){
   for(const b of balls){
     if(!(b.hbsDropT>0)||!b.alive)continue;
     const dur=.3,t=Math.min(dur,dur-b.hbsDropT),p=Math.max(0,Math.min(1,t/dur));
-    const dropH=120*(1-p),sc=.6+.4*p;
+    const ang=b.pinAng||-1.5708; // 항상 위에서 떨어지던 것을 고쳐서, 실제로 맞은(던져진) 방향 그대로 날아들어와 박히게
+    const travel=70*(1-p),sc=.6+.4*p;
+    const ox=-Math.cos(ang)*travel,oy=-Math.sin(ang)*travel; // 맞은 방향의 반대쪽(던진 쪽)에서 날아옴
     ctx.save();ctx.globalAlpha=.25+.35*p;ctx.fillStyle='#000';
     ctx.beginPath();ctx.ellipse(b.x,b.y+b.r*.6,10*sc,4*sc,0,0,6.283);ctx.fill();
     ctx.restore();
-    ctx.save();ctx.translate(b.x,b.y-b.r*.8-dropH);ctx.rotate(1.5708);ctx.scale(1.35,1.35);
+    ctx.save();ctx.translate(b.x+ox,b.y-b.r*.8+oy);ctx.rotate(ang);ctx.scale(1.35,1.35);
     ctx.globalAlpha=Math.min(1,p*2+.3);
     ctx.fillStyle='#9aa0ab';ctx.strokeStyle='#3d4147';ctx.lineWidth=.8;
     ctx.fillRect(-11,-3.2,2.6,6.4);ctx.strokeRect(-11,-3.2,2.6,6.4);
