@@ -1265,10 +1265,11 @@ function useSkill(b){
     fl.push({x:b.x,y:b.y-b.r,life:.9,t:'+150 회복',col:'#4ade80'});burst(b.x,b.y,'#4ade80',16,200);
   }else if(b.skill==='hwangbo'){
     // 중국미남황보승: "보정! 못박히리라!" - 제자리에 멈춰서(스킬 쓰는 동안 본인도 멈춤) 가까운 적의 머리에 못을 바로 생성해 박아 넣고, 그 자리에 고정시킨다(날아가는 투사체가 아니라 즉시 명중)
-    // 도박사 스택형 캐릭터: 첫 공격은 못을 떨어뜨려 박기만 함(출혈 없음, 못 스택 1). 운 나쁘면(75% 실패) 여기서 끝.
-    // 75% 확률로 재사용하여 박힌 상태에서 못을 하나 더 던져 꽂음(스택+1, 아직 출혈 없음) - 성공하면 다시 50%(처음보다 줄어든 확률)로 또 갈림:
+    // 도박사 스택형 캐릭터: 첫 공격은 못을 떨어뜨려 박기만 함(출혈 없음, 못 스택 1).
+    // 75% 확률로 재사용하여 박힌 상태에서 못을 하나 더 던져 꽂음(스택+1, 아직 출혈 없음) - 성공하면 다시 50%(처음보다 줄어든 확률)로 또 갈림(여기가 마지막 갈림):
     //   뚫리면(50% 성공): 아주 빠르게 못을 3갈래로 날려 스택을 더 쌓는다(계속 박힌 채 유지)
     //   안 뚫리면(50% 실패): 지금까지 박힌 못을 전부 뽑아내며 못 개수에 비례한 출혈 대미지를 준다(스택 초기화)
+    // 재사용 실패(25%)해도 그냥 끝나지 않고, 못 3개를 일직선으로 쏘아보내 스택을 추가로 쌓는다(출혈 없음)
     b.vx=0;b.vy=0;
     let e=null,m=1e9;
     for(const o of balls){if(o===b||o.team===b.team||!o.alive)continue;const dd3=Math.hypot(o.x-b.x,o.y-b.y);if(dd3<m){m=dd3;e=o}}
@@ -1296,6 +1297,14 @@ function useSkill(b){
           proj.push({x:b.x+Math.cos(ang)*(b.r+10),y:b.y+Math.sin(ang)*(b.r+10),vx:(e.x-b.x)/d2*1450,vy:(e.y-b.y)/d2*1450,team:b.team,life:1.4,rot:ang,dmg:4*(b.dmgMul||1),nailBleed:true,nailYank:true,bleedAmt:3*stackNow});
           e.hbsStack=0;
         }
+      }else{
+        // 재사용(75%) 실패 시 그냥 끝나지 않고, 25% 확률로 꽝은 아니었다는 듯 못 3개를 일직선으로 쏘아 보냄(튕기지 않고 직선, 출혈 없음, 스택만 추가)
+        const d2=Math.hypot(e.x-b.x,e.y-b.y)||1;
+        e.hbsStack+=3;
+        for(let i=0;i<3;i++){
+          const st=b.r+10+i*16;
+          proj.push({x:b.x+Math.cos(ang)*st,y:b.y+Math.sin(ang)*st,vx:(e.x-b.x)/d2*1450,vy:(e.y-b.y)/d2*1450,team:b.team,life:1.4,rot:ang,dmg:5*(b.dmgMul||1),nailBleed:true});
+        }
       }
     }
     burst(b.x,b.y,'#6b7b8c',12,180);
@@ -1313,7 +1322,7 @@ function step(dt){
   checkFlowerUnlock();
   checkPpeunOriginalUnlock();
   for(const b of balls){if(b.song&&!b.alive){try{b.song.stop()}catch(e){}b.song=null}}
-  for(const q of proj){if(q.homing&&q.homeT&&q.homeT.alive){const hdx=q.homeT.x-q.x,hdy=q.homeT.y-q.y,hdd=Math.hypot(hdx,hdy)||1,hsp=Math.hypot(q.vx,q.vy)||360;q.vx+=(hdx/hdd*hsp-q.vx)*Math.min(1,dt*6);q.vy+=(hdy/hdd*hsp-q.vy)*Math.min(1,dt*6);}q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=dt*8;q.life-=dt;if(q.cookie||q.spark||q.nailBounce){if(q.x<8){q.x=8;q.vx=Math.abs(q.vx);}if(q.x>W-8){q.x=W-8;q.vx=-Math.abs(q.vx);}if(q.y<8){q.y=8;q.vy=Math.abs(q.vy);}if(q.y>H-8){q.y=H-8;q.vy=-Math.abs(q.vy);}q.vx*=.992;q.vy*=.992;}if(q.fire){q.trT=(q.trT||0)-dt;if(q.trT<=0){q.trT=.03;parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:.25+Math.random()*.1,col:Math.random()<.5?'#ff8a1e':'#ffcf4d'});}}for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+(q.spark?5:(q.glove?14:(q.soundwave?24:12)))){hurt(o,q.dmg||6);burst(q.x,q.y,q.col||(q.soundwave?'#ffb14a':'#ffffff'),q.fire?16:6,q.fire?200:120);if(q.nailYank){applyBleed(o,(q.bleedAmt||3)*(q.dmgMul||1),3);o.hbsPullT=.25;o.hbsPullAng=o.pinAng||-1.5708;o.pinT=0;o.stun=0;o.hbsStack=0;burst(o.x,o.y-o.r*.8,'#c0334d',10,170);}q.life=0;break;}}}
+  for(const q of proj){if(q.homing&&q.homeT&&q.homeT.alive){const hdx=q.homeT.x-q.x,hdy=q.homeT.y-q.y,hdd=Math.hypot(hdx,hdy)||1,hsp=Math.hypot(q.vx,q.vy)||360;q.vx+=(hdx/hdd*hsp-q.vx)*Math.min(1,dt*6);q.vy+=(hdy/hdd*hsp-q.vy)*Math.min(1,dt*6);}q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=dt*8;q.life-=dt;if(q.cookie||q.spark||q.nailBounce){if(q.x<8){q.x=8;q.vx=Math.abs(q.vx);}if(q.x>W-8){q.x=W-8;q.vx=-Math.abs(q.vx);}if(q.y<8){q.y=8;q.vy=Math.abs(q.vy);}if(q.y>H-8){q.y=H-8;q.vy=-Math.abs(q.vy);}q.vx*=.992;q.vy*=.992;}if(q.fire){q.trT=(q.trT||0)-dt;if(q.trT<=0){q.trT=.03;parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:.25+Math.random()*.1,col:Math.random()<.5?'#ff8a1e':'#ffcf4d'});}}for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+(q.spark?5:(q.glove?14:(q.soundwave?24:12)))){hurt(o,q.dmg||6);burst(q.x,q.y,q.col||(q.soundwave?'#ffb14a':'#ffffff'),q.fire?16:6,q.fire?200:120);if(q.nailYank){applyBleed(o,(q.bleedAmt||3)*(q.dmgMul||1),3);o.hbsPullT=.25;o.hbsPullAng=o.pinAng||-1.5708;o.hbsPullCount=Math.max(1,Math.min(8,o.hbsStack||1));o.pinT=0;o.stun=0;o.hbsStack=0;burst(o.x,o.y-o.r*.8,'#c0334d',10,170);}q.life=0;break;}}}
   proj=proj.filter(q=>q.life>0&&q.x>-20&&q.x<W+20&&q.y>-20&&q.y<H+20);
   for(const gf of gfields){gf.life-=dt;for(const o of balls){if(!o.alive||o.team===gf.team||air(o))continue;if(Math.hypot(o.x-gf.x,o.y-gf.y)<gf.r+o.r)o.slowT=Math.max(o.slowT||0,.25);}}
   gfields=gfields.filter(gf=>gf.life>0);
@@ -6378,28 +6387,43 @@ function drawHbsPullFx(){
     if(!(b.hbsPullT>0)||!b.alive)continue;
     const dur=.25,t=dur-b.hbsPullT,p=Math.max(0,Math.min(1,t/dur));
     const ang=b.hbsPullAng||-1.5708,dist=34*p,sc=1-p*.3;
-    ctx.save();
-    ctx.translate(b.x+Math.cos(ang)*dist,b.y-b.r*.8+Math.sin(ang)*dist);
-    ctx.rotate(ang);ctx.scale(sc*1.35,sc*1.35);ctx.globalAlpha=1-p;
-    ctx.fillStyle='#9aa0ab';ctx.strokeStyle='#3d4147';ctx.lineWidth=1;
-    ctx.fillRect(-15,-4,3,8);ctx.strokeRect(-15,-4,3,8);
-    ctx.beginPath();ctx.moveTo(-12,-1.3);ctx.lineTo(7,-1.3);ctx.lineTo(7,1.3);ctx.lineTo(-12,1.3);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle='#eef0f3';ctx.fillRect(-11,-0.45,17,0.6);
-    ctx.beginPath();ctx.moveTo(7,-2.8);ctx.lineTo(7,2.8);ctx.lineTo(12,0);ctx.closePath();ctx.fillStyle='#c7ccd6';ctx.fill();ctx.stroke();
-    ctx.restore();
+    const n=Math.max(1,Math.min(8,b.hbsPullCount||1)); // 박혀있던 못 전부(스택 개수만큼)가 한꺼번에 빠져나가는 연출(사용자 피드백 반영)
+    for(let i=0;i<n;i++){
+      const spread=(i-(n-1)/2)*0.4,jig=Math.sin(i*12.9898)*0.12,a2=ang+spread+jig;
+      const ox=Math.cos(a2+1.5708)*Math.min(6,i*1.6)*(1-p*.6),oy=Math.sin(a2+1.5708)*Math.min(6,i*1.6)*(1-p*.6);
+      const cx=b.x+ox+Math.cos(a2)*dist,cy=b.y-b.r*.8+oy+Math.sin(a2)*dist;
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.rotate(a2);ctx.scale(sc*1.35,sc*1.35);ctx.globalAlpha=1-p;
+      ctx.fillStyle='#9aa0ab';ctx.strokeStyle='#3d4147';ctx.lineWidth=1;
+      ctx.fillRect(-15,-4,3,8);ctx.strokeRect(-15,-4,3,8);
+      ctx.beginPath();ctx.moveTo(-12,-1.3);ctx.lineTo(7,-1.3);ctx.lineTo(7,1.3);ctx.lineTo(-12,1.3);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#eef0f3';ctx.fillRect(-11,-0.45,17,0.6);
+      ctx.beginPath();ctx.moveTo(7,-2.8);ctx.lineTo(7,2.8);ctx.lineTo(12,0);ctx.closePath();ctx.fillStyle='#c7ccd6';ctx.fill();ctx.stroke();
+      ctx.restore();
+    }
   }
+}
+function drawOneHbsNail(cx,cy,ang,sc){ // 못 한 개를 그리는 공통 루틴(고슴도치 연출을 위해 여러 번 호출됨)
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(ang);ctx.scale(1.35*(sc||1),1.35*(sc||1));
+  ctx.fillStyle='#9aa0ab';ctx.strokeStyle='#3d4147';ctx.lineWidth=1;
+  ctx.fillRect(-15,-4,3,8);ctx.strokeRect(-15,-4,3,8);
+  ctx.beginPath();ctx.moveTo(-12,-1.3);ctx.lineTo(7,-1.3);ctx.lineTo(7,1.3);ctx.lineTo(-12,1.3);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#eef0f3';ctx.fillRect(-11,-0.45,17,0.6);
+  ctx.beginPath();ctx.moveTo(7,-2.8);ctx.lineTo(7,2.8);ctx.lineTo(12,0);ctx.closePath();ctx.fillStyle='#c7ccd6';ctx.fill();ctx.stroke();
+  ctx.restore();
 }
 function drawHbsPinFx(){
   for(const b of balls){
     if(!(b.pinT>0)||!b.alive)continue;
     const ang=b.pinAng||-1.5708;
-    ctx.save();ctx.translate(b.x,b.y-b.r*.8);ctx.rotate(ang);ctx.scale(1.35,1.35);
-    ctx.fillStyle='#9aa0ab';ctx.strokeStyle='#3d4147';ctx.lineWidth=1;
-    ctx.fillRect(-15,-4,3,8);ctx.strokeRect(-15,-4,3,8);
-    ctx.beginPath();ctx.moveTo(-12,-1.3);ctx.lineTo(7,-1.3);ctx.lineTo(7,1.3);ctx.lineTo(-12,1.3);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle='#eef0f3';ctx.fillRect(-11,-0.45,17,0.6);
-    ctx.beginPath();ctx.moveTo(7,-2.8);ctx.lineTo(7,2.8);ctx.lineTo(12,0);ctx.closePath();ctx.fillStyle='#c7ccd6';ctx.fill();ctx.stroke();
-    ctx.restore();
+    const n=Math.max(1,Math.min(8,b.hbsStack||1)); // 박힌 못 개수(스택)만큼 고슴도치처럼 여러 개 꽂혀 보이게(사용자 피드백 반영)
+    for(let i=0;i<n;i++){
+      const spread=(i-(n-1)/2)*0.4,jig=Math.sin(i*12.9898)*0.12; // 각도를 살짝씩 벌려서 자연스럽게 흩어지게
+      const a2=ang+spread+jig;
+      const ox=Math.cos(a2+1.5708)*Math.min(6,i*1.6),oy=Math.sin(a2+1.5708)*Math.min(6,i*1.6);
+      drawOneHbsNail(b.x+ox,b.y-b.r*.8+oy,a2,1-Math.min(.25,i*.03));
+    }
   }
 }
 function drawBakeFx(){
