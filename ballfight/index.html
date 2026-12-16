@@ -3505,7 +3505,7 @@ function hwangboComboStep(b,dt){
       const d2=Math.hypot(e.x-b.x,e.y-b.y)||1;
       e.hbsStack+=1;
       proj.push({x:b.x+Math.cos(ang)*(b.r+10),y:b.y+Math.sin(ang)*(b.r+10),vx:(e.x-b.x)/d2*1450,vy:(e.y-b.y)/d2*1450,team:b.team,life:1.4,rot:ang,dmg:6*(b.dmgMul||1),nailBleed:true});
-      hbsComboPopup(e,'못 x'+e.hbsStack+'!');
+      hbsComboPopup(e,'재사용! 못 x'+e.hbsStack+'!','#8fe3ff');
       b.hbsComboStage=2;b.hbsComboT=0.5;
     }else{
       b.hbsComboStage=0;hwangboFinishCombo(b,e);
@@ -3525,7 +3525,7 @@ function hwangboComboStep(b,dt){
         const st=b.r+10+i*16;
         proj.push({x:b.x+Math.cos(ang)*st,y:b.y+Math.sin(ang)*st,vx:(e.x-b.x)/d2*1450,vy:(e.y-b.y)/d2*1450,team:b.team,life:1.4,rot:ang,dmg:5*(b.dmgMul||1),nailBleed:true});
       }
-      hbsComboPopup(e,'못 x'+e.hbsStack+'!');
+      hbsComboPopup(e,'재사용! 못 x'+e.hbsStack+'!','#8fe3ff');
     }else{
       const stackNow=e.hbsStack;
       proj.push({x:b.x+Math.cos(ang)*(b.r+10),y:b.y+Math.sin(ang)*(b.r+10),vx:(e.x-b.x)/d2*1450,vy:(e.y-b.y)/d2*1450,team:b.team,life:1.4,rot:ang,dmg:4*(b.dmgMul||1),nailBleed:true,nailYank:true,bleedAmt:3*stackNow});
