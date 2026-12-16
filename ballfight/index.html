@@ -6739,7 +6739,10 @@ function draw(){
       ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang||0);
       ctx.fillRect(-p.sl/2,-p.sw/2,p.sl,p.sw);
       ctx.restore();
-    }else ctx.fillRect(p.x-2,p.y-2,4,4); // "더 줄여" 추가 피드백으로 파티클 크기 한 번 더 축소(9x9->5.2x5.2->4x4)
+    }else{ // 각지고 뭉툭한 사각형 대신 동글동글한 작은 불티(스파크)로: "폴리곤 덩어리처럼 보인다" 피드백 개선
+      if(p.rsz===undefined)p.rsz=1.6+Math.random()*1.6;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.rsz,0,6.283);ctx.fill();
+    }
     ctx.shadowBlur=0;
   }
   if(rings.length){
