@@ -867,7 +867,8 @@ function updUI(){
     e.card.classList.toggle('dead',!b.alive);
     const mhp=b.maxHp||300;
     e.hf.style.width=Math.max(0,b.hp)/mhp*100+'%';
-    e.hf.style.background=(b.hbsUltPhase==='jump'||b.hbsHammerT>0)?'linear-gradient(180deg,#ffb347,#e5790a)':b.hp>mhp*.5?'linear-gradient(180deg,#6adf7e,#3fb950)':b.hp>mhp*.25?'linear-gradient(180deg,#ffce6b,#f2b134)':'linear-gradient(180deg,#ff8a6b,#e4572e)'; // 황보승 필살기(점프~내려찍기) 중엔 체력과 무관하게 주황색으로 "지금 필살기 쓰는 중"임을 표시
+    const ultNow=b.hbsUltPhase==='jump'||b.hbsHammerT>0||(b.skill==='shiny'&&b.show&&b.show.long)||(b.skill==='seq'&&b.show&&b.show.kind==='final');
+    e.hf.style.background=ultNow?'linear-gradient(180deg,#ffb347,#e5790a)':b.hp>mhp*.5?'linear-gradient(180deg,#6adf7e,#3fb950)':b.hp>mhp*.25?'linear-gradient(180deg,#ffce6b,#f2b134)':'linear-gradient(180deg,#ff8a6b,#e4572e)'; // 필살기(황보승 점프~내려찍기 / 타마토아,1010 "일정량 사용시 필살기" 롱 발동) 중엔 체력과 무관하게 주황색으로 "지금 필살기 쓰는 중"임을 표시
     e.hn.textContent=Math.max(0,Math.ceil(b.hp));
     if(e.reinc)e.reinc.textContent=(b.reinc||0)>0?('윤회 '+b.reinc):'';
     if(e.wi){const key=(b.wused||[]).join(',');if(e.wk!==key){e.wk=key;const u=b.wused||[];let h='';for(let k=0;k<9;k++)h+=k<u.length?'<span><img title="'+WDEF[u[k]].nm+'" src="'+wicon(u[k])+'"></span>':'<span></span>';e.wi.innerHTML=h;}}
