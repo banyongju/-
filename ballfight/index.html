@@ -1285,12 +1285,11 @@ function useSkill(b){
     for(const o of balls){if(o===b||o.team===b.team||!o.alive)continue;const dd3=Math.hypot(o.x-b.x,o.y-b.y);if(dd3<m){m=dd3;e=o}}
     if(e){
       const ang=Math.atan2(e.y-b.y,e.x-b.x);
-      const alreadyPinned=(e.hbsStack||0)>0; // 이미 못이 박혀있는 상대를 다시 찍는 경우엔 대사 변경
       hurt(e,14*(b.dmgMul||1));
       e.stun=Math.max(e.stun||0,HBS_PIN_DUR);e.pinT=HBS_PIN_DUR;e.pinAng=ang;
       e.hbsStack=(e.hbsStack||0)+1; // 첫 못: 출혈 없이 스택만 1
       burst(e.x,e.y,'#6b7b8c',14,200);
-      hbsComboPopup(e,alreadyPinned?'내 아내임':'못 x1!',alreadyPinned?'#ff8fd6':undefined);
+      hbsComboPopup(e,'못 x1!');
       // 첫 못은 1010 스킬처럼 머리 위에서 못이 "생성"되어 아래로 떨어져 박히는 연출(실제 명중 판정은 이미 위에서 즉시 처리됨, 순수 연출, 출혈 없음)
       e.hbsDropT=0.3;
       // 다음 단계(재사용 판정)는 0.5초 뒤에 hwangboComboStep이 처리(0.3초도 빠르다는 피드백으로 더 늘림)
@@ -3549,7 +3548,7 @@ function hwangboStartUlt(b,target){ // 필살기("보정의 망치!") 시작: �
   b.hbsUltPhase='jump';b.hbsUltT=HBS_ULT_JUMP;b.hbsUltDur=HBS_ULT_JUMP;
   b.hbsUltTarget=target;b.hbsUltTx=target.x;b.hbsUltTy=target.y;b.hbsUltStack=target.hbsStack||0;
   burst(b.x,b.y,'#ffd56b',26,260);burst(b.x,b.y,'#2a2a33',16,200);
-  fl.push({x:b.x,y:b.y-b.r-12,life:.7,t:'보정의 망치!',col:'#ffd56b'});
+  fl.push({x:b.x,y:b.y-b.r-12,life:.7,t:'내 아내임',col:'#ffd56b'}); // 필살기(망치) 소환 대사
 }
 function hwangboUltStep(b,dt){
   if(!b.hbsUltPhase)return;
