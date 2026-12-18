@@ -1875,7 +1875,7 @@ function drawRooftop(){
 }
 function startAwaken(b){
   b.glow=true;b.img=glowImg;b.songEnd=performance.now()+29600;shk=.3; // 공격력 2배 버프는 삭제(롤백), 받는 피해 소폭 경감은 hurt()의 b.glow*.9 처리
-  b.cnt=(b.ult||15)-1; // 각성하자마자 다음 "빛나" 사용이 바로 필살기(빛나아아, long 버스트)가 되도록 콤보 카운터 즉시 초기화
+  b.cnt=0; // 각성 직후 바로 필살기가 나가면 순식간에 다 죽는다는 피드백 -> 즉시 필살기 트리거 대신 스킬 카운터를 0부터 다시 채우게 함(예전엔 ult-1로 세팅해 바로 필살기가 나가게 했었음)
   if(awbuf){AC.resume();const a=AC.createBufferSource();a.buffer=awbuf;a.connect(AC.destination);a.start(0);b.song=a;}
   fl.push({x:b.x,y:b.y-b.r,o:b,life:3,t:'언제 봐도 나는 빛나',col:'#7be8ff'});
   burst(b.x,b.y,'#ff4fd8',40,380);burst(b.x,b.y,'#5fe6ff',40,380);
