@@ -1372,7 +1372,7 @@ function step(dt){
     if(b.apo)biaApoStep(b,dt);
     if(b.skill==='fire'&&!b.dummy)fireStep(b,dt);
     if(b.skill==='nera'&&!b.dummy)neraStep(b,dt);
-    if(b.skill==='banyong'&&!b.dummy)banyongStep(b,dt);if(b.skill==='kingcar'&&!b.dummy)kingcarStep(b,dt);if(b.skill==='rage'&&!b.dummy)rageStep(b,dt);if(b.skill==='james'&&!b.dummy)jamesStep(b,dt);if(b.cries&&!b.dummy)tearStep(b,dt);if(b.skill==='hwangbo'&&!b.dummy)hwangboComboStep(b,dt);if(b.skill==='hwangbo'&&!b.dummy)hwangboUltStep(b,dt);
+    if(b.skill==='banyong'&&!b.dummy)banyongStep(b,dt);if(b.skill==='kingcar'&&!b.dummy)kingcarStep(b,dt);if(b.skill==='rage'&&!b.dummy)rageStep(b,dt);if(b.skill==='james'&&!b.dummy)jamesStep(b,dt);if(b.cries&&!b.dummy)tearStep(b,dt);if(b.skill==='hwangbo'&&!b.dummy)hwangboComboStep(b,dt);if(b.skill==='hwangbo'&&!b.dummy)hwangboUltStep(b,dt);if(b.skill==='hwangbo'&&!b.dummy)hwangboUltWatch(b);
     if(b.skill==='mint'&&!b.dummy)mintStep(b,dt);
     if(b.skill==='daeseok'&&!b.dummy)daeseokStep(b,dt);
     if(b.skill==='barrel'&&!b.dummy)barrelStep(b,dt);
@@ -3499,6 +3499,13 @@ function hbsComboPopup(e,text,col){ // 황보승 콤보 진행을 캐릭터(피�
 function hwangboFinishCombo(b,e){ // 콤보가 끝난 뒤 다시 가까운 적을 향해 달려나감(기존 동작 유지, 타이밍만 늦춰짐)
   const T=(e&&e.alive)?e:nearest(b);
   if(T){const d3=Math.hypot(T.x-b.x,T.y-b.y)||1;b.vx=(T.x-b.x)/d3*560;b.vy=(T.y-b.y)/d3*560;b.boost=1;}
+}
+function hwangboUltWatch(b){ // 상대 못 스택이 2개 이상 되는 "즉시" 필살기가 나가야 하는데, 평소 스킬게이지(약 4초 주기)가 다 찰 때만 조건을 체크하던 예전 방식으론
+  // 그 사이에 핀(pinT)이 풀려 스택이 0으로 리셋돼버려서 필살기 게이지가 꽉 차는 걸 봐도 실제로는 거의 발동을 못 하는 버그가 있었음 -> 매 프레임 직접 감시해서 조건 충족 즉시 발동시킴
+  if(!b.alive||b.hbsComboStage>0||b.hbsUltPhase||b.stun>0)return;
+  let mx=0,mxO=null;
+  for(const o of balls){if(o===b||o.team===b.team||!o.alive)continue;if((o.hbsStack||0)>mx){mx=o.hbsStack;mxO=o;}}
+  if(mxO&&mx>=2)hwangboStartUlt(b,mxO);
 }
 function hwangboComboStep(b,dt){
   if(!(b.hbsComboStage>0))return;
