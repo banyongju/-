@@ -453,6 +453,22 @@ const SONG_PATTERNS={
   thrust:{wind:.22,hit:.15,rest:.18,dmg:22,label:'찌르기'},
   swing:{wind:.22,hit:.18,rest:.18,dmg:18,label:'휑베기'}
 };
+const RAID_PHASE1_HP=500,RAID_PHASE2_HP=2439,RAID_TRANSFORM_DUR=1.2; // 보스레이드 송규호 2페이즈: 1페이즈(500) 체력이 다 깎이면 바로 죽지 않고 짧은 무적+연출 후 2페이즈(마왕 송규호, 2439)로 전환. 둘 다 중복픽 스케일링(배율)이 그대로 곱해짐
+function startBossPhase2(b){ // 1페이즈 격파 순간: 죽지 않고 체력 1로 버티며 짧은 무적 상태로 전환 연출 재생(공격 패턴/공격력 강화는 추후 추가 예정)
+  b.hp=1;b.bossTransformT=RAID_TRANSFORM_DUR;b.vx=0;b.vy=0;
+  burst(b.x,b.y,'#ffffff',50,340);burst(b.x,b.y,b.c,50,340);
+  impactRing(b.x,b.y,'#ff2d4a',b.r*.4,b.r*3.6,.5);impactRing(b.x,b.y,'#fff',b.r*.5,b.r*2.6,.4);
+  shk=Math.max(shk,1);sfx('ult');
+  fl.push({x:b.x,y:b.y-b.r-24,life:RAID_TRANSFORM_DUR,t:'...재기동 중',col:'#ff6b6b'});
+}
+function finishBossPhase2(b){ // 전환 연출이 끝나는 순간: 실제로 2페이즈 스탯으로 전환(이름/체력만 우선 변경, 패턴·공격력 강화는 나중에)
+  b.bossPhase=2;b.name='마왕 '+NAMES[19];
+  const sf=b.raidScaleFactor||1;
+  b.hp=b.maxHp=Math.round(RAID_PHASE2_HP*sf);
+  burst(b.x,b.y,'#ff2d4a',60,360);impactRing(b.x,b.y,'#ff2d4a',b.r*.5,b.r*4,.55);
+  shk=Math.max(shk,1.1);sfx('ult');
+  fl.push({x:b.x,y:b.y-b.r-24,life:1.2,t:'마왕 강림!',col:'#ff2d4a'});
+}
 function songStartPattern(b,now){
   const A=b.songAtk,key=A.queue[A.idx],P=SONG_PATTERNS[key];
   A.phase='wind';A.t0=now;A.hit=false;A.hitTick=0;
@@ -464,6 +480,7 @@ function songStartPattern(b,now){
 }
 function songStep(b,dt){
   if(!b.alive)return;
+  if(b.bossTransformT>0)return; // 2페이즈 전환 연출 중엔 공격 패턴 진행을 멈춤
   const now=performance.now();
   if(b.songAtk){songAtkStep(b,dt,now);return;}
   b.songCd=(b.songCd===undefined?1.7:b.songCd)-dt;
@@ -856,8 +873,8 @@ function drawBooks(){
   }
 }
 function buildUI(){
-  ui.innerHTML=balls.map(b=>`<div class="card"><div class="top"><i style="background:${b.c}"></i><b><u class="pp p${b.p}">${b.isBoss?"BOSS":b.p+"P"}</u> ${b.name}</b><span class="sk">${SK[b.skill]||'스킬 없음'}</span></div>${b.seq?'<div class="hpb sb" style="visibility:hidden"><div class="hpf sf"></div><em></em></div>':''}<div class="hpb"><div class="hpf"></div><em>100</em></div>${b.skill==='nera'?'<div class="reincUI" style="color:#ff2d4a;font-weight:800;font-size:13px;text-align:center;min-height:15px"></div>':''}${b.skill==='wonka'?'<div class="wi"></div>':''}${b.skill&&b.skill!=='boseung'&&b.skill!=='flower'&&b.skill!=='kay'?'<div class="gb"><div class="gf"></div></div>':''}${b.skill==='flower'?'<div class="ul">자로나</div><div class="gb"><div class="gf fl"></div></div>':''}${(b.skill==='shiny'||b.seq||b.skill==='moing'||b.skill==='cuku'||b.skill==='dk'||b.skill==='wonka'||b.skill==='cam'||b.skill==='nera'||b.skill==='fire'||b.skill==='mint'||b.skill==='daeseok'||b.skill==='barrel'||b.skill==='ppeun'||b.skill==='boseung'||b.skill==='flower'||b.skill==='bake'||b.skill==='kay'||b.skill==='hwangbo')?'<div class="ul">'+(b.skill==='boseung'?'연참베기':b.skill==='flower'?'꽃의 힘':'필살기')+'</div><div class="gb"><div class="gf uf'+(b.skill==='boseung'?' skillgauge':'')+'"></div></div>':''}${b.skill==='boseung'?'<div class="ul">필살기</div><div class="gb"><div class="gf uf2"></div></div>':''}${b.skill==='bake'?'<div class="ul">베이킹</div><div class="gb"><div class="gf bk"></div></div>':''}</div>`).join('');
-  balls.forEach((b,i)=>{const c=ui.children[i];b.ui={card:c,hf:c.querySelector('.hpb:not(.sb) .hpf'),hn:c.querySelector('.hpb:not(.sb) em'),sb:c.querySelector('.sb'),sf:c.querySelector('.sf'),sn:c.querySelector('.sb em'),gf:c.querySelector('.gf'),uf:c.querySelector('.uf'),uf2:c.querySelector('.uf2'),bk:c.querySelector('.bk'),fl:c.querySelector('.fl'),wi:c.querySelector('.wi'),sk:c.querySelector('.sk'),reinc:c.querySelector('.reincUI')}});
+  ui.innerHTML=balls.map(b=>`<div class="card"><div class="top"><i style="background:${b.c}"></i><b><u class="pp p${b.p}">${b.isBoss?"BOSS":b.p+"P"}</u> <span class="bname">${b.name}</span></b><span class="sk">${SK[b.skill]||'스킬 없음'}</span></div>${b.seq?'<div class="hpb sb" style="visibility:hidden"><div class="hpf sf"></div><em></em></div>':''}<div class="hpb"><div class="hpf"></div><em>100</em></div>${b.skill==='nera'?'<div class="reincUI" style="color:#ff2d4a;font-weight:800;font-size:13px;text-align:center;min-height:15px"></div>':''}${b.skill==='wonka'?'<div class="wi"></div>':''}${b.skill&&b.skill!=='boseung'&&b.skill!=='flower'&&b.skill!=='kay'?'<div class="gb"><div class="gf"></div></div>':''}${b.skill==='flower'?'<div class="ul">자로나</div><div class="gb"><div class="gf fl"></div></div>':''}${(b.skill==='shiny'||b.seq||b.skill==='moing'||b.skill==='cuku'||b.skill==='dk'||b.skill==='wonka'||b.skill==='cam'||b.skill==='nera'||b.skill==='fire'||b.skill==='mint'||b.skill==='daeseok'||b.skill==='barrel'||b.skill==='ppeun'||b.skill==='boseung'||b.skill==='flower'||b.skill==='bake'||b.skill==='kay'||b.skill==='hwangbo')?'<div class="ul">'+(b.skill==='boseung'?'연참베기':b.skill==='flower'?'꽃의 힘':'필살기')+'</div><div class="gb"><div class="gf uf'+(b.skill==='boseung'?' skillgauge':'')+'"></div></div>':''}${b.skill==='boseung'?'<div class="ul">필살기</div><div class="gb"><div class="gf uf2"></div></div>':''}${b.skill==='bake'?'<div class="ul">베이킹</div><div class="gb"><div class="gf bk"></div></div>':''}</div>`).join('');
+  balls.forEach((b,i)=>{const c=ui.children[i];b.ui={card:c,hf:c.querySelector('.hpb:not(.sb) .hpf'),hn:c.querySelector('.hpb:not(.sb) em'),sb:c.querySelector('.sb'),sf:c.querySelector('.sf'),sn:c.querySelector('.sb em'),gf:c.querySelector('.gf'),uf:c.querySelector('.uf'),uf2:c.querySelector('.uf2'),bk:c.querySelector('.bk'),fl:c.querySelector('.fl'),wi:c.querySelector('.wi'),sk:c.querySelector('.sk'),reinc:c.querySelector('.reincUI'),bname:c.querySelector('.bname')}});
 }
 const WICON={};
 function wicon(i){if(WICON[i])return WICON[i];const si=WDEF[i]&&WDEF[i].sp!==undefined?WDEF[i].sp:i;const o=WK[si];if(!o)return '';if(!o.im.complete||!o.w)return '';const c=document.createElement('canvas');c.width=40;c.height=20;const x=c.getContext('2d');const sc=Math.min(38/o.w,18/o.h);x.translate(20,10);x.scale(sc,sc);x.drawImage(o.im,-o.w/2,-o.h/2,o.w,o.h);return WICON[i]=c.toDataURL();}
@@ -870,6 +887,7 @@ function updUI(){
     const ultNow=b.hbsUltPhase==='jump'||b.hbsHammerT>0||(b.skill==='shiny'&&b.show&&b.show.long)||(b.skill==='seq'&&b.show&&b.show.kind==='final');
     e.hf.style.background=ultNow?'linear-gradient(180deg,#ffb347,#e5790a)':b.hp>mhp*.5?'linear-gradient(180deg,#6adf7e,#3fb950)':b.hp>mhp*.25?'linear-gradient(180deg,#ffce6b,#f2b134)':'linear-gradient(180deg,#ff8a6b,#e4572e)'; // 필살기(황보승 점프~내려찍기 / 타마토아,1010 "일정량 사용시 필살기" 롱 발동) 중엔 체력과 무관하게 주황색으로 "지금 필살기 쓰는 중"임을 표시
     e.hn.textContent=Math.max(0,Math.ceil(b.hp));
+    if(e.bname&&e.bname.textContent!==b.name)e.bname.textContent=b.name; // 보스레이드 2페이즈 전환 시 이름(마왕 송규호)으로 갱신
     if(e.reinc)e.reinc.textContent=(b.reinc||0)>0?('윤회 '+b.reinc):'';
     if(e.wi){const key=(b.wused||[]).join(',');if(e.wk!==key){e.wk=key;const u=b.wused||[];let h='';for(let k=0;k<9;k++)h+=k<u.length?'<span><img title="'+WDEF[u[k]].nm+'" src="'+wicon(u[k])+'"></span>':'<span></span>';e.wi.innerHTML=h;}}
     if(e.gf){const gp=b.g*100;e.gf.style.width=gp+'%';e.gf.classList.toggle('full',gp>=98);}
@@ -1023,7 +1041,9 @@ function reset(){
     if(raidMode){b.team=slot<3?1:2;b.x=raidPos[slot].x;b.y=raidPos[slot].y;
       if(slot===3){b.isBoss=true;b.name=NAMES[19];
         const dup=3-new Set(raidPick).size;
-        b.hp=b.maxHp=1000+dup*2000;b.dmgMul=1.4+dup*1.8;
+        // 기존 공식(1000+dup*2000)에서 유도한 배율(dup=0→1배,1→3배,2→5배)을 그대로 2페이즈 시스템에도 곱해서 적용
+        b.raidScaleFactor=1+dup*2;b.bossPhase=1;
+        b.hp=b.maxHp=Math.round(RAID_PHASE1_HP*b.raidScaleFactor);b.dmgMul=1.4+dup*1.8;
       }}
     else{b.team=slot+1;b.x=slot?470:130;b.y=200+Math.random()*200;}
     if(practice&&!raidMode&&slot===1){b.dummy=true;b.skill=null;b.name='루아녹스';b.img=ruaImg;b.x=430;b.y=300;b.vx=b.vy=0;}
@@ -1172,6 +1192,7 @@ function hurt(b,d){
   if(b.kfieldBuff)d*=.8; // 케이 장판 버프: 받는 대미지 0.8배
   if(b.hardenT>0)d*=.6; // 동덕이(아노리스): 집게 연타 직후 잠깐 굳기(battle armor 모티브) - 받는 대미지 0.6배
   if(isApo(b))return;
+  if(b.bossTransformT>0)return; // 보스레이드 송규호: 1→2페이즈 전환 연출 중엔 짧게 무적
   if(!b.dummy&&b.skill==='bia'&&!b.apo&&!b.apoDone&&b.hp-d<=1){b.hp=1;startBiaApo(b);return;}
   if(air(b)){if(!b.ivc||performance.now()-b.ivc>400){b.ivc=performance.now();fl.push({x:b.x,y:b.y-b.r,life:.6,t:'무적',col:'#9fe3ff'});}return;}
   if(b.skill==='mint'&&b.mintAct&&(b.mintAct.phase==='leap'||b.mintAct.phase==='mount')){if(!b.ivc||performance.now()-b.ivc>400){b.ivc=performance.now();fl.push({x:b.x,y:b.y-b.r,life:.6,t:'무적',col:'#9fe3ff'});}return;}
@@ -1243,6 +1264,7 @@ function hurt(b,d){
       0;
       burst(b.x,b.y,'#ff5577',40,320);burst(b.x,b.y,'#ffe08a',40,320);shk=Math.max(shk,.7);sfx('ult');
     }
+    else if(b.isBoss&&b.bossPhase===1){startBossPhase2(b);} // 보스레이드 1페이즈 격파: 죽는 대신 2페이즈(마왕 송규호)로 전환
     else{b.hp=0;b.alive=false;burst(b.x,b.y,b.c,36,300);impactRing(b.x,b.y,'#fff',b.r*.5,b.r*3.2,.4);impactRing(b.x,b.y,b.c,b.r*.3,b.r*2.2,.32);shk=Math.max(shk,.4);sfx('ko');} // 쓰러지는 순간도 확실히 묵직하게: 2중 충격 링 + 화면 흔들림 보강
   }
 }
@@ -1365,6 +1387,7 @@ function step(dt){
     b.boost=Math.max(0,b.boost-dt);b.pinT=Math.max(0,(b.pinT||0)-dt);if(b.pinT<=0&&b.hbsStack)b.hbsStack=0;
     if(b.hbsDropT>0){b.hbsDropT=Math.max(0,b.hbsDropT-dt);if(b.hbsDropT<=0){burst(b.x,b.y-b.r*.8,'#6b7b8c',24,280);shk=Math.max(shk,.26);}} // 못이 실제로 착지하는 순간 강하게 퐉! 하고 꽂히는 임팩트
     b.hbsPullT=Math.max(0,(b.hbsPullT||0)-dt);b.hbsHammerT=Math.max(0,(b.hbsHammerT||0)-dt);
+    if(b.bossTransformT>0){b.bossTransformT=Math.max(0,b.bossTransformT-dt);if(b.bossTransformT<=0)finishBossPhase2(b);}
     if(b.skill==='wonka'&&!b.dummy)wonkaStep(b,dt);
     if(b.skill==='cam'&&!b.dummy)camStep(b,dt);
     if(b.skill==='bia'&&!b.dummy&&!b.apo)biaStep(b,dt);
