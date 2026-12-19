@@ -1250,7 +1250,7 @@ function hurt(b,d){
       burst(b.x,b.y,'#ff5577',40,320);burst(b.x,b.y,'#ffe08a',40,320);shk=Math.max(shk,.7);sfx('ult');
     }
     else if(b.isBoss&&b.bossPhase===1){startBossPhase2(b);} // 보스레이드 1페이즈 격파: 죽는 대신 2페이즈(마왕 송규호)로 전환
-    else{b.hp=0;b.alive=false;burst(b.x,b.y,b.c,36,300);impactRing(b.x,b.y,'#fff',b.r*.5,b.r*3.2,.4);impactRing(b.x,b.y,b.c,b.r*.3,b.r*2.2,.32);shk=Math.max(shk,.4);sfx('ko');} // 쓰러지는 순간도 확실히 묵직하게: 2중 충격 링 + 화면 흔들림 보강
+    else{b.hp=0;b.alive=false;burst(b.x,b.y,b.c,36,300);impactRing(b.x,b.y,'#fff',b.r*.5,b.r*3.2,.4);impactRing(b.x,b.y,b.c,b.r*.3,b.r*2.2,.32);shk=Math.max(shk,.4);sfx('ko');if(b.skill==='james'){jamesLanded=jamesLanded.filter(p=>p.ownerId!==b.id);jamesThrows=jamesThrows.filter(th=>th.ownerId!==b.id);}} // 쓰러지는 순간도 확실히 묵직하게: 2중 충격 링 + 화면 흔들림 보강 / 제임스가 눈·입 조각을 던진 채로 죽으면 그 조각들이 화면에 영원히 남아있던 버그 수정 - 죽는 순간 자기 조각들 정리
   }
 }
 function useSkill(b){
@@ -6784,7 +6784,7 @@ function drawShows(){
   }
 }
 function draw(){
-  if(shk>0){shk=Math.max(0,shk-.016);cv.style.transform='translate('+((Math.random()-.5)*70*shk/.3)+'px,'+((Math.random()-.5)*70*shk/.3)+'px)';}else if(cv.style.transform)cv.style.transform='';
+  if(shk>0){shk=Math.max(0,shk-.016);const shkAmp=Math.min(70,70*shk/.3);cv.style.transform='translate('+((Math.random()-.5)*shkAmp)+'px,'+((Math.random()-.5)*shkAmp)+'px)';}else if(cv.style.transform)cv.style.transform='';
   if(scrFlash>0)scrFlash=Math.max(0,scrFlash-.016*2.2);
   updUI();
   {const d=Math.min(2,window.devicePixelRatio||1),n=Math.round(Math.max(W,(cv.clientWidth||W)*d));if(cv.width!==n){cv.width=n;cv.height=n;}const k=cv.width/W;ctx.setTransform(k,0,0,k,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';}
