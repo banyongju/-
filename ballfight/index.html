@@ -204,7 +204,7 @@ function sfx(type){
       g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);
       o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.07);
     }else if(type==='shotgun'){ // 실제 영상에서 추출한 샷건 발사음(있으면 사용), 없으면 합성음으로 대체
-      if(playBarrelClip(barrelShotBufs,1))return;
+      if(playBarrelClip(barrelShotBufs,.55))return;
       const dur=.22;
       const buf=AC.createBuffer(1,Math.max(1,Math.round(AC.sampleRate*dur)),AC.sampleRate);
       const data=buf.getChannelData(0);
@@ -212,15 +212,15 @@ function sfx(type){
       const noise=AC.createBufferSource();noise.buffer=buf;
       const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=.7;
       bp.frequency.setValueAtTime(1500,t);bp.frequency.exponentialRampToValueAtTime(350,t+dur);
-      const ng=AC.createGain();ng.gain.setValueAtTime(.55,t);ng.gain.exponentialRampToValueAtTime(.001,t+dur);
+      const ng=AC.createGain();ng.gain.setValueAtTime(.3,t);ng.gain.exponentialRampToValueAtTime(.001,t+dur);
       noise.connect(bp);bp.connect(ng);ng.connect(AC.destination);
       const thump=AC.createOscillator(),tg=AC.createGain();thump.type='sine';
       thump.frequency.setValueAtTime(140,t);thump.frequency.exponentialRampToValueAtTime(42,t+.13);
-      tg.gain.setValueAtTime(.4,t);tg.gain.exponentialRampToValueAtTime(.001,t+.16);
+      tg.gain.setValueAtTime(.22,t);tg.gain.exponentialRampToValueAtTime(.001,t+.16);
       thump.connect(tg);tg.connect(AC.destination);
       noise.start(t);noise.stop(t+dur);thump.start(t);thump.stop(t+.17);
     }else if(type==='reload'){ // 실제 영상에서 추출한 장전음(있으면 사용), 없으면 합성음으로 대체
-      if(playBarrelClip(barrelReloadBufs,1))return;
+      if(playBarrelClip(barrelReloadBufs,.55))return;
       [0,.11].forEach((dt2,i)=>{
         const dur=.045;
         const buf=AC.createBuffer(1,Math.max(1,Math.round(AC.sampleRate*dur)),AC.sampleRate);
@@ -5182,11 +5182,11 @@ function camStep(b,dt){
       for(const o of balls){if(o.alive&&o.team!==b.team&&!air(o)){const d=Math.abs(-(o.x-l.px)*Math.sin(l.th)+(o.y-l.py)*Math.cos(l.th));
         if(d<o.r+8){hurt(o,6);burst(o.x,o.y,'#5cff9a',12,320);}}}}}
     if(U.nl>=18&&!U.encore&&U.L.every(l=>l.f)&&ct>=Math.max(...U.L.map(l=>l.ft))+.5){
-      U.encore=true;U.encoreT=ct;shk=Math.max(shk,.45);
+      U.encore=true;U.encoreT=ct;shk=Math.max(shk,.6);
       0;
       for(const l of U.L){
         for(const o of balls){if(o.alive&&o.team!==b.team&&!air(o)){const d=Math.abs(-(o.x-l.px)*Math.sin(l.th)+(o.y-l.py)*Math.cos(l.th));
-          if(d<o.r+8){hurt(o,6);burst(o.x,o.y,'#5cff9a',12,320);}}}}
+          if(d<o.r+8){hurt(o,30);burst(o.x,o.y,'#5cff9a',20,380);}}}}
     }
     if(U.encore&&ct>=U.encoreT+.5){b.cu=null;const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;}
   }
