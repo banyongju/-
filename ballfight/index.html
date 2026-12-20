@@ -385,7 +385,7 @@ function mk(i){
     r:i===19?46:i===0?32:i===2?36:i===3?38:26,hp:i===19?1000:i===10?200:i===14?75:i===20?300:i===21?240:300,maxHp:i===19?1000:i===10?200:i===14?75:i===20?300:i===21?240:300,c:COLORS[i],t,len:c.len,dmg:c.dmg,cap:c.cap,spin:c.spin*(Math.random()<.5?-1:1),
     ang:Math.random()*6.283,flash:0,alive:true,name:NAMES[i],skill:SKILLS[i],g:0,boost:0,img:i===0?faceImg:i===2?faceImg2:i===3?faceImg3:i===4?moingImg:i===5?cukuImg:i===6?wonkaImg:i===7?camImg:i===8?biaImg:i===9?fireImg:i===10?neraImg:i===11?mintImg:i===12?daeseokImg:i===13?barrelImg:i===14?ppeunImg:i===15?boseungImg:i===16?bakeImg:i===17?flowerImg:i===18?sethImg:i===19?songImg:i===20?ppeunImg:i===21?banyongImg:i===22?kingcarImg:i===23?rageImg:i===24?jamesImg:i===25?tearImg:i===26?kayImg:i===27?hwangboImg:i===28?stanleyImg:null,shadowImg:i===3?bullImg:null,treasure:i===0,freeform:i===17,animFrames:i===17?flowerFrames:null,show:null,seq:i===2?['lor','jam','sky','buff','shield']:null,si:0,ult:i===0?15:i===4?3:i===5?5:i===3?4:i===6?9:i===7?3:i===2?10:i===8?5:i===9?5:i===10?8:i===11?8:i===12?15:i===13?BARREL_ULT_USES:i===15?BOSEUNG_ULT_USES:i===17?3:10,dmgMul:i===9?.5:i===14?.5:i===20?.5:i===21?.7:i===19?1.4:1,cries:i===25,pet:null,petRespawn:0};
 }
-const ui=document.getElementById('ui'),SK={bia:'피의 저주진',cam:'불덩이',dash:'돌진',heal:'회복',shiny:'빛나',lor:'Load and Shoot',jam:'Fire! J-a-a-am!',sky:'To the sky!',buff:'Hold position!',shield:'Ready, routine Echo:',moing:'허기진 성욕',wonka:'초콜릿 무기',dk:'강화 손바닥 (적 벽 연속 넉백)',cuku:'패시브 벽 중첩 / 잔상 돌진',seq:'스킬 2종',fire:'화염방사기 입김+화상 / 불덩이 8방 / 필살기',nera:'대검 패시브 / 회전베기+강습 / 윤회',mint:'도끼 패시브 / 올라타기(확률) / 필살기: 야수화',daeseok:'전따봉 찌르기/휘두르기/돌리기 / 필살기: 전원 공중 내리꽂기',barrel:'평화의 수호자',ppeun:'고기: 공격력 / 야채: 체력재생 / 버섯: 이동속도 / 생선: 주변 광역피해 / 두부: 최대체력 / 이쁜이(희귀): 전체 효과 2배↑',boseung:'카타나 평타(3초 미공격시 납도, 이후 첫 타는 발도 베기) / 스킬: 순간이동 베기 + 참격 연쇄 폭발 / 필살기: 각성(공격력↑ 쿨감↓) → 재사용시 글리치 베기',bake:'베이크 매그넘 평타: 열선 레이져+쿠키 난사(즉발/차징 랜덤) / 패시브: 미공격 시간↑→베이크 스택↑(무기 빨개짐, 스택 높을수록 스킬 데미지 강화, 평타는 영향 없음) / 스킬: 랜덤 주기로 입구 2회 여닫기 후 50% 즉시 풀 블래스트(관통 화상 레이져), 50% 1회 더 여닫고 풀 익스플로전(대폭발) / 필살기 없음',flower:'자로나!',seth:'사방에 책 투척 → 펼쳐지며 단어 난사',song:'쓰레받이(원형 휩쓸기/내려찍기)·빗자루(찌르기/휑베기) 중 2패턴 랜덤 연계',banyong:'주기적으로 반용주 공을 필드에 포물선으로 투척(적 지정X) → 착지 시 랜덤 공격방식의 반용주 소환 (돌진/원거리/폭탄 중 1) / 5% 확률로 개씹반용주로 강화 소환',kingcar:'스킬: 충전을 쌓거나 꼬리빗을 던져 레이저 난사 / 필살기: 충전 가득 차면 빗 2개를 공전시켜 거울로 쓰며 레이저 발사 + 적 투사체 반사',stanley:'기본공격: 거대한 망치를 회전시키는 소용돌이 공격(움직일수록 범위↑, 최대 5초. 스턴 맞으면 리셋) / 스킬·필살기: 준비 중',rage:'평소엔 그냥 떠다니는 공 / 적에게 피해를 입거나 일정 시간이 지나면 폭주 상태 돌입(몸이 빨개지며 비트 클로저를 휘둘러 주변을 벰) / 폭주 중엔 체력이 0 밑으로 안 내려가지만, 즉사급 피해를 맞으면 폭주가 끝나며 그대로 폭발해 죽음',james:'평소엔 자유롭게 이동 / 0.5초 간격으로 눈-눈-입 순서로 가까운 적 주변에 포물선으로 하나씩 던져 설치 / 점이 2개 이상 생기면 서로 잇는 빨간 선에 닿기만 해도 다단히트 / 셋 다 설치되면 삼각형이 완성되며 제임스 얼굴이 떠올라 잠시 유지된 뒤 사라짐',hwangbo:'스킬: 적 머리에 못 박기(연속 적중 시 스택 쌓임, 가끔 못이 빠지며 출혈) / 필살기: 못 2개 이상 박히면 망치 소환수가 나타나 못 개수만큼 센 범위 내려찍기'};
+const ui=document.getElementById('ui'),SK={bia:'피의 저주진',cam:'불덩이',dash:'돌진',heal:'회복',shiny:'빛나',lor:'Load and Shoot',jam:'Fire! J-a-a-am!',sky:'To the sky!',buff:'Hold position!',shield:'Ready, routine Echo:',moing:'허기진 성욕',wonka:'초콜릿 무기',dk:'강화 손바닥 (적 벽 연속 넉백)',cuku:'패시브 벽 중첩 / 잔상 돌진',seq:'스킬 2종',fire:'화염방사기 입김+화상 / 불덩이 8방 / 필살기',nera:'대검 패시브 / 회전베기+강습 / 윤회',mint:'도끼 패시브 / 올라타기(확률) / 필살기: 야수화',daeseok:'전따봉 찌르기/휘두르기/돌리기 / 필살기: 전원 공중 내리꽂기',barrel:'평화의 수호자',ppeun:'고기: 공격력 / 야채: 체력재생 / 버섯: 이동속도 / 생선: 주변 광역피해 / 두부: 최대체력 / 이쁜이(희귀): 전체 효과 2배↑',boseung:'카타나 평타(3초 미공격시 납도, 이후 첫 타는 발도 베기) / 스킬: 순간이동 베기 + 참격 연쇄 폭발 / 필살기: 각성(공격력↑ 쿨감↓) → 재사용시 글리치 베기',bake:'베이크 매그넘 평타: 열선 레이져+쿠키 난사(즉발/차징 랜덤) / 패시브: 미공격 시간↑→베이크 스택↑(무기 빨개짐, 스택 높을수록 스킬 데미지 강화, 평타는 영향 없음) / 스킬: 랜덤 주기로 입구 2회 여닫기 후 50% 즉시 풀 블래스트(관통 화상 레이져), 50% 1회 더 여닫고 풀 익스플로전(대폭발) / 필살기 없음',flower:'자로나!',seth:'사방에 책 투척 → 펼쳐지며 단어 난사',song:'쓰레받이(원형 휩쓸기/내려찍기)·빗자루(찌르기/휑베기) 중 2패턴 랜덤 연계',banyong:'주기적으로 반용주 공을 필드에 포물선으로 투척(적 지정X) → 착지 시 랜덤 공격방식의 반용주 소환 (돌진/원거리/폭탄 중 1) / 5% 확률로 개씹반용주로 강화 소환',kingcar:'스킬: 충전을 쌓거나 꼬리빗을 던져 레이저 난사 / 필살기: 충전 가득 차면 빗 2개를 공전시켜 거울로 쓰며 레이저 발사 + 적 투사체 반사',stanley:'기본공격: 망치 소용돌이(움직일수록 범위·데미지↑, 최대 5초, CC맞으면 리셋) / 스킬: 망치로 적 타격 시 게이지 축적, 다 차면 높이 점프해 사라졌다 내려찍어 크레이터+화염지대 생성(착지 시 소용돌이 범위도 리셋) / 필살기: 준비 중',rage:'평소엔 그냥 떠다니는 공 / 적에게 피해를 입거나 일정 시간이 지나면 폭주 상태 돌입(몸이 빨개지며 비트 클로저를 휘둘러 주변을 벰) / 폭주 중엔 체력이 0 밑으로 안 내려가지만, 즉사급 피해를 맞으면 폭주가 끝나며 그대로 폭발해 죽음',james:'평소엔 자유롭게 이동 / 0.5초 간격으로 눈-눈-입 순서로 가까운 적 주변에 포물선으로 하나씩 던져 설치 / 점이 2개 이상 생기면 서로 잇는 빨간 선에 닿기만 해도 다단히트 / 셋 다 설치되면 삼각형이 완성되며 제임스 얼굴이 떠올라 잠시 유지된 뒤 사라짐',hwangbo:'스킬: 적 머리에 못 박기(연속 적중 시 스택 쌓임, 가끔 못이 빠지며 출혈) / 필살기: 못 2개 이상 박히면 망치 소환수가 나타나 못 개수만큼 센 범위 내려찍기'};
 const FLOWER_CD=1.5;
 const SETH_CD=4.5;
 const SETH_WORDS=['나타마토아완전화려해졌어한때는칙칙했지만','오때론난망가져갈지모르지','우리아버지성도지방도태돼셨어','크큭선이보인다'];
@@ -1248,7 +1248,7 @@ function seg(b){
 }
 
 const DMGX=1;
-function air(x){return !!((x.show&&(x.show.kind==='sky'&&x.show.air))||x.neraJump||x.mintJump||x.dsLifted)}
+function air(x){return !!((x.show&&(x.show.kind==='sky'&&x.show.air))||x.neraJump||x.mintJump||x.dsLifted||x.stanleyJumpT>0)}
 function isApo(x){return !!x.apo}
 function isD(x){return !!(x.show&&x.show.kind==='jam'&&x.show.go&&x.boost>0)}
 function dd(x){if(x.skill==='kay')return 0;if(x.skill==='cuku')return 10;const m=(x.skill==='seq'?1.35:1)*(x.kfieldBuff?1.25:1);return (x.dmgMul||1)*m*(x.boost>0?(x.dbn===undefined?10:5+2.5*x.dbn)*(x.buffT>0?1.5:1):5)}
@@ -1406,7 +1406,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
   proj=proj.filter(q=>q.life>0&&q.x>-20&&q.x<W+20&&q.y>-20&&q.y<H+20);
   for(const gf of gfields){gf.life-=dt;for(const o of balls){if(!o.alive||o.team===gf.team||air(o))continue;if(Math.hypot(o.x-gf.x,o.y-gf.y)<gf.r+o.r)o.slowT=Math.max(o.slowT||0,.25);}}
   gfields=gfields.filter(gf=>gf.life>0);
-  wpStep(dt);camFxStep(dt);biaFxStep(dt);fireFbStep(dt);bpelStep(dt);ppeunProjStep(dt);itemsStep(dt);banyongThrowsStep(dt);banyongPetsStep(dt);banyongBulletsStep(dt);kingcarCombsStep(dt);kingcarMirrorsStep(dt);jamesThrowsStep(dt);kwaveStep(dt);giftStep(dt);treeStep(dt);kfieldStep(dt);
+  wpStep(dt);camFxStep(dt);biaFxStep(dt);fireFbStep(dt);bpelStep(dt);ppeunProjStep(dt);itemsStep(dt);banyongThrowsStep(dt);banyongPetsStep(dt);banyongBulletsStep(dt);kingcarCombsStep(dt);kingcarMirrorsStep(dt);stanleyFiresStep(dt);jamesThrowsStep(dt);kwaveStep(dt);giftStep(dt);treeStep(dt);kfieldStep(dt);
   for(const k in cd){cd[k]-=dt;if(cd[k]<=0)delete cd[k];}
   for(const b of balls){
     if(!b.alive)continue;
@@ -3170,10 +3170,37 @@ function kingcarMirrorsStep(dt){
 // 움직이는 동안 회전 시간이 쌓여(0~5초) 범위가 점점 커지고, 5초면 최대치.
 // 근접한 적은 접촉 시 데미지 + 넉백. 스턴/기절 등 CC를 맞으면 처음(0)부터 다시 쌓는다.
 const STANLEY_SPIN_MAX=5,STANLEY_R0=16,STANLEY_R1=78,STANLEY_HIT_CD=.22,STANLEY_HIT_DMG=4,STANLEY_KB=240;
+const STANLEY_SKILL_GAIN=.12,STANLEY_JUMP_T=.55,STANLEY_SLAM_R=100,STANLEY_SLAM_DMG=36,STANLEY_FIRE_DUR=4,STANLEY_FIRE_TICK=.5,STANLEY_FIRE_DMG=5;
+let stanleyFires=[];
+function stanleySlam(b){
+  // 망치로 적을 때릴 때마다 찬 스킬 게이지가 다 차면: 높이 점프해 화면에서 사라졌다가 그 자리로 내려찍어 크레이터+화염지대 생성
+  for(const o of balls){
+    if(o===b||!o.alive||o.team===b.team||air(o))continue;
+    if(Math.hypot(o.x-b.x,o.y-b.y)<STANLEY_SLAM_R+o.r){
+      hurt(o,STANLEY_SLAM_DMG*(b.dmgMul||1));
+      const ka=Math.atan2(o.y-b.y,o.x-b.x)||Math.random()*6.283;
+      o.vx+=Math.cos(ka)*380;o.vy+=Math.sin(ka)*380;
+    }
+  }
+  stanleyFires.push({x:b.x,y:b.y,r:STANLEY_SLAM_R*.85,life:STANLEY_FIRE_DUR,team:b.team,tk:0});
+  burst(b.x,b.y,'#ff6a1a',36,360);burst(b.x,b.y,'#7a1420',22,280);
+  impactRing(b.x,b.y,'#ff8a3a',20,STANLEY_SLAM_R*1.2,.4);
+  shk=Math.max(shk,.7);sfx('ult');
+  b.stanleyJump=null;b.stanleyJumpT=0;
+  b.stanleySpinT=0; // 내려찍으면 망치 회전(소용돌이) 범위도 처음부터 다시
+  const a0=Math.random()*6.283;b.vx=Math.cos(a0)*230;b.vy=Math.sin(a0)*230;
+}
 function stanleyStep(b,dt){
   if(!b.alive)return;
-  if(b.stun>0||b.stagger>0){
-    if((b.stanleySpinT||0)>0){burst(b.x,b.y,'#7a1420',10,160);} // CC 맞아 회전 카운트 리셋되는 순간 티나게
+  if(b.stanleyJumpT>0){
+    // 점프해서 화면에서 사라진 동안: 제자리(착지 지점)에 멈춰 숨어있다가 시간이 다 되면 내려찍음
+    b.vx=0;b.vy=0;
+    b.stanleyJumpT=Math.max(0,b.stanleyJumpT-dt);
+    if(b.stanleyJumpT<=0)stanleySlam(b);
+    return;
+  }
+  if(b.stun>0){
+    if((b.stanleySpinT||0)>0){burst(b.x,b.y,'#7a1420',10,160);} // CC(스턴/돌진 등) 맞아 회전 카운트 리셋되는 순간 티나게
     b.stanleySpinT=0;
   }else{
     const spd=Math.hypot(b.vx,b.vy);
@@ -3206,6 +3233,14 @@ function stanleyStep(b,dt){
         const kb=STANLEY_KB*(.6+.4*grow);
         o.vx+=Math.cos(ka)*kb;o.vy+=Math.sin(ka)*kb;
         burst(o.x,o.y,'#c81e2a',8+Math.floor(6*grow),160+80*grow);
+        // 스킬: 망치로 적을 공격할 때마다 노란 게이지가 차고, 다 차면 점프 내려찍기 발동
+        if(!b.show){
+          b.g=Math.min(1,(b.g||0)+STANLEY_SKILL_GAIN);
+          if(b.g>=1){
+            b.g=0;b.stanleyJump='up';b.stanleyJumpT=STANLEY_JUMP_T;
+            burst(b.x,b.y,'#ffd84a',20,200);
+          }
+        }
       }
     }
   }
@@ -3230,7 +3265,7 @@ function drawStanleyHammerHead(sc,alpha){
 }
 function drawStanleyFx(){
   for(const b of balls){
-    if(b.skill!=='stanley'||!b.alive)continue;
+    if(b.skill!=='stanley'||!b.alive||b.stanleyJumpT>0)continue; // 점프로 화면에서 사라진 동안은 망치/범위 이펙트도 숨김
     const R=b.stanleySpinR||(b.r+STANLEY_R0),grow=b.stanleyGrow||0,rot=b.stanleyRot||0;
     ctx.save();
     // 범위가 점점 커지는 걸 표현: 안쪽은 연하게, 가장자리(새로 자라난 부분)는 짙은 색 테(annulus)로 - 확장되는 경계가 뚜렷하게 보임
@@ -3256,13 +3291,49 @@ function drawStanleyFx(){
     // 회전하는 거대한 크림슨 워해머 본체(특정 원작 그림을 그대로 베끼지 않고, 실루엣/색감만 참고한 독자 디자인)
     const hx=b.x+Math.cos(rot)*R*0.78,hy=b.y+Math.sin(rot)*R*0.78;
     ctx.save();ctx.translate(hx,hy);ctx.rotate(rot+Math.PI/2);
-    // 긴 손잡이(샤프트) - 헤드 아래쪽에서 손 쪽으로 길게 내려감
+    // 긴 손잡이(샤프트) - 망치 가운데가 아니라 손잡이 "끝부분"을 잡도록, 실제로 본인 위치까지 닿는 길이로 그림
+    const handleLen=R*0.78;
     ctx.strokeStyle='#5a0e16';ctx.lineWidth=7*sc;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(0,8*sc);ctx.lineTo(0,98*sc);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,8*sc);ctx.lineTo(0,handleLen);ctx.stroke();
     ctx.strokeStyle='#8a1f2b';ctx.lineWidth=7*sc;
-    ctx.beginPath();ctx.moveTo(0,58*sc);ctx.lineTo(0,72*sc);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,handleLen-26*sc);ctx.lineTo(0,handleLen-10*sc);ctx.stroke();
     drawStanleyHammerHead(sc,1);
     ctx.restore();
+  }
+}
+function stanleyFiresStep(dt){
+  // 스탠리 스킬(점프 내려찍기)이 남긴 크레이터 화염지대: 일정 시간 동안 안에 있는 적에게 주기적으로 화상 피해
+  for(const f of stanleyFires){
+    f.life-=dt;f.tk-=dt;
+    if(f.tk<=0){
+      f.tk=STANLEY_FIRE_TICK;
+      for(const o of balls){
+        if(!o.alive||o.team===f.team||air(o))continue;
+        if(Math.hypot(o.x-f.x,o.y-f.y)<f.r+o.r){hurt(o,STANLEY_FIRE_DMG);applyBurn(o,2,1.2);}
+      }
+    }
+  }
+  stanleyFires=stanleyFires.filter(f=>f.life>0);
+}
+function drawStanleyFires(){
+  const now=performance.now();
+  for(const f of stanleyFires){
+    const p=Math.max(0,Math.min(1,f.life/STANLEY_FIRE_DUR));
+    ctx.save();
+    ctx.globalAlpha=.3+.25*p;ctx.fillStyle='#2a1008';
+    ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();
+    ctx.globalAlpha=.4*p;ctx.strokeStyle='#ff6a1a';ctx.lineWidth=3;ctx.shadowColor='#ff6a1a';ctx.shadowBlur=14;
+    ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.stroke();
+    ctx.restore();
+    const n=5;
+    for(let i=0;i<n;i++){
+      const a=i/n*6.283+now/500,rr=f.r*(.3+.5*((i*37)%10)/10);
+      const fx=f.x+Math.cos(a)*rr,fy=f.y+Math.sin(a)*rr;
+      const fh=10+8*Math.sin(now/120+i*2);
+      ctx.save();ctx.globalAlpha=.5*p;ctx.fillStyle=i%2?'#ff8a3a':'#ffd84a';
+      ctx.beginPath();ctx.moveTo(fx,fy);ctx.quadraticCurveTo(fx+4,fy-fh*.6,fx,fy-fh);ctx.quadraticCurveTo(fx-4,fy-fh*.6,fx,fy);ctx.fill();
+      ctx.restore();
+    }
   }
 }
 function kingcarMainTarget(x,y,team){
@@ -7032,6 +7103,7 @@ function draw(){
   const drawOrder=balls.some(x=>x.ally===true)?balls.slice().sort((a,b2)=>(a.ally===true?0:1)-(b2.ally===true?0:1)):balls;
   for(const b of drawOrder){
     if(!b.alive)continue;
+    if(b.stanleyJumpT>0)continue; // 스탠리 스킬: 높이 점프해 화면에서 완전히 사라진 동안은 본체도 그리지 않음
     // 황보승 필살기: 보승이 본인은 화면에 그대로 남아있고(사라지지 않음), 대신 오리지널 디자인의 소환수가 나와서 망치를 내려찍음(drawHbsUltFx/drawHbsHammerFx)
     const z=b.z||0;
     if(z>0){ctx.fillStyle='rgba(0,0,0,'+(.25*(1-z*.4))+')';ctx.beginPath();ctx.ellipse(b.x,b.y+b.r*.5,b.r*(1-z*.2),b.r*.4,0,0,6.283);ctx.fill();
@@ -7146,7 +7218,7 @@ function draw(){
     ctx.fillStyle='#fff';ctx.fillText(Math.ceil(b.hp),b.x,ny);
     if(z>0)ctx.restore();
   }
-  drawShows();drawClaws();drawCukuFx();drawGrab();drawWonka();drawCam();drawBia();drawBiaApo();drawFireFx();drawFireTrail();drawFireballs();drawNeraFx();drawNeraReinc();drawMintFx();drawDaeseokFx();drawBarrelFx();drawBarrelUltFx();drawBpel();drawPpeunBuffFx();drawPpeunProj();drawPpeunFx();drawBoseungFx();drawBoseungUltFx();drawBakeFx();drawKayGunFx();drawHbsDropFx();drawHbsPinFx();drawHbsPullFx();drawHbsUltFx();drawBakeUlt2();drawSong();drawItems();drawBanyongThrows();drawBanyongPets();drawBanyongBullets();drawKingcarIdle();drawKingcarCombs();drawKingcarMirrors();drawKingcarCharge();drawStanleyFx();drawRage();drawJamesThrows();drawJamesLanded();drawJamesForming();drawKwaves();drawGifts();drawTrees();drawMoneyThrows();drawMegaAura();drawTears();drawShrooms();drawFinalText();drawShatterFx();drawYellowMarks();drawGreenThrows();drawBlueFlowersAndChain();drawOrangeAttack();
+  drawShows();drawClaws();drawCukuFx();drawGrab();drawWonka();drawCam();drawBia();drawBiaApo();drawFireFx();drawFireTrail();drawFireballs();drawNeraFx();drawNeraReinc();drawMintFx();drawDaeseokFx();drawBarrelFx();drawBarrelUltFx();drawBpel();drawPpeunBuffFx();drawPpeunProj();drawPpeunFx();drawBoseungFx();drawBoseungUltFx();drawBakeFx();drawKayGunFx();drawHbsDropFx();drawHbsPinFx();drawHbsPullFx();drawHbsUltFx();drawBakeUlt2();drawSong();drawItems();drawBanyongThrows();drawBanyongPets();drawBanyongBullets();drawKingcarIdle();drawKingcarCombs();drawKingcarMirrors();drawKingcarCharge();drawStanleyFires();drawStanleyFx();drawRage();drawJamesThrows();drawJamesLanded();drawJamesForming();drawKwaves();drawGifts();drawTrees();drawMoneyThrows();drawMegaAura();drawTears();drawShrooms();drawFinalText();drawShatterFx();drawYellowMarks();drawGreenThrows();drawBlueFlowersAndChain();drawOrangeAttack();
   for(const q of proj){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);if(q.heart){ctx.fillStyle=q.col||'#ff6fa8';ctx.shadowColor='#ff9fc2';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(0,7);ctx.bezierCurveTo(-13,-6,-13,-16,0,-9);ctx.bezierCurveTo(13,-16,13,-6,0,7);ctx.closePath();ctx.fill();ctx.restore();continue;}if(q.cookie){ctx.fillStyle='#d9a356';ctx.beginPath();ctx.arc(0,0,8,0,6.283);ctx.fill();ctx.strokeStyle='#8a5a28';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#5a3418';for(const[cx,cy]of[[-3,-2],[3,-1],[0,3],[-2,2.5],[3,2]]){ctx.beginPath();ctx.arc(cx,cy,1.1,0,6.283);ctx.fill();}ctx.restore();continue;}if(q.spark){ctx.shadowColor=q.col;ctx.shadowBlur=12;ctx.fillStyle=q.col;star(0,0,8);ctx.fillStyle='#fff';star(0,0,3.5);ctx.restore();continue;}if(q.fire){const fk=.85+.15*Math.sin(performance.now()/40+q.x);ctx.shadowColor='#ff6a00';ctx.shadowBlur=22;ctx.globalAlpha=.6;ctx.fillStyle='#ff6a00';ctx.beginPath();ctx.arc(0,0,13*fk,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#ffcf4d';ctx.beginPath();ctx.arc(0,0,8*fk,0,6.283);ctx.fill();ctx.restore();continue;}if(q.soundwave){const u=1-Math.max(0,Math.min(1,q.life/2));ctx.rotate(-q.rot);for(let k=0;k<3;k++){const rr=6+((u+k*.33)%1)*22,al=1-((u+k*.33)%1);ctx.globalAlpha=al*.8;ctx.strokeStyle='#ffb14a';ctx.lineWidth=2.4;ctx.shadowColor='#ffb14a';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.stroke();}ctx.restore();continue;}if(q.glove){ctx.shadowColor='#ff8a3a';ctx.shadowBlur=10;ctx.fillStyle='#ff8a3a';ctx.beginPath();ctx.arc(0,0,9,0,6.283);ctx.fill();ctx.fillStyle='#ffd0a8';ctx.beginPath();ctx.arc(3,0,4,0,6.283);ctx.fill();ctx.restore();continue;}if(q.knife){if(aquaKnifeImg&&aquaKnifeImg.complete){const s=1.3,iw=aquaKnifeImg.naturalWidth*s,ih=aquaKnifeImg.naturalHeight*s;ctx.drawImage(aquaKnifeImg,-iw/2,-ih/2,iw,ih);}else{ctx.fillStyle='#e0f4ff';ctx.fillRect(-9,-2,18,4);}ctx.restore();continue;}if(q.pinkLaser){ctx.fillStyle='#ff2fb0';ctx.shadowColor='#ff8fd6';ctx.shadowBlur=14;ctx.beginPath();ctx.ellipse(0,0,13,3.2,0,0,6.283);ctx.fill();ctx.globalAlpha=.6;ctx.fillStyle='#ffe3f4';ctx.beginPath();ctx.ellipse(0,0,7,1.6,0,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.restore();continue;}if(q.nailBleed){ctx.scale(1.35,1.35);ctx.fillStyle='#9aa0ab';ctx.strokeStyle='#3d4147';ctx.lineWidth=.8;ctx.fillRect(-11,-3.2,2.6,6.4);ctx.strokeRect(-11,-3.2,2.6,6.4);ctx.beginPath();ctx.moveTo(-8.4,-1);ctx.lineTo(8,-1);ctx.lineTo(8,1);ctx.lineTo(-8.4,1);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#eef0f3';ctx.fillRect(-8,-0.35,15,0.45);ctx.beginPath();ctx.moveTo(8,-2.1);ctx.lineTo(8,2.1);ctx.lineTo(13.5,0);ctx.closePath();ctx.fillStyle='#c7ccd6';ctx.fill();ctx.stroke();ctx.restore();continue;}if(q.word){ctx.rotate(-q.rot);ctx.font='700 14px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.fillStyle='#c9a8ff';const chs=[...q.txt],lh=17,oy=-((chs.length-1)*lh)/2;for(let ci=0;ci<chs.length;ci++){if(q.vertical){const cy=oy+ci*lh;ctx.strokeText(chs[ci],0,cy);ctx.fillText(chs[ci],0,cy);}else{const cx=oy+ci*lh;ctx.strokeText(chs[ci],cx,0);ctx.fillText(chs[ci],cx,0);}}ctx.restore();continue;}ctx.scale(1.7,1.7);ctx.fillStyle='#fff';ctx.strokeStyle='#222';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(9,7);ctx.lineTo(-9,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#1d3b2a';ctx.fillRect(-9,3,18,4);ctx.restore();}
   for(const p of parts){
     ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.col;ctx.shadowColor=p.col;ctx.shadowBlur=2;
