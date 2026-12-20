@@ -383,9 +383,9 @@ function mk(i){
   const a=Math.random()*6.283,t=Math.floor(Math.random()*3),c=CFG[t];
   return{id:i,x:90+Math.random()*420,y:90+Math.random()*420,vx:Math.cos(a)*230,vy:Math.sin(a)*230,
     r:i===19?46:i===0?32:i===2?36:i===3?38:26,hp:i===19?1000:i===10?200:i===14?75:i===20?300:i===21?240:300,maxHp:i===19?1000:i===10?200:i===14?75:i===20?300:i===21?240:300,c:COLORS[i],t,len:c.len,dmg:c.dmg,cap:c.cap,spin:c.spin*(Math.random()<.5?-1:1),
-    ang:Math.random()*6.283,flash:0,alive:true,name:NAMES[i],skill:SKILLS[i],g:0,boost:0,img:i===0?faceImg:i===2?faceImg2:i===3?faceImg3:i===4?moingImg:i===5?cukuImg:i===6?wonkaImg:i===7?camImg:i===8?biaImg:i===9?fireImg:i===10?neraImg:i===11?mintImg:i===12?daeseokImg:i===13?barrelImg:i===14?ppeunImg:i===15?boseungImg:i===16?bakeImg:i===17?flowerImg:i===18?sethImg:i===19?songImg:i===20?ppeunImg:i===21?banyongImg:i===22?kingcarImg:i===23?rageImg:i===24?jamesImg:i===25?tearImg:i===26?kayImg:i===27?hwangboImg:i===28?stanleyImg:null,shadowImg:i===3?bullImg:null,treasure:i===0,freeform:i===17,animFrames:i===17?flowerFrames:null,show:null,seq:i===2?['lor','jam','sky','buff','shield']:null,si:0,ult:i===0?15:i===4?3:i===5?5:i===3?4:i===6?9:i===7?3:i===2?10:i===8?5:i===9?5:i===10?8:i===11?8:i===12?15:i===13?BARREL_ULT_USES:i===15?BOSEUNG_ULT_USES:i===17?3:10,dmgMul:i===9?.5:i===14?.5:i===20?.5:i===21?.7:i===19?1.4:1,cries:i===25,pet:null,petRespawn:0};
+    ang:Math.random()*6.283,flash:0,alive:true,name:NAMES[i],skill:SKILLS[i],g:0,boost:0,img:i===0?faceImg:i===2?faceImg2:i===3?faceImg3:i===4?moingImg:i===5?cukuImg:i===6?wonkaImg:i===7?camImg:i===8?biaImg:i===9?fireImg:i===10?neraImg:i===11?mintImg:i===12?daeseokImg:i===13?barrelImg:i===14?ppeunImg:i===15?boseungImg:i===16?bakeImg:i===17?flowerImg:i===18?sethImg:i===19?songImg:i===20?ppeunImg:i===21?banyongImg:i===22?kingcarImg:i===23?rageImg:i===24?jamesImg:i===25?tearImg:i===26?kayImg:i===27?hwangboImg:i===28?stanleyImg:null,shadowImg:i===3?bullImg:null,treasure:i===0,freeform:i===17,animFrames:i===17?flowerFrames:null,show:null,seq:i===2?['lor','jam','sky','buff','shield']:null,si:0,ult:i===0?15:i===4?3:i===5?5:i===3?4:i===6?9:i===7?3:i===2?10:i===8?5:i===9?5:i===10?8:i===11?8:i===12?15:i===13?BARREL_ULT_USES:i===15?BOSEUNG_ULT_USES:i===17?3:i===28?STANLEY_ULT_USES:10,dmgMul:i===9?.5:i===14?.5:i===20?.5:i===21?.7:i===19?1.4:1,cries:i===25,pet:null,petRespawn:0};
 }
-const ui=document.getElementById('ui'),SK={bia:'피의 저주진',cam:'불덩이',dash:'돌진',heal:'회복',shiny:'빛나',lor:'Load and Shoot',jam:'Fire! J-a-a-am!',sky:'To the sky!',buff:'Hold position!',shield:'Ready, routine Echo:',moing:'허기진 성욕',wonka:'초콜릿 무기',dk:'강화 손바닥 (적 벽 연속 넉백)',cuku:'패시브 벽 중첩 / 잔상 돌진',seq:'스킬 2종',fire:'화염방사기 입김+화상 / 불덩이 8방 / 필살기',nera:'대검 패시브 / 회전베기+강습 / 윤회',mint:'도끼 패시브 / 올라타기(확률) / 필살기: 야수화',daeseok:'전따봉 찌르기/휘두르기/돌리기 / 필살기: 전원 공중 내리꽂기',barrel:'평화의 수호자',ppeun:'고기: 공격력 / 야채: 체력재생 / 버섯: 이동속도 / 생선: 주변 광역피해 / 두부: 최대체력 / 이쁜이(희귀): 전체 효과 2배↑',boseung:'카타나 평타(3초 미공격시 납도, 이후 첫 타는 발도 베기) / 스킬: 순간이동 베기 + 참격 연쇄 폭발 / 필살기: 각성(공격력↑ 쿨감↓) → 재사용시 글리치 베기',bake:'베이크 매그넘 평타: 열선 레이져+쿠키 난사(즉발/차징 랜덤) / 패시브: 미공격 시간↑→베이크 스택↑(무기 빨개짐, 스택 높을수록 스킬 데미지 강화, 평타는 영향 없음) / 스킬: 랜덤 주기로 입구 2회 여닫기 후 50% 즉시 풀 블래스트(관통 화상 레이져), 50% 1회 더 여닫고 풀 익스플로전(대폭발) / 필살기 없음',flower:'자로나!',seth:'사방에 책 투척 → 펼쳐지며 단어 난사',song:'쓰레받이(원형 휩쓸기/내려찍기)·빗자루(찌르기/휑베기) 중 2패턴 랜덤 연계',banyong:'주기적으로 반용주 공을 필드에 포물선으로 투척(적 지정X) → 착지 시 랜덤 공격방식의 반용주 소환 (돌진/원거리/폭탄 중 1) / 5% 확률로 개씹반용주로 강화 소환',kingcar:'스킬: 충전을 쌓거나 꼬리빗을 던져 레이저 난사 / 필살기: 충전 가득 차면 빗 2개를 공전시켜 거울로 쓰며 레이저 발사 + 적 투사체 반사',stanley:'기본공격: 망치 소용돌이(움직일수록 범위·데미지↑, 최대 5초, CC맞으면 리셋) / 스킬: 망치로 적 타격 시 게이지 축적, 다 차면 높이 점프해 사라졌다 내려찍어 크레이터+화염지대 생성(착지 시 소용돌이 범위도 리셋) / 필살기: 준비 중',rage:'평소엔 그냥 떠다니는 공 / 적에게 피해를 입거나 일정 시간이 지나면 폭주 상태 돌입(몸이 빨개지며 비트 클로저를 휘둘러 주변을 벰) / 폭주 중엔 체력이 0 밑으로 안 내려가지만, 즉사급 피해를 맞으면 폭주가 끝나며 그대로 폭발해 죽음',james:'평소엔 자유롭게 이동 / 0.5초 간격으로 눈-눈-입 순서로 가까운 적 주변에 포물선으로 하나씩 던져 설치 / 점이 2개 이상 생기면 서로 잇는 빨간 선에 닿기만 해도 다단히트 / 셋 다 설치되면 삼각형이 완성되며 제임스 얼굴이 떠올라 잠시 유지된 뒤 사라짐',hwangbo:'스킬: 적 머리에 못 박기(연속 적중 시 스택 쌓임, 가끔 못이 빠지며 출혈) / 필살기: 못 2개 이상 박히면 망치 소환수가 나타나 못 개수만큼 센 범위 내려찍기'};
+const ui=document.getElementById('ui'),SK={bia:'피의 저주진',cam:'불덩이',dash:'돌진',heal:'회복',shiny:'빛나',lor:'Load and Shoot',jam:'Fire! J-a-a-am!',sky:'To the sky!',buff:'Hold position!',shield:'Ready, routine Echo:',moing:'허기진 성욕',wonka:'초콜릿 무기',dk:'강화 손바닥 (적 벽 연속 넉백)',cuku:'패시브 벽 중첩 / 잔상 돌진',seq:'스킬 2종',fire:'화염방사기 입김+화상 / 불덩이 8방 / 필살기',nera:'대검 패시브 / 회전베기+강습 / 윤회',mint:'도끼 패시브 / 올라타기(확률) / 필살기: 야수화',daeseok:'전따봉 찌르기/휘두르기/돌리기 / 필살기: 전원 공중 내리꽂기',barrel:'평화의 수호자',ppeun:'고기: 공격력 / 야채: 체력재생 / 버섯: 이동속도 / 생선: 주변 광역피해 / 두부: 최대체력 / 이쁜이(희귀): 전체 효과 2배↑',boseung:'카타나 평타(3초 미공격시 납도, 이후 첫 타는 발도 베기) / 스킬: 순간이동 베기 + 참격 연쇄 폭발 / 필살기: 각성(공격력↑ 쿨감↓) → 재사용시 글리치 베기',bake:'베이크 매그넘 평타: 열선 레이져+쿠키 난사(즉발/차징 랜덤) / 패시브: 미공격 시간↑→베이크 스택↑(무기 빨개짐, 스택 높을수록 스킬 데미지 강화, 평타는 영향 없음) / 스킬: 랜덤 주기로 입구 2회 여닫기 후 50% 즉시 풀 블래스트(관통 화상 레이져), 50% 1회 더 여닫고 풀 익스플로전(대폭발) / 필살기 없음',flower:'자로나!',seth:'사방에 책 투척 → 펼쳐지며 단어 난사',song:'쓰레받이(원형 휩쓸기/내려찍기)·빗자루(찌르기/휑베기) 중 2패턴 랜덤 연계',banyong:'주기적으로 반용주 공을 필드에 포물선으로 투척(적 지정X) → 착지 시 랜덤 공격방식의 반용주 소환 (돌진/원거리/폭탄 중 1) / 5% 확률로 개씹반용주로 강화 소환',kingcar:'스킬: 충전을 쌓거나 꼬리빗을 던져 레이저 난사 / 필살기: 충전 가득 차면 빗 2개를 공전시켜 거울로 쓰며 레이저 발사 + 적 투사체 반사',stanley:'기본공격: 망치 소용돌이(움직일수록 범위·데미지↑, 최대 5초, CC맞으면 리셋) / 스킬: 망치로 적 타격 시 게이지 축적, 다 차면 높이 점프해 사라졌다 내려찍어 크레이터+화염지대 생성(착지 시 소용돌이 범위도 리셋) / 필살기: 스킬 5회 사용 시 그 자리에서 터져 죽고 "진짜 스탠리"로 재탄생(공격력 강화, 1회성)',rage:'평소엔 그냥 떠다니는 공 / 적에게 피해를 입거나 일정 시간이 지나면 폭주 상태 돌입(몸이 빨개지며 비트 클로저를 휘둘러 주변을 벰) / 폭주 중엔 체력이 0 밑으로 안 내려가지만, 즉사급 피해를 맞으면 폭주가 끝나며 그대로 폭발해 죽음',james:'평소엔 자유롭게 이동 / 0.5초 간격으로 눈-눈-입 순서로 가까운 적 주변에 포물선으로 하나씩 던져 설치 / 점이 2개 이상 생기면 서로 잇는 빨간 선에 닿기만 해도 다단히트 / 셋 다 설치되면 삼각형이 완성되며 제임스 얼굴이 떠올라 잠시 유지된 뒤 사라짐',hwangbo:'스킬: 적 머리에 못 박기(연속 적중 시 스택 쌓임, 가끔 못이 빠지며 출혈) / 필살기: 못 2개 이상 박히면 망치 소환수가 나타나 못 개수만큼 센 범위 내려찍기'};
 const FLOWER_CD=1.5;
 const SETH_CD=4.5;
 const SETH_WORDS=['나타마토아완전화려해졌어한때는칙칙했지만','오때론난망가져갈지모르지','우리아버지성도지방도태돼셨어','크큭선이보인다'];
@@ -945,7 +945,7 @@ function updUI(){
     e.card.classList.toggle('dead',!b.alive);
     const mhp=b.maxHp||300;
     e.hf.style.width=Math.max(0,b.hp)/mhp*100+'%';
-    const ultNow=b.hbsUltPhase==='jump'||b.hbsHammerT>0||(b.skill==='shiny'&&b.show&&b.show.long)||(b.skill==='seq'&&b.show&&b.show.kind==='final');
+    const ultNow=b.hbsUltPhase==='jump'||b.hbsHammerT>0||(b.skill==='shiny'&&b.show&&b.show.long)||(b.skill==='seq'&&b.show&&b.show.kind==='final')||b.stanleyUltT>0;
     e.hf.style.background=ultNow?'linear-gradient(180deg,#ffb347,#e5790a)':b.hp>mhp*.5?'linear-gradient(180deg,#6adf7e,#3fb950)':b.hp>mhp*.25?'linear-gradient(180deg,#ffce6b,#f2b134)':'linear-gradient(180deg,#ff8a6b,#e4572e)'; // 필살기(황보승 점프~내려찍기 / 타마토아,1010 "일정량 사용시 필살기" 롱 발동) 중엔 체력과 무관하게 주황색으로 "지금 필살기 쓰는 중"임을 표시
     e.hn.textContent=Math.max(0,Math.ceil(b.hp));
     if(e.bname&&e.bname.textContent!==b.name)e.bname.textContent=b.name; // 보스레이드 2페이즈 전환 시 이름(마왕 송규호)으로 갱신
@@ -1248,7 +1248,7 @@ function seg(b){
 }
 
 const DMGX=1;
-function air(x){return !!((x.show&&(x.show.kind==='sky'&&x.show.air))||x.neraJump||x.mintJump||x.dsLifted||x.stanleyJump==='rise'||x.stanleyJumpT>0)}
+function air(x){return !!((x.show&&(x.show.kind==='sky'&&x.show.air))||x.neraJump||x.mintJump||x.dsLifted||x.stanleyJump==='rise'||x.stanleyJumpT>0||x.stanleyUltT>0)}
 function isApo(x){return !!x.apo}
 function isD(x){return !!(x.show&&x.show.kind==='jam'&&x.show.go&&x.boost>0)}
 function dd(x){if(x.skill==='kay')return 0;if(x.skill==='cuku')return 10;const m=(x.skill==='seq'?1.35:1)*(x.kfieldBuff?1.25:1);return (x.dmgMul||1)*m*(x.boost>0?(x.dbn===undefined?10:5+2.5*x.dbn)*(x.buffT>0?1.5:1):5)}
@@ -3172,7 +3172,25 @@ function kingcarMirrorsStep(dt){
 // 근접한 적은 접촉 시 데미지 + 넉백. 스턴/기절 등 CC를 맞으면 처음(0)부터 다시 쌓는다.
 const STANLEY_SPIN_MAX=5,STANLEY_R0=16,STANLEY_R1=78,STANLEY_HIT_CD=.22,STANLEY_HIT_DMG=4,STANLEY_KB=240;
 const STANLEY_SKILL_GAIN=.12,STANLEY_RISE_T=.22,STANLEY_JUMP_T=.4,STANLEY_SLAM_R=100,STANLEY_SLAM_DMG=36,STANLEY_FIRE_DUR=4,STANLEY_FIRE_TICK=.5,STANLEY_FIRE_DMG=5;
+const STANLEY_ULT_USES=5,STANLEY_ULT_T=.9,STANLEY_ULT_DMG_MUL=1.4;
 let stanleyFires=[];
+function stanleyStartUlt(b){
+  // 필살기: 스킬(점프 내려찍기)을 5번 쓰면, 지금까지의 스탠리가 그 자리에서 터져 죽고 "진짜 스탠리"로 다시 태어난다
+  b.vx=0;b.vy=0;b.stanleyUltT=STANLEY_ULT_T;
+  burst(b.x,b.y,'#ffffff',50,340);burst(b.x,b.y,'#ff1a1a',50,340);burst(b.x,b.y,'#7a1420',30,260);
+  impactRing(b.x,b.y,'#ff1a1a',b.r*.4,b.r*3.6,.5);impactRing(b.x,b.y,'#fff',b.r*.5,b.r*2.6,.4);
+  shk=Math.max(shk,1);sfx('ult');
+  fl.push({x:b.x,y:b.y-b.r-24,o:b,life:STANLEY_ULT_T,t:'...',col:'#ff6b6b'});
+}
+function finishStanleyUlt(b){
+  // 전환 연출이 끝나는 순간: 실제로 "진짜 스탠리"로 각성(공격력 강화 + 전용 색조/이펙트), 대사 출력
+  b.stanleyUltT=0;b.stanleyTrueForm=true;
+  b.dmgMul=(b.dmgMul||1)*STANLEY_ULT_DMG_MUL;
+  burst(b.x,b.y,'#ff1a1a',60,360);impactRing(b.x,b.y,'#ff1a1a',b.r*.5,b.r*4,.55);
+  shk=Math.max(shk,1.1);sfx('ult');
+  fl.push({x:b.x,y:b.y-b.r-24,o:b,life:1.4,t:'내가 진짜 스탠리다.',col:'#ff1a1a'});
+  const a0=Math.random()*6.283;b.vx=Math.cos(a0)*230;b.vy=Math.sin(a0)*230;
+}
 function stanleySlam(b){
   // 망치로 적을 때릴 때마다 찬 스킬 게이지가 다 차면: 높이 점프해 화면에서 사라졌다가 그 자리로 내려찍어 크레이터+화염지대 생성
   for(const o of balls){
@@ -3197,9 +3215,19 @@ function stanleySlam(b){
   b.stanleyJump=null;b.stanleyJumpT=0;b.stanleyZ=0;
   b.stanleySpinT=0; // 내려찍으면 망치 회전(소용돌이) 범위도 처음부터 다시
   const a0=Math.random()*6.283;b.vx=Math.cos(a0)*230;b.vy=Math.sin(a0)*230;
+  // 필살기: 스킬(점프 내려찍기) 사용 횟수가 5번째가 될 때마다 즉시 터져 죽고 "진짜 스탠리"로 다시 태어남
+  b.cnt=(b.cnt||0)+1;
+  if(!b.stanleyTrueForm&&b.cnt%STANLEY_ULT_USES===0)stanleyStartUlt(b);
 }
 function stanleyStep(b,dt){
   if(!b.alive)return;
+  if(b.stanleyUltT>0){
+    // 필살기 전환 연출 중: 터져 죽는 짧은 순간 동안 제자리에 멈춰 무적으로 버티다가, 끝나면 "진짜 스탠리"로 재탄생
+    b.vx=0;b.vy=0;
+    b.stanleyUltT=Math.max(0,b.stanleyUltT-dt);
+    if(b.stanleyUltT<=0)finishStanleyUlt(b);
+    return;
+  }
   if(b.stanleyJump==='rise'){
     // 스킬 발동: 제자리에서 위로 솟구쳐 뛰어오르는 연출(z값을 끝까지 키워 화면 위로 멀리 떠오르다 사라짐)
     b.vx=0;b.vy=0;
@@ -7205,7 +7233,9 @@ function draw(){
         ctx.save();ctx.clip();
         const awk=b.skill==='boseung'&&b.boseungAwaken;
         const btf=b.skill==='bake'&&b.bakeTransformed;
+        const strue=b.skill==='stanley'&&b.stanleyTrueForm;
         if(awk)ctx.filter='brightness(.5) saturate(1.8) contrast(1.2) hue-rotate(-16deg)';
+        if(strue)ctx.filter='brightness(.72) saturate(1.7) contrast(1.35) hue-rotate(-8deg)';
         ctx.drawImage(b.img,b.x-b.r,b.y-b.r,b.r*2,b.r*2);
         ctx.filter='none';
         if(awk){
@@ -7224,6 +7254,17 @@ function draw(){
           const g=ctx.createRadialGradient(b.x,b.y,b.r*.5,b.x,b.y,b.r);
           g.addColorStop(0,'rgba(255,45,180,0)');g.addColorStop(1,'rgba(255,210,58,.55)');
           ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fill();
+          ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+        }
+        if(strue){
+          // 진짜 스탠리(필살기 각성): 핏빛 테두리 + 이글거리는 빨간 눈빛으로 "진짜"임을 강조(기존 초상화를 재사용, 새 이미지 추가 없이 색조/이펙트만으로 표현)
+          ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.4+.2*Math.sin(performance.now()/130);
+          const g=ctx.createRadialGradient(b.x,b.y,b.r*.5,b.x,b.y,b.r);
+          g.addColorStop(0,'rgba(255,20,20,0)');g.addColorStop(1,'rgba(200,10,10,.6)');
+          ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fill();
+          ctx.globalAlpha=.9;ctx.fillStyle='#ff1a1a';ctx.shadowColor='#ff1a1a';ctx.shadowBlur=10;
+          ctx.beginPath();ctx.ellipse(b.x-b.r*.2,b.y-b.r*.05,b.r*.09,b.r*.045,0,0,6.283);ctx.fill();
+          ctx.beginPath();ctx.ellipse(b.x+b.r*.2,b.y-b.r*.05,b.r*.09,b.r*.045,0,0,6.283);ctx.fill();
           ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
         }
         if(b.skill==='banyong'&&b.trans){
