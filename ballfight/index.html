@@ -3183,6 +3183,15 @@ function stanleyStep(b,dt){
   b.stanleyRot=(b.stanleyRot||0)+dt*(4+22*grow); // 시간이 지날수록(grow↑) 훨씬 빠르게 회전 - 잔상 효과와 맞물림
   const R=b.r+STANLEY_R0+(STANLEY_R1-STANLEY_R0)*grow;
   b.stanleySpinR=R;
+  // 회전할수록(grow↑) 모래/흙먼지가 더 자주, 더 크게 날림 - 망치 끝 위치에서 바깥쪽으로 뿌려짐
+  if(grow>0.02){
+    b.stanleyDustCd=(b.stanleyDustCd||0)-dt;
+    if(b.stanleyDustCd<=0){
+      b.stanleyDustCd=.22-.14*grow;
+      const dx=b.x+Math.cos(b.stanleyRot)*R,dy=b.y+Math.sin(b.stanleyRot)*R;
+      burst(dx,dy,Math.random()<.5?'#c2a878':'#a88a5c',3+Math.floor(5*grow),70+90*grow);
+    }
+  }
   b.stanleyHitCds=b.stanleyHitCds||{};
   for(const k in b.stanleyHitCds)b.stanleyHitCds[k]=Math.max(0,b.stanleyHitCds[k]-dt);
   for(const o of balls){
@@ -3223,8 +3232,13 @@ function drawStanleyFx(){
     if(b.skill!=='stanley'||!b.alive)continue;
     const R=b.stanleySpinR||(b.r+STANLEY_R0),grow=b.stanleyGrow||0,rot=b.stanleyRot||0;
     ctx.save();
-    ctx.globalAlpha=.16+.1*grow;ctx.fillStyle='#8a1f2b';
+    // 범위가 점점 커지는 걸 표현: 안쪽은 연하게, 가장자리(새로 자라난 부분)는 짙은 색 테(annulus)로 - 확장되는 경계가 뚜렷하게 보임
+    ctx.globalAlpha=.14+.08*grow;ctx.fillStyle='#8a1f2b';
     ctx.beginPath();ctx.arc(b.x,b.y,R,0,6.283);ctx.fill();
+    ctx.globalAlpha=.28+.3*grow;ctx.fillStyle='#5a0e16';
+    ctx.beginPath();ctx.arc(b.x,b.y,R,0,6.283);
+    ctx.arc(b.x,b.y,R*.82,0,6.283,true);
+    ctx.fill('evenodd');
     ctx.globalAlpha=.5+.3*grow;ctx.strokeStyle='#ff6a6a';ctx.lineWidth=2;ctx.shadowColor='#ff2a2a';ctx.shadowBlur=10*grow;
     ctx.beginPath();ctx.arc(b.x,b.y,R,0,6.283);ctx.stroke();
     ctx.restore();
