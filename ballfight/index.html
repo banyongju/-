@@ -3213,7 +3213,7 @@ function stanleyStep(b,dt){
 function drawStanleyHammerHead(sc,alpha){
   // 헤드(원작 사진 참고: 둥근 모서리 다크 메탈 박스 + 대각선 금색 트림 + 구리색 쐐기 + 빨강/금 캡. 그대로 트레이싱하지 않고 단순화한 독자 디자인)
   ctx.globalAlpha=alpha;
-  ctx.fillStyle='#1c1c22';ctx.strokeStyle='#4a0c12';ctx.lineWidth=3*sc;
+  ctx.fillStyle='#5a0e16';ctx.strokeStyle='#2a0408';ctx.lineWidth=3*sc;
   ctx.beginPath();ctx.rect(-34*sc,-26*sc,68*sc,46*sc);ctx.fill();ctx.stroke();
   // 대각선 금색 파이프/트림 라인
   ctx.strokeStyle='#d4a017';ctx.lineWidth=4*sc;ctx.lineCap='round';
@@ -3257,7 +3257,7 @@ function drawStanleyFx(){
     const hx=b.x+Math.cos(rot)*R*0.78,hy=b.y+Math.sin(rot)*R*0.78;
     ctx.save();ctx.translate(hx,hy);ctx.rotate(rot+Math.PI/2);
     // 긴 손잡이(샤프트) - 헤드 아래쪽에서 손 쪽으로 길게 내려감
-    ctx.strokeStyle='#15151a';ctx.lineWidth=7*sc;ctx.lineCap='round';
+    ctx.strokeStyle='#5a0e16';ctx.lineWidth=7*sc;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(0,8*sc);ctx.lineTo(0,98*sc);ctx.stroke();
     ctx.strokeStyle='#8a1f2b';ctx.lineWidth=7*sc;
     ctx.beginPath();ctx.moveTo(0,58*sc);ctx.lineTo(0,72*sc);ctx.stroke();
