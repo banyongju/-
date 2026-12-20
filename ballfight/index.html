@@ -1248,7 +1248,7 @@ function seg(b){
 }
 
 const DMGX=1;
-function air(x){return !!((x.show&&(x.show.kind==='sky'&&x.show.air))||x.neraJump||x.mintJump||x.dsLifted||x.stanleyJumpT>0)}
+function air(x){return !!((x.show&&(x.show.kind==='sky'&&x.show.air))||x.neraJump||x.mintJump||x.dsLifted||x.stanleyJump==='rise'||x.stanleyJumpT>0)}
 function isApo(x){return !!x.apo}
 function isD(x){return !!(x.show&&x.show.kind==='jam'&&x.show.go&&x.boost>0)}
 function dd(x){if(x.skill==='kay')return 0;if(x.skill==='cuku')return 10;const m=(x.skill==='seq'?1.35:1)*(x.kfieldBuff?1.25:1);return (x.dmgMul||1)*m*(x.boost>0?(x.dbn===undefined?10:5+2.5*x.dbn)*(x.buffT>0?1.5:1):5)}
@@ -1516,6 +1516,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
     if(b.ally&&b.hold2>0){b.z=0;b.x=allyX(b.own)+Math.sin((2.4-b.hold2)*20)*16;b.y=300;}
     if(b.skill==='nera'&&b.neraZ)b.z=b.neraZ;
     if(b.skill==='mint')b.z=b.mintZ||0;
+    if(b.skill==='stanley'&&b.stanleyZ)b.z=b.stanleyZ;
     if(b.dsLifted){
       const lt=(performance.now()-b.dsLifted.t0)/1000;
       b.z=lt<.22?Math.sin(lt/.22*Math.PI/2):1;
@@ -3170,7 +3171,7 @@ function kingcarMirrorsStep(dt){
 // 움직이는 동안 회전 시간이 쌓여(0~5초) 범위가 점점 커지고, 5초면 최대치.
 // 근접한 적은 접촉 시 데미지 + 넉백. 스턴/기절 등 CC를 맞으면 처음(0)부터 다시 쌓는다.
 const STANLEY_SPIN_MAX=5,STANLEY_R0=16,STANLEY_R1=78,STANLEY_HIT_CD=.22,STANLEY_HIT_DMG=4,STANLEY_KB=240;
-const STANLEY_SKILL_GAIN=.12,STANLEY_JUMP_T=.55,STANLEY_SLAM_R=100,STANLEY_SLAM_DMG=36,STANLEY_FIRE_DUR=4,STANLEY_FIRE_TICK=.5,STANLEY_FIRE_DMG=5;
+const STANLEY_SKILL_GAIN=.12,STANLEY_RISE_T=.22,STANLEY_JUMP_T=.4,STANLEY_SLAM_R=100,STANLEY_SLAM_DMG=36,STANLEY_FIRE_DUR=4,STANLEY_FIRE_TICK=.5,STANLEY_FIRE_DMG=5;
 let stanleyFires=[];
 function stanleySlam(b){
   // 망치로 적을 때릴 때마다 찬 스킬 게이지가 다 차면: 높이 점프해 화면에서 사라졌다가 그 자리로 내려찍어 크레이터+화염지대 생성
@@ -3182,16 +3183,34 @@ function stanleySlam(b){
       o.vx+=Math.cos(ka)*380;o.vy+=Math.sin(ka)*380;
     }
   }
-  stanleyFires.push({x:b.x,y:b.y,r:STANLEY_SLAM_R*.85,life:STANLEY_FIRE_DUR,team:b.team,tk:0});
+  // 크레이터 바닥에 방사형으로 금이 가는 모양(각도/길이를 생성 시점에 한 번 고정해 흔들리지 않게 저장)
+  const cracks=[];
+  const cn=7+Math.floor(Math.random()*4);
+  for(let i=0;i<cn;i++){
+    const ca=i/cn*6.283+Math.random()*.4;
+    cracks.push({a:ca,len:STANLEY_SLAM_R*(.55+Math.random()*.5),jit:Math.random()*10});
+  }
+  stanleyFires.push({x:b.x,y:b.y,r:STANLEY_SLAM_R*.85,life:STANLEY_FIRE_DUR,team:b.team,tk:0,cracks});
   burst(b.x,b.y,'#ff6a1a',36,360);burst(b.x,b.y,'#7a1420',22,280);
   impactRing(b.x,b.y,'#ff8a3a',20,STANLEY_SLAM_R*1.2,.4);
   shk=Math.max(shk,.7);sfx('ult');
-  b.stanleyJump=null;b.stanleyJumpT=0;
+  b.stanleyJump=null;b.stanleyJumpT=0;b.stanleyZ=0;
   b.stanleySpinT=0; // 내려찍으면 망치 회전(소용돌이) 범위도 처음부터 다시
   const a0=Math.random()*6.283;b.vx=Math.cos(a0)*230;b.vy=Math.sin(a0)*230;
 }
 function stanleyStep(b,dt){
   if(!b.alive)return;
+  if(b.stanleyJump==='rise'){
+    // 스킬 발동: 제자리에서 위로 솟구쳐 뛰어오르는 연출(z값을 끝까지 키워 화면 위로 멀리 떠오르다 사라짐)
+    b.vx=0;b.vy=0;
+    b.stanleyRiseT=Math.max(0,(b.stanleyRiseT||STANLEY_RISE_T)-dt);
+    const p=1-b.stanleyRiseT/STANLEY_RISE_T;
+    b.stanleyZ=p*1.6;
+    if(b.stanleyRiseT<=0){
+      b.stanleyZ=0;b.stanleyJump='hidden';b.stanleyJumpT=STANLEY_JUMP_T;
+    }
+    return;
+  }
   if(b.stanleyJumpT>0){
     // 점프해서 화면에서 사라진 동안: 제자리(착지 지점)에 멈춰 숨어있다가 시간이 다 되면 내려찍음
     b.vx=0;b.vy=0;
@@ -3237,7 +3256,7 @@ function stanleyStep(b,dt){
         if(!b.show){
           b.g=Math.min(1,(b.g||0)+STANLEY_SKILL_GAIN);
           if(b.g>=1){
-            b.g=0;b.stanleyJump='up';b.stanleyJumpT=STANLEY_JUMP_T;
+            b.g=0;b.stanleyJump='rise';b.stanleyRiseT=STANLEY_RISE_T;
             burst(b.x,b.y,'#ffd84a',20,200);
           }
         }
@@ -3249,18 +3268,18 @@ function drawStanleyHammerHead(sc,alpha){
   // 헤드(원작 사진 참고: 둥근 모서리 다크 메탈 박스 + 대각선 금색 트림 + 구리색 쐐기 + 빨강/금 캡. 그대로 트레이싱하지 않고 단순화한 독자 디자인)
   ctx.globalAlpha=alpha;
   ctx.fillStyle='#5a0e16';ctx.strokeStyle='#2a0408';ctx.lineWidth=3*sc;
-  ctx.beginPath();ctx.rect(-34*sc,-26*sc,68*sc,46*sc);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.rect(-42*sc,-18*sc,84*sc,32*sc);ctx.fill();ctx.stroke();
   // 대각선 금색 파이프/트림 라인
   ctx.strokeStyle='#d4a017';ctx.lineWidth=4*sc;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(-28*sc,14*sc);ctx.lineTo(16*sc,-22*sc);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-35*sc,10*sc);ctx.lineTo(20*sc,-15*sc);ctx.stroke();
   ctx.lineWidth=2*sc;
-  ctx.beginPath();ctx.moveTo(-28*sc,20*sc);ctx.lineTo(22*sc,-16*sc);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-35*sc,14*sc);ctx.lineTo(27*sc,-11*sc);ctx.stroke();
   // 전면 구리색 쐐기(스코프/노즐 느낌)
   ctx.fillStyle='#b5651d';ctx.strokeStyle='#4a0c12';ctx.lineWidth=2*sc;
-  ctx.beginPath();ctx.moveTo(-34*sc,-2*sc);ctx.lineTo(-52*sc,-10*sc);ctx.lineTo(-34*sc,-16*sc);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-42*sc,-1*sc);ctx.lineTo(-64*sc,-7*sc);ctx.lineTo(-42*sc,-11*sc);ctx.closePath();ctx.fill();ctx.stroke();
   // 상단 빨강 캡 + 금색 노브
-  ctx.fillStyle='#8a1f2b';ctx.beginPath();ctx.arc(20*sc,-26*sc,11*sc,0,6.283);ctx.fill();
-  ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.arc(20*sc,-26*sc,4.2*sc,0,6.283);ctx.fill();
+  ctx.fillStyle='#8a1f2b';ctx.beginPath();ctx.arc(25*sc,-18*sc,9*sc,0,6.283);ctx.fill();
+  ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.arc(25*sc,-18*sc,3.4*sc,0,6.283);ctx.fill();
   ctx.globalAlpha=1;
 }
 function drawStanleyFx(){
@@ -3325,6 +3344,19 @@ function drawStanleyFires(){
     ctx.globalAlpha=.4*p;ctx.strokeStyle='#ff6a1a';ctx.lineWidth=3;ctx.shadowColor='#ff6a1a';ctx.shadowBlur=14;
     ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.stroke();
     ctx.restore();
+    // 크레이터 바닥에 금이 간 모양(방사형 균열) - 가장자리로 갈수록 은은하게 붉은 빛이 새어나옴
+    if(f.cracks){
+      ctx.save();ctx.globalAlpha=.55*p;
+      for(const c of f.cracks){
+        const ex=f.x+Math.cos(c.a)*c.len+Math.sin(c.a)*c.jit,ey=f.y+Math.sin(c.a)*c.len-Math.cos(c.a)*c.jit;
+        const mx=f.x+Math.cos(c.a)*c.len*.5+Math.sin(c.a+.6)*(c.jit*.6),my=f.y+Math.sin(c.a)*c.len*.5-Math.cos(c.a+.6)*(c.jit*.6);
+        ctx.strokeStyle='#1a0603';ctx.lineWidth=2.4;
+        ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(mx,my);ctx.lineTo(ex,ey);ctx.stroke();
+        ctx.strokeStyle='#ff8a3a';ctx.lineWidth=1;ctx.shadowColor='#ff6a1a';ctx.shadowBlur=6;
+        ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(mx,my);ctx.lineTo(ex,ey);ctx.stroke();
+      }
+      ctx.restore();
+    }
     const n=5;
     for(let i=0;i<n;i++){
       const a=i/n*6.283+now/500,rr=f.r*(.3+.5*((i*37)%10)/10);
