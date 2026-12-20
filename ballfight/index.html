@@ -3160,7 +3160,7 @@ function kingcarMirrorsStep(dt){
     m.x=owner.x+Math.cos(m.ang)*KC_ULT_R;m.y=owner.y+Math.sin(m.ang)*KC_ULT_R;
     m.laserFlashT=Math.max(0,(m.laserFlashT||0)-dt);
     m.phaseT+=dt;
-    if(m.phaseT>=0.5){m.phaseT=0;m.charge=2;kingcarFireLaser(m);m.laserFlashT=.12;}
+    if(m.phaseT>=0.7){m.phaseT=0;m.charge=1;kingcarFireLaser(m);m.laserFlashT=.12;}
   }
   kcMirrors=kcMirrors.filter(m=>!m.dead);
 }
