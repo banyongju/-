@@ -3218,14 +3218,18 @@ function stanleyStep(b,dt){
     if(b.stanleyJumpT<=0)stanleySlam(b);
     return;
   }
-  // 스턴뿐 아니라, 돌진기처럼 스턴 없이 데미지+넉백만 주는 CC에 맞아도 피격(체력 감소)이 감지되면 리셋
+  // 스턴뿐 아니라, 돌진기처럼 스턴 없이 데미지+넉백만 주는 CC에 맞아도(피격 감지) 리셋
   const gotHitThisFrame=(b.stanleyHpLast!==undefined)&&b.hp<b.stanleyHpLast;
   b.stanleyHpLast=b.hp;
-  if(b.stun>0||gotHitThisFrame){
-    if((b.stanleySpinT||0)>0){burst(b.x,b.y,'#7a1420',10,160);} // CC(스턴/돌진 등) 맞아 회전 카운트 리셋되는 순간 티나게
+  // 넉백만 있고 데미지는 없는 경우(예: 순수 넉백 효과)도 감지: 자기 자신의 자연스러운 감속/가속으론 나올 수 없는 급격한 속도 증가는 외부에서 떠밀린 것으로 간주
+  const spdNow=Math.hypot(b.vx,b.vy);
+  const gotKnockedThisFrame=(b.stanleySpdLast!==undefined)&&spdNow>b.stanleySpdLast*1.6+60;
+  b.stanleySpdLast=spdNow;
+  if(b.stun>0||gotHitThisFrame||gotKnockedThisFrame){
+    if((b.stanleySpinT||0)>0){burst(b.x,b.y,'#7a1420',10,160);} // CC(스턴/돌진/넉백 등) 맞아 회전 카운트 리셋되는 순간 티나게
     b.stanleySpinT=0;
   }else{
-    const spd=Math.hypot(b.vx,b.vy);
+    const spd=spdNow;
     if(spd>6)b.stanleySpinT=Math.min(STANLEY_SPIN_MAX,(b.stanleySpinT||0)+dt);
   }
   const grow=Math.min(1,(b.stanleySpinT||0)/STANLEY_SPIN_MAX);
