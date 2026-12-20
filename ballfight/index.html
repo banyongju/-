@@ -3218,7 +3218,10 @@ function stanleyStep(b,dt){
     if(b.stanleyJumpT<=0)stanleySlam(b);
     return;
   }
-  if(b.stun>0){
+  // 스턴뿐 아니라, 돌진기처럼 스턴 없이 데미지+넉백만 주는 CC에 맞아도 피격(체력 감소)이 감지되면 리셋
+  const gotHitThisFrame=(b.stanleyHpLast!==undefined)&&b.hp<b.stanleyHpLast;
+  b.stanleyHpLast=b.hp;
+  if(b.stun>0||gotHitThisFrame){
     if((b.stanleySpinT||0)>0){burst(b.x,b.y,'#7a1420',10,160);} // CC(스턴/돌진 등) 맞아 회전 카운트 리셋되는 순간 티나게
     b.stanleySpinT=0;
   }else{
