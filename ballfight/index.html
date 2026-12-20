@@ -3210,33 +3210,32 @@ function drawStanleyFx(){
     ctx.globalAlpha=.5+.3*grow;ctx.strokeStyle='#ff6a6a';ctx.lineWidth=2;ctx.shadowColor='#ff2a2a';ctx.shadowBlur=10*grow;
     ctx.beginPath();ctx.arc(b.x,b.y,R,0,6.283);ctx.stroke();
     ctx.restore();
-    // 회전하는 거대한 크림슨 워해머(특정 원작 그림을 그대로 베끼지 않고, 굵은 원통형 포신+밴드+원뿔 스파이크 실루엣만 참고한 독자 디자인)
+    // 회전하는 거대한 크림슨 워해머(특정 원작 그림을 그대로 베끼지 않고, 실루엣/색감만 참고한 독자 디자인)
+    // 망치답게 "머리(헤드)"가 손잡이와 직각(가로)으로 넓게 붙어있는 T자형 구조로 설계(세로로 길쭉하면 기차/로켓처럼 보인다는 피드백 반영)
     const hx=b.x+Math.cos(rot)*R*0.78,hy=b.y+Math.sin(rot)*R*0.78;
     ctx.save();ctx.translate(hx,hy);ctx.rotate(rot+Math.PI/2);
     const sc=.85+.65*grow;
-    // 긴 손잡이(샤프트)
-    ctx.strokeStyle='#15151a';ctx.lineWidth=7*sc;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(0,-40*sc);ctx.lineTo(0,52*sc);ctx.stroke();
-    ctx.strokeStyle='#8a1f2b';ctx.lineWidth=7*sc;
-    ctx.beginPath();ctx.moveTo(0,22*sc);ctx.lineTo(0,34*sc);ctx.stroke();
-    // 거대한 원통형 포신(드럼/로켓 느낌의 헤드)
+    // 긴 손잡이(샤프트) - 헤드 중앙 아래쪽에서 손 쪽으로 내려감
+    ctx.strokeStyle='#15151a';ctx.lineWidth=8*sc;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(0,-4*sc);ctx.lineTo(0,58*sc);ctx.stroke();
+    ctx.strokeStyle='#8a1f2b';ctx.lineWidth=8*sc;
+    ctx.beginPath();ctx.moveTo(0,28*sc);ctx.lineTo(0,40*sc);ctx.stroke();
+    // 넓고 굵은 원통형 헤드(가로로 눕혀 손잡이와 직각 - 진짜 망치 실루엣)
     ctx.fillStyle='#17171c';ctx.strokeStyle='#5a0e16';ctx.lineWidth=3*sc;
-    ctx.beginPath();ctx.rect(-32*sc,-100*sc,64*sc,74*sc);ctx.fill();ctx.stroke();
-    // 세로 하이라이트(금속 광택)
+    ctx.beginPath();ctx.rect(-58*sc,-34*sc,116*sc,54*sc);ctx.fill();ctx.stroke();
+    // 위쪽 하이라이트(금속 광택)
     ctx.fillStyle='rgba(255,255,255,.08)';
-    ctx.beginPath();ctx.rect(-26*sc,-98*sc,10*sc,70*sc);ctx.fill();
-    // 크림슨 밴드 3줄
+    ctx.beginPath();ctx.rect(-54*sc,-28*sc,108*sc,10*sc);ctx.fill();
+    // 크림슨 밴드(세로, 헤드 길이를 따라 여러 줄)
     ctx.fillStyle='#c0334d';
-    for(const yy of[-92,-72,-50]){ctx.beginPath();ctx.rect(-32*sc,yy*sc,64*sc,9*sc);ctx.fill();}
+    for(const xx of[-42,-14,14,42]){ctx.beginPath();ctx.rect(xx*sc,-34*sc,9*sc,54*sc);ctx.fill();}
     // 금색 리벳
     ctx.fillStyle='#ffd84a';
-    for(const yy of[-87.5,-67.5,-45.5]){for(const xx of[-24,24]){ctx.beginPath();ctx.arc(xx*sc,yy*sc,2.6*sc,0,6.283);ctx.fill();}}
-    // 끝의 원뿔형 스파이크(뒷머리 돌기)
+    for(const xx of[-37.5,-9.5,18.5,46.5]){for(const yy of[-26,20]){ctx.beginPath();ctx.arc(xx*sc,yy*sc,2.6*sc,0,6.283);ctx.fill();}}
+    // 양쪽 끝의 원뿔형 스파이크(헤드 좌우로 돌출)
     ctx.fillStyle='#2a2a30';ctx.strokeStyle='#8a1f2b';ctx.lineWidth=2.6*sc;
-    ctx.beginPath();ctx.moveTo(-15*sc,-100*sc);ctx.lineTo(0,-122*sc);ctx.lineTo(15*sc,-100*sc);ctx.closePath();ctx.fill();ctx.stroke();
-    // 앞쪽 돌출 손잡이/방아쇠 느낌의 작은 돌기
-    ctx.fillStyle='#2a2a30';ctx.strokeStyle='#5a0e16';ctx.lineWidth=2*sc;
-    ctx.beginPath();ctx.rect(-32*sc,-32*sc,-14*sc,22*sc);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-58*sc,-20*sc);ctx.lineTo(-80*sc,0);ctx.lineTo(-58*sc,20*sc);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(58*sc,-20*sc);ctx.lineTo(80*sc,0);ctx.lineTo(58*sc,20*sc);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.restore();
   }
 }
