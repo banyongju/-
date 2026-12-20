@@ -384,7 +384,7 @@ function mk(i){
     r:i===19?46:i===0?32:i===2?36:i===3?38:26,hp:i===19?1000:i===10?200:i===14?75:i===20?300:i===21?240:300,maxHp:i===19?1000:i===10?200:i===14?75:i===20?300:i===21?240:300,c:COLORS[i],t,len:c.len,dmg:c.dmg,cap:c.cap,spin:c.spin*(Math.random()<.5?-1:1),
     ang:Math.random()*6.283,flash:0,alive:true,name:NAMES[i],skill:SKILLS[i],g:0,boost:0,img:i===0?faceImg:i===2?faceImg2:i===3?faceImg3:i===4?moingImg:i===5?cukuImg:i===6?wonkaImg:i===7?camImg:i===8?biaImg:i===9?fireImg:i===10?neraImg:i===11?mintImg:i===12?daeseokImg:i===13?barrelImg:i===14?ppeunImg:i===15?boseungImg:i===16?bakeImg:i===17?flowerImg:i===18?sethImg:i===19?songImg:i===20?ppeunImg:i===21?banyongImg:i===22?kingcarImg:i===23?rageImg:i===24?jamesImg:i===25?tearImg:i===26?kayImg:i===27?hwangboImg:null,shadowImg:i===3?bullImg:null,treasure:i===0,freeform:i===17,animFrames:i===17?flowerFrames:null,show:null,seq:i===2?['lor','jam','sky','buff','shield']:null,si:0,ult:i===0?15:i===4?3:i===5?5:i===3?4:i===6?9:i===7?3:i===2?10:i===8?5:i===9?5:i===10?8:i===11?8:i===12?15:i===13?BARREL_ULT_USES:i===15?BOSEUNG_ULT_USES:i===17?3:10,dmgMul:i===9?.5:i===14?.5:i===20?.5:i===21?.7:i===19?1.4:1,cries:i===25,pet:null,petRespawn:0};
 }
-const ui=document.getElementById('ui'),SK={bia:'피의 저주진',cam:'불덩이',dash:'돌진',heal:'회복',shiny:'빛나',lor:'Load and Shoot',jam:'Fire! J-a-a-am!',sky:'To the sky!',buff:'Hold position!',shield:'Ready, routine Echo:',moing:'허기진 성욕',wonka:'초콜릿 무기',dk:'강화 손바닥 (적 벽 연속 넉백)',cuku:'패시브 벽 중첩 / 잔상 돌진',seq:'스킬 2종',fire:'화염방사기 입김+화상 / 불덩이 8방 / 필살기',nera:'대검 패시브 / 회전베기+강습 / 윤회',mint:'도끼 패시브 / 올라타기(확률) / 필살기: 야수화',daeseok:'전따봉 찌르기/휘두르기/돌리기 / 필살기: 전원 공중 내리꽂기',barrel:'평화의 수호자',ppeun:'고기: 공격력 / 야채: 체력재생 / 버섯: 이동속도 / 생선: 주변 광역피해 / 두부: 최대체력 / 이쁜이(희귀): 전체 효과 2배↑',boseung:'카타나 평타(3초 미공격시 납도, 이후 첫 타는 발도 베기) / 스킬: 순간이동 베기 + 참격 연쇄 폭발 / 필살기: 각성(공격력↑ 쿨감↓) → 재사용시 글리치 베기',bake:'베이크 매그넘 평타: 열선 레이져+쿠키 난사(즉발/차징 랜덤) / 패시브: 미공격 시간↑→베이크 스택↑(무기 빨개짐, 스택 높을수록 스킬 데미지 강화, 평타는 영향 없음) / 스킬: 랜덤 주기로 입구 2회 여닫기 후 50% 즉시 풀 블래스트(관통 화상 레이져), 50% 1회 더 여닫고 풀 익스플로전(대폭발) / 필살기 없음',flower:'자로나!',seth:'사방에 책 투척 → 펼쳐지며 단어 난사',song:'쓰레받이(원형 휩쓸기/내려찍기)·빗자루(찌르기/휑베기) 중 2패턴 랜덤 연계',banyong:'주기적으로 반용주 공을 필드에 포물선으로 투척(적 지정X) → 착지 시 랜덤 공격방식의 반용주 소환 (돌진/원거리/폭탄 중 1) / 5% 확률로 개씹반용주로 강화 소환',kingcar:'평소엔 자유롭게 이동 / 2초마다 잠깐 멈춰서 머리를 빗어 충전을 쌓거나(1 이상이어야 던지기 가능) 꼬리빗을 부메랑처럼 멀리 던짐(나갈 때·돌아올 때 각 4번씩 점점 빠르게 레이저 발사, 충전 2부터 가중치↑ but 적 숫자만큼 분산 / 적 본체만 타게팅)',rage:'평소엔 그냥 떠다니는 공 / 적에게 피해를 입거나 일정 시간이 지나면 폭주 상태 돌입(몸이 빨개지며 비트 클로저를 휘둘러 주변을 벰) / 폭주 중엔 체력이 0 밑으로 안 내려가지만, 즉사급 피해를 맞으면 폭주가 끝나며 그대로 폭발해 죽음',james:'평소엔 자유롭게 이동 / 0.5초 간격으로 눈-눈-입 순서로 가까운 적 주변에 포물선으로 하나씩 던져 설치 / 점이 2개 이상 생기면 서로 잇는 빨간 선에 닿기만 해도 다단히트 / 셋 다 설치되면 삼각형이 완성되며 제임스 얼굴이 떠올라 잠시 유지된 뒤 사라짐',hwangbo:'스킬: 적 머리에 못 박기(연속 적중 시 스택 쌓임, 가끔 못이 빠지며 출혈) / 필살기: 못 2개 이상 박히면 망치 소환수가 나타나 못 개수만큼 센 범위 내려찍기'};
+const ui=document.getElementById('ui'),SK={bia:'피의 저주진',cam:'불덩이',dash:'돌진',heal:'회복',shiny:'빛나',lor:'Load and Shoot',jam:'Fire! J-a-a-am!',sky:'To the sky!',buff:'Hold position!',shield:'Ready, routine Echo:',moing:'허기진 성욕',wonka:'초콜릿 무기',dk:'강화 손바닥 (적 벽 연속 넉백)',cuku:'패시브 벽 중첩 / 잔상 돌진',seq:'스킬 2종',fire:'화염방사기 입김+화상 / 불덩이 8방 / 필살기',nera:'대검 패시브 / 회전베기+강습 / 윤회',mint:'도끼 패시브 / 올라타기(확률) / 필살기: 야수화',daeseok:'전따봉 찌르기/휘두르기/돌리기 / 필살기: 전원 공중 내리꽂기',barrel:'평화의 수호자',ppeun:'고기: 공격력 / 야채: 체력재생 / 버섯: 이동속도 / 생선: 주변 광역피해 / 두부: 최대체력 / 이쁜이(희귀): 전체 효과 2배↑',boseung:'카타나 평타(3초 미공격시 납도, 이후 첫 타는 발도 베기) / 스킬: 순간이동 베기 + 참격 연쇄 폭발 / 필살기: 각성(공격력↑ 쿨감↓) → 재사용시 글리치 베기',bake:'베이크 매그넘 평타: 열선 레이져+쿠키 난사(즉발/차징 랜덤) / 패시브: 미공격 시간↑→베이크 스택↑(무기 빨개짐, 스택 높을수록 스킬 데미지 강화, 평타는 영향 없음) / 스킬: 랜덤 주기로 입구 2회 여닫기 후 50% 즉시 풀 블래스트(관통 화상 레이져), 50% 1회 더 여닫고 풀 익스플로전(대폭발) / 필살기 없음',flower:'자로나!',seth:'사방에 책 투척 → 펼쳐지며 단어 난사',song:'쓰레받이(원형 휩쓸기/내려찍기)·빗자루(찌르기/휑베기) 중 2패턴 랜덤 연계',banyong:'주기적으로 반용주 공을 필드에 포물선으로 투척(적 지정X) → 착지 시 랜덤 공격방식의 반용주 소환 (돌진/원거리/폭탄 중 1) / 5% 확률로 개씹반용주로 강화 소환',kingcar:'스킬: 충전을 쌓거나 꼬리빗을 던져 레이저 난사 / 필살기: 충전 가득 차면 빗 2개를 공전시켜 거울로 쓰며 레이저 발사 + 적 투사체 반사',rage:'평소엔 그냥 떠다니는 공 / 적에게 피해를 입거나 일정 시간이 지나면 폭주 상태 돌입(몸이 빨개지며 비트 클로저를 휘둘러 주변을 벰) / 폭주 중엔 체력이 0 밑으로 안 내려가지만, 즉사급 피해를 맞으면 폭주가 끝나며 그대로 폭발해 죽음',james:'평소엔 자유롭게 이동 / 0.5초 간격으로 눈-눈-입 순서로 가까운 적 주변에 포물선으로 하나씩 던져 설치 / 점이 2개 이상 생기면 서로 잇는 빨간 선에 닿기만 해도 다단히트 / 셋 다 설치되면 삼각형이 완성되며 제임스 얼굴이 떠올라 잠시 유지된 뒤 사라짐',hwangbo:'스킬: 적 머리에 못 박기(연속 적중 시 스택 쌓임, 가끔 못이 빠지며 출혈) / 필살기: 못 2개 이상 박히면 망치 소환수가 나타나 못 개수만큼 센 범위 내려찍기'};
 const FLOWER_CD=1.5;
 const SETH_CD=4.5;
 const SETH_WORDS=['나타마토아완전화려해졌어한때는칙칙했지만','오때론난망가져갈지모르지','우리아버지성도지방도태돼셨어','크큭선이보인다'];
@@ -1400,11 +1400,12 @@ function step(dt){
   checkFlowerUnlock();
   checkPpeunOriginalUnlock();
   for(const b of balls){if(b.song&&!b.alive){try{b.song.stop()}catch(e){}b.song=null}}
-  for(const q of proj){if(q.homing&&q.homeT&&q.homeT.alive){const hdx=q.homeT.x-q.x,hdy=q.homeT.y-q.y,hdd=Math.hypot(hdx,hdy)||1,hsp=Math.hypot(q.vx,q.vy)||360;q.vx+=(hdx/hdd*hsp-q.vx)*Math.min(1,dt*6);q.vy+=(hdy/hdd*hsp-q.vy)*Math.min(1,dt*6);}q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=dt*8;q.life-=dt;if(q.cookie||q.spark||q.nailBounce){if(q.x<8){q.x=8;q.vx=Math.abs(q.vx);}if(q.x>W-8){q.x=W-8;q.vx=-Math.abs(q.vx);}if(q.y<8){q.y=8;q.vy=Math.abs(q.vy);}if(q.y>H-8){q.y=H-8;q.vy=-Math.abs(q.vy);}q.vx*=.992;q.vy*=.992;}if(q.fire){q.trT=(q.trT||0)-dt;if(q.trT<=0){q.trT=.03;parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:.25+Math.random()*.1,col:Math.random()<.5?'#ff8a1e':'#ffcf4d'});}}for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+(q.spark?5:(q.glove?14:(q.soundwave?24:12)))){hurt(o,q.dmg||6);burst(q.x,q.y,q.col||(q.soundwave?'#ffb14a':'#ffffff'),q.fire?16:6,q.fire?200:120);if(q.nailYank){applyBleed(o,(q.bleedAmt||3)*(q.dmgMul||1),3);o.hbsPullT=.25;o.hbsPullAng=o.pinAng||-1.5708;o.hbsPullCount=Math.max(1,Math.min(8,o.hbsStack||1));o.pinT=0;o.stun=0;o.hbsStack=0;burst(o.x,o.y-o.r*.8,'#c0334d',10,170);}q.life=0;break;}}}
+  for(const q of proj){if(q.homing&&q.homeT&&q.homeT.alive){const hdx=q.homeT.x-q.x,hdy=q.homeT.y-q.y,hdd=Math.hypot(hdx,hdy)||1,hsp=Math.hypot(q.vx,q.vy)||360;q.vx+=(hdx/hdd*hsp-q.vx)*Math.min(1,dt*6);q.vy+=(hdy/hdd*hsp-q.vy)*Math.min(1,dt*6);}q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=dt*8;q.life-=dt;if(q.cookie||q.spark||q.nailBounce){if(q.x<8){q.x=8;q.vx=Math.abs(q.vx);}if(q.x>W-8){q.x=W-8;q.vx=-Math.abs(q.vx);}if(q.y<8){q.y=8;q.vy=Math.abs(q.vy);}if(q.y>H-8){q.y=H-8;q.vy=-Math.abs(q.vy);}q.vx*=.992;q.vy*=.992;}if(q.fire){q.trT=(q.trT||0)-dt;if(q.trT<=0){q.trT=.03;parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:.25+Math.random()*.1,col:Math.random()<.5?'#ff8a1e':'#ffcf4d'});}}if(kcMirrors.length)for(const m of kcMirrors){if(m.team!==q.team){const rdx=q.x-m.x,rdy=q.y-m.y;if(rdx*rdx+rdy*rdy<22*22){q.vx=-q.vx;q.vy=-q.vy;q.team=m.team;burst(q.x,q.y,'#bfe8ff',10,180);break;}}} // 킹카봇 필살기 거울: 적 투사체가 닿으면 반사(방향 반전+아군탄으로 전환)
+for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+(q.spark?5:(q.glove?14:(q.soundwave?24:12)))){hurt(o,q.dmg||6);burst(q.x,q.y,q.col||(q.soundwave?'#ffb14a':'#ffffff'),q.fire?16:6,q.fire?200:120);if(q.nailYank){applyBleed(o,(q.bleedAmt||3)*(q.dmgMul||1),3);o.hbsPullT=.25;o.hbsPullAng=o.pinAng||-1.5708;o.hbsPullCount=Math.max(1,Math.min(8,o.hbsStack||1));o.pinT=0;o.stun=0;o.hbsStack=0;burst(o.x,o.y-o.r*.8,'#c0334d',10,170);}q.life=0;break;}}}
   proj=proj.filter(q=>q.life>0&&q.x>-20&&q.x<W+20&&q.y>-20&&q.y<H+20);
   for(const gf of gfields){gf.life-=dt;for(const o of balls){if(!o.alive||o.team===gf.team||air(o))continue;if(Math.hypot(o.x-gf.x,o.y-gf.y)<gf.r+o.r)o.slowT=Math.max(o.slowT||0,.25);}}
   gfields=gfields.filter(gf=>gf.life>0);
-  wpStep(dt);camFxStep(dt);biaFxStep(dt);fireFbStep(dt);bpelStep(dt);ppeunProjStep(dt);itemsStep(dt);banyongThrowsStep(dt);banyongPetsStep(dt);banyongBulletsStep(dt);kingcarCombsStep(dt);jamesThrowsStep(dt);kwaveStep(dt);giftStep(dt);treeStep(dt);kfieldStep(dt);
+  wpStep(dt);camFxStep(dt);biaFxStep(dt);fireFbStep(dt);bpelStep(dt);ppeunProjStep(dt);itemsStep(dt);banyongThrowsStep(dt);banyongPetsStep(dt);banyongBulletsStep(dt);kingcarCombsStep(dt);kingcarMirrorsStep(dt);jamesThrowsStep(dt);kwaveStep(dt);giftStep(dt);treeStep(dt);kfieldStep(dt);
   for(const k in cd){cd[k]-=dt;if(cd[k]<=0)delete cd[k];}
   for(const b of balls){
     if(!b.alive)continue;
@@ -3102,6 +3103,17 @@ let kingcarCombs=[];
 const KC_CHARGE_MAX=5,KC_SHOT_TIMES=[0.06,0.16,0.24,0.30]; // 각 구간(나갈때/돌아올때)당 레이저 4번, 간격이 점점 짧아짐(점점 빠르게)
 function kingcarStep(b,dt){
   if(b.combCd===undefined){b.combCd=2;b.combIdx=0;b.combBusy=false;b.combCharge=0;b.combFreezeT=0;b.g=0;}
+  // 필살기(거울 빗 2개 소환) 진행 중에는 제자리에 멈춰서 공전시킴
+  if(b.combUltT>0){
+    b.vx=0;b.vy=0;
+    b.combUltT=Math.max(0,b.combUltT-dt);
+    if(b.combUltT<=0){
+      kcMirrors=kcMirrors.filter(m=>m.ownerId!==b.id);
+      b.combBusy=false;b.combCd=2;b.g=0;
+      const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;
+    }
+    return;
+  }
   // 기본적으로는 다른 공캐릭터들처럼 자유롭게 움직이다가, 2초마다 아주 잠깐 멈춰서 충전하거나 공격한다
   if(b.combFreezeT>0){
     b.vx=0;b.vy=0;
@@ -3113,8 +3125,11 @@ function kingcarStep(b,dt){
     b.g=Math.min(1,1-b.combCd/2); // 충전이 쌓이는 걸 공용 게이지 바로 보여줌
     if(b.combCd<=0){
       b.combFreezeT=0.3;b.vx=0;b.vy=0; // 결정의 순간엔 잠깐 멈춰서 빗질하거나 던진다
-      // 충전이 1 미만이면 던질 수 없으므로 무조건 빗질만. 1 이상부터는 베이크처럼 50:50 랜덤
-      if(b.combCharge<1||Math.random()<.5){
+      // 충전이 가득 찼으면(필살기 발동 조건) 무조건 필살기. 1 미만이면 던질 수 없으므로 무조건 빗질만. 그 사이는 베이크처럼 50:50 랜덤
+      if(b.combCharge>=KC_CHARGE_MAX){
+        b.combBusy=true;b.g=1;b.combCharge=0;
+        kingcarUltStart(b);
+      }else if(b.combCharge<1||Math.random()<.5){
         b.combCd=2;b.g=0;
         b.combCharge=Math.min(KC_CHARGE_MAX,(b.combCharge||0)+1);
         burst(b.x,b.y-b.r-10,'#cfd3da',8,120);
@@ -3127,6 +3142,27 @@ function kingcarStep(b,dt){
       }
     }
   }
+}
+// 킹카봇 필살기: 빗 2개를 동시에 소환해 자기 주변을 공전시키며 거울로 사용 - 공전 중 주기적으로 레이저 발사 + 적 투사체가 닿으면 반사(튕겨나가며 아군탄으로 전환)
+let kcMirrors=[];
+const KC_ULT_DUR=4.5,KC_ULT_R=72,KC_ULT_SPIN=2.6;
+function kingcarUltStart(b){
+  b.combUltT=KC_ULT_DUR;
+  kcMirrors.push({ownerId:b.id,team:b.team,ang:0,phaseT:0,laserFlashT:0,x:b.x,y:b.y});
+  kcMirrors.push({ownerId:b.id,team:b.team,ang:Math.PI,phaseT:0.25,laserFlashT:0,x:b.x,y:b.y});
+  burst(b.x,b.y,'#8fe3ff',30,260);impactRing(b.x,b.y,'#bfe8ff',b.r*.6,b.r*2.6,.35);shk=Math.max(shk,.3);
+}
+function kingcarMirrorsStep(dt){
+  for(const m of kcMirrors){
+    const owner=balls.find(o=>o.id===m.ownerId);
+    if(!owner||!owner.alive){m.dead=true;continue;}
+    m.ang+=dt*KC_ULT_SPIN;
+    m.x=owner.x+Math.cos(m.ang)*KC_ULT_R;m.y=owner.y+Math.sin(m.ang)*KC_ULT_R;
+    m.laserFlashT=Math.max(0,(m.laserFlashT||0)-dt);
+    m.phaseT+=dt;
+    if(m.phaseT>=0.5){m.phaseT=0;m.charge=2;kingcarFireLaser(m);m.laserFlashT=.12;}
+  }
+  kcMirrors=kcMirrors.filter(m=>!m.dead);
 }
 function kingcarMainTarget(x,y,team){
   // 소환수(클론/반용주 펫 등)는 제외하고 적 본체만 타게팅
@@ -3488,6 +3524,22 @@ function drawKingcarCombs(){
     const sc=(c.ownerR||26)/10;
     ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.rot+Math.PI/2);
     drawTailComb(sc);
+    ctx.restore();
+  }
+}
+function drawKingcarMirrors(){ // 킹카봇 필살기: 공전하는 거울 빗 2개(은은한 원형 거울 테두리 + 빗 스프라이트)
+  for(const m of kcMirrors){
+    if(m.laserFlashT>0&&m.laserTx!==undefined){
+      const a=m.laserFlashT/.12;
+      drawLaserBeam(m.x,m.y,m.laserTx,m.laserTy,'#ffffff','#8fe3ff',12,a);
+    }
+    ctx.save();
+    ctx.globalAlpha=.55;ctx.strokeStyle='#cdeeff';ctx.lineWidth=2;ctx.shadowColor='#8fe3ff';ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(m.x,m.y,13,0,6.283);ctx.stroke();
+    ctx.globalAlpha=.18;ctx.fillStyle='#cdeeff';ctx.fill();
+    ctx.restore();
+    ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.ang+Math.PI/2);
+    drawTailComb(2.1);
     ctx.restore();
   }
 }
@@ -6993,7 +7045,7 @@ function draw(){
     ctx.fillStyle='#fff';ctx.fillText(Math.ceil(b.hp),b.x,ny);
     if(z>0)ctx.restore();
   }
-  drawShows();drawClaws();drawCukuFx();drawGrab();drawWonka();drawCam();drawBia();drawBiaApo();drawFireFx();drawFireTrail();drawFireballs();drawNeraFx();drawNeraReinc();drawMintFx();drawDaeseokFx();drawBarrelFx();drawBarrelUltFx();drawBpel();drawPpeunBuffFx();drawPpeunProj();drawPpeunFx();drawBoseungFx();drawBoseungUltFx();drawBakeFx();drawKayGunFx();drawHbsDropFx();drawHbsPinFx();drawHbsPullFx();drawHbsUltFx();drawBakeUlt2();drawSong();drawItems();drawBanyongThrows();drawBanyongPets();drawBanyongBullets();drawKingcarIdle();drawKingcarCombs();drawKingcarCharge();drawRage();drawJamesThrows();drawJamesLanded();drawJamesForming();drawKwaves();drawGifts();drawTrees();drawMoneyThrows();drawMegaAura();drawTears();drawShrooms();drawFinalText();drawShatterFx();drawYellowMarks();drawGreenThrows();drawBlueFlowersAndChain();drawOrangeAttack();
+  drawShows();drawClaws();drawCukuFx();drawGrab();drawWonka();drawCam();drawBia();drawBiaApo();drawFireFx();drawFireTrail();drawFireballs();drawNeraFx();drawNeraReinc();drawMintFx();drawDaeseokFx();drawBarrelFx();drawBarrelUltFx();drawBpel();drawPpeunBuffFx();drawPpeunProj();drawPpeunFx();drawBoseungFx();drawBoseungUltFx();drawBakeFx();drawKayGunFx();drawHbsDropFx();drawHbsPinFx();drawHbsPullFx();drawHbsUltFx();drawBakeUlt2();drawSong();drawItems();drawBanyongThrows();drawBanyongPets();drawBanyongBullets();drawKingcarIdle();drawKingcarCombs();drawKingcarMirrors();drawKingcarCharge();drawRage();drawJamesThrows();drawJamesLanded();drawJamesForming();drawKwaves();drawGifts();drawTrees();drawMoneyThrows();drawMegaAura();drawTears();drawShrooms();drawFinalText();drawShatterFx();drawYellowMarks();drawGreenThrows();drawBlueFlowersAndChain();drawOrangeAttack();
   for(const q of proj){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);if(q.heart){ctx.fillStyle=q.col||'#ff6fa8';ctx.shadowColor='#ff9fc2';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(0,7);ctx.bezierCurveTo(-13,-6,-13,-16,0,-9);ctx.bezierCurveTo(13,-16,13,-6,0,7);ctx.closePath();ctx.fill();ctx.restore();continue;}if(q.cookie){ctx.fillStyle='#d9a356';ctx.beginPath();ctx.arc(0,0,8,0,6.283);ctx.fill();ctx.strokeStyle='#8a5a28';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#5a3418';for(const[cx,cy]of[[-3,-2],[3,-1],[0,3],[-2,2.5],[3,2]]){ctx.beginPath();ctx.arc(cx,cy,1.1,0,6.283);ctx.fill();}ctx.restore();continue;}if(q.spark){ctx.shadowColor=q.col;ctx.shadowBlur=12;ctx.fillStyle=q.col;star(0,0,8);ctx.fillStyle='#fff';star(0,0,3.5);ctx.restore();continue;}if(q.fire){const fk=.85+.15*Math.sin(performance.now()/40+q.x);ctx.shadowColor='#ff6a00';ctx.shadowBlur=22;ctx.globalAlpha=.6;ctx.fillStyle='#ff6a00';ctx.beginPath();ctx.arc(0,0,13*fk,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#ffcf4d';ctx.beginPath();ctx.arc(0,0,8*fk,0,6.283);ctx.fill();ctx.restore();continue;}if(q.soundwave){const u=1-Math.max(0,Math.min(1,q.life/2));ctx.rotate(-q.rot);for(let k=0;k<3;k++){const rr=6+((u+k*.33)%1)*22,al=1-((u+k*.33)%1);ctx.globalAlpha=al*.8;ctx.strokeStyle='#ffb14a';ctx.lineWidth=2.4;ctx.shadowColor='#ffb14a';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.stroke();}ctx.restore();continue;}if(q.glove){ctx.shadowColor='#ff8a3a';ctx.shadowBlur=10;ctx.fillStyle='#ff8a3a';ctx.beginPath();ctx.arc(0,0,9,0,6.283);ctx.fill();ctx.fillStyle='#ffd0a8';ctx.beginPath();ctx.arc(3,0,4,0,6.283);ctx.fill();ctx.restore();continue;}if(q.knife){if(aquaKnifeImg&&aquaKnifeImg.complete){const s=1.3,iw=aquaKnifeImg.naturalWidth*s,ih=aquaKnifeImg.naturalHeight*s;ctx.drawImage(aquaKnifeImg,-iw/2,-ih/2,iw,ih);}else{ctx.fillStyle='#e0f4ff';ctx.fillRect(-9,-2,18,4);}ctx.restore();continue;}if(q.pinkLaser){ctx.fillStyle='#ff2fb0';ctx.shadowColor='#ff8fd6';ctx.shadowBlur=14;ctx.beginPath();ctx.ellipse(0,0,13,3.2,0,0,6.283);ctx.fill();ctx.globalAlpha=.6;ctx.fillStyle='#ffe3f4';ctx.beginPath();ctx.ellipse(0,0,7,1.6,0,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.restore();continue;}if(q.nailBleed){ctx.scale(1.35,1.35);ctx.fillStyle='#9aa0ab';ctx.strokeStyle='#3d4147';ctx.lineWidth=.8;ctx.fillRect(-11,-3.2,2.6,6.4);ctx.strokeRect(-11,-3.2,2.6,6.4);ctx.beginPath();ctx.moveTo(-8.4,-1);ctx.lineTo(8,-1);ctx.lineTo(8,1);ctx.lineTo(-8.4,1);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#eef0f3';ctx.fillRect(-8,-0.35,15,0.45);ctx.beginPath();ctx.moveTo(8,-2.1);ctx.lineTo(8,2.1);ctx.lineTo(13.5,0);ctx.closePath();ctx.fillStyle='#c7ccd6';ctx.fill();ctx.stroke();ctx.restore();continue;}if(q.word){ctx.rotate(-q.rot);ctx.font='700 14px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.fillStyle='#c9a8ff';const chs=[...q.txt],lh=17,oy=-((chs.length-1)*lh)/2;for(let ci=0;ci<chs.length;ci++){if(q.vertical){const cy=oy+ci*lh;ctx.strokeText(chs[ci],0,cy);ctx.fillText(chs[ci],0,cy);}else{const cx=oy+ci*lh;ctx.strokeText(chs[ci],cx,0);ctx.fillText(chs[ci],cx,0);}}ctx.restore();continue;}ctx.scale(1.7,1.7);ctx.fillStyle='#fff';ctx.strokeStyle='#222';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(9,7);ctx.lineTo(-9,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#1d3b2a';ctx.fillRect(-9,3,18,4);ctx.restore();}
   for(const p of parts){
     ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.col;ctx.shadowColor=p.col;ctx.shadowBlur=2;
