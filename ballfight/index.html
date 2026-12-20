@@ -3211,9 +3211,9 @@ function stanleyStartPunch(b){
 }
 function stanleyPunchResolve(b){
   const T=b.stanleyPunchTarget;
+  const ka=T?(Math.atan2(T.y-b.y,T.x-b.x)||Math.random()*6.283):(b.stanleyRot||0);
   if(T&&T.alive&&!air(T)){
     hurt(T,STANLEY_PUNCH_DMG*(b.dmgMul||1));
-    const ka=Math.atan2(T.y-b.y,T.x-b.x)||Math.random()*6.283;
     T.vx=Math.cos(ka)*STANLEY_PUNCH_KB;T.vy=Math.sin(ka)*STANLEY_PUNCH_KB;
     burst(T.x,T.y,'#ffd84a',30,360);burst(T.x,T.y,'#8a1f2b',24,300);
     impactRing(T.x,T.y,'#ffd84a',T.r*.5,T.r*3.6,.4);
@@ -3222,16 +3222,28 @@ function stanleyPunchResolve(b){
   if(T)T.stanleyMarkT=0;
   b.stanleyPunchHit=true;
   b.stanleyPunchFlashT=.18; // 주먹을 내지르는 짧은 모션 표현용
+  // 표식을 향해 잔상을 남기며 돌진하는 연출: 짧은 순간 강하게 튀어나가고, 지나온 자리를 고스트로 남긴다
+  b.stanleyDashT=.22;b.stanleyDashAng=ka;b.stanleyGhosts=[];
+  b.vx=Math.cos(ka)*950;b.vy=Math.sin(ka)*950;
 }
 function stanleyTrueStep(b,dt){
-  b.stanleyPunchCd=(b.stanleyPunchCd||0)-dt;
   b.stanleyPunchFlashT=Math.max(0,(b.stanleyPunchFlashT||0)-dt);
+  if(b.stanleyDashT>0){
+    b.stanleyDashT=Math.max(0,b.stanleyDashT-dt);
+    b.stanleyGhosts=b.stanleyGhosts||[];
+    b.stanleyGhosts.push({x:b.x,y:b.y,t:performance.now()});
+    if(b.stanleyGhosts.length>8)b.stanleyGhosts.shift();
+    if(b.stanleyDashT<=0)b.stanleyGhosts=[];
+  }
   if(b.stanleyPunchT>0){
+    b.g=1; // 표식을 띄운 뒤 주먹이 나갈 때까지는 공용 게이지 바를 가득 채워서 "곧 터진다"는 걸 보여줌
     b.stanleyPunchT-=dt;
     if(!b.stanleyPunchHit&&b.stanleyPunchT<=STANLEY_PUNCH_MARK_DUR-STANLEY_PUNCH_HIT_AT)stanleyPunchResolve(b);
-    if(b.stanleyPunchT<=0){b.stanleyPunchTarget=null;b.stanleyPunchCd=STANLEY_PUNCH_CD;}
-  }else if(b.stanleyPunchCd<=0&&!(b.stun>0)){
-    stanleyStartPunch(b);
+    if(b.stanleyPunchT<=0){b.stanleyPunchTarget=null;b.stanleyPunchCd=STANLEY_PUNCH_CD;b.g=0;}
+  }else{
+    b.stanleyPunchCd=Math.max(0,(b.stanleyPunchCd||0)-dt);
+    b.g=Math.min(1,1-b.stanleyPunchCd/STANLEY_PUNCH_CD); // 다음 주먹까지 남은 쿨타임을 공용 게이지 바로 표시
+    if(b.stanleyPunchCd<=0&&!(b.stun>0))stanleyStartPunch(b);
   }
 }
 function stanleySlam(b){
@@ -3448,7 +3460,7 @@ function drawStanleyFires(){
   }
 }
 function drawStanleyFistFx(){
-  // "진짜 스탠리": 망치 대신 치켜든 주먹. 평소엔 살짝 들고 있다가, 주먹을 내지르는 순간엔 표식 대상 방향으로 쭉 뻗는다
+  // "진짜 스탠리": 망치 대신 치켜든 (근육질) 주먹. 평소엔 살짝 들고 있다가, 주먹을 내지를 땐 돌진하며 잔상을 남긴다
   for(const b of balls){
     if(b.skill!=='stanley'||!b.alive||!b.stanleyTrueForm||b.stanleyJumpT>0)continue;
     const T=b.stanleyPunchTarget;
@@ -3456,35 +3468,78 @@ function drawStanleyFistFx(){
     const flash=b.stanleyPunchFlashT>0;
     let ang=-Math.PI/2;
     if(T)ang=Math.atan2(T.y-b.y,T.x-b.x);
-    const extend=flash?1:(punching?.55:.15);
-    const fx=b.x+Math.cos(ang)*(b.r+14+extend*34),fy=b.y+Math.sin(ang)*(b.r+14+extend*34);
-    ctx.save();
-    if(flash){ // 내지르는 순간 잔상 스트릭
-      ctx.globalAlpha=.5;ctx.strokeStyle='#ffd84a';ctx.lineWidth=6;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(b.x+Math.cos(ang)*(b.r+10),b.y+Math.sin(ang)*(b.r+10));ctx.lineTo(fx,fy);ctx.stroke();
+    // 돌진 잔상(고스트): 최근 위치들을 오래된 순으로 옅게 남겨 "휙 지나간" 느낌을 줌
+    if(b.stanleyGhosts&&b.stanleyGhosts.length){
+      const now=performance.now();
+      ctx.save();
+      for(const gpt of b.stanleyGhosts){
+        const age=(now-gpt.t)/260;if(age>=1)continue;
+        ctx.globalAlpha=.32*(1-age);ctx.fillStyle='#ff9a3a';
+        ctx.beginPath();ctx.arc(gpt.x,gpt.y,b.r*.92,0,6.283);ctx.fill();
+      }
+      ctx.restore();
     }
+    const extend=flash?1:(punching?.55:.15);
+    const armLen=b.r*(.55+extend*1.05),armW=b.r*(.3+extend*.12); // 뻗을수록 팔도 살짝 더 굵어 보이게
+    const sx=b.x+Math.cos(ang)*b.r*.5,sy=b.y+Math.sin(ang)*b.r*.5; // 어깨
+    const fx=sx+Math.cos(ang)*armLen,fy=sy+Math.sin(ang)*armLen; // 주먹 중심
+    const perp=ang+Math.PI/2;
+    ctx.save();
+    if(flash){ // 내지르는 순간 굵은 모션 블러 스트릭
+      ctx.globalAlpha=.55;ctx.strokeStyle='#ffd84a';ctx.lineWidth=10;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(fx,fy);ctx.stroke();
+    }
+    // 근육질 팔뚝(이두근처럼 중간이 볼록한 캡슐 모양): 어깨~팔꿈치~주먹을 두꺼운 다각형으로
+    const midX=sx+Math.cos(ang)*armLen*.5,midY=sy+Math.sin(ang)*armLen*.5;
+    const bicep=armW*1.55;
     ctx.fillStyle='#8a1f2b';ctx.strokeStyle='#2a0408';ctx.lineWidth=2.4;
-    ctx.beginPath();ctx.arc(fx,fy,b.r*.34,0,6.283);ctx.fill();ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(sx+Math.cos(perp)*armW*.7,sy+Math.sin(perp)*armW*.7);
+    ctx.quadraticCurveTo(midX+Math.cos(perp)*bicep,midY+Math.sin(perp)*bicep,fx+Math.cos(perp)*armW*.9,fy+Math.sin(perp)*armW*.9);
+    ctx.lineTo(fx-Math.cos(perp)*armW*.9,fy-Math.sin(perp)*armW*.9);
+    ctx.quadraticCurveTo(midX-Math.cos(perp)*bicep,midY-Math.sin(perp)*bicep,sx-Math.cos(perp)*armW*.7,sy-Math.sin(perp)*armW*.7);
+    ctx.closePath();ctx.fill();ctx.stroke();
+    // 주먹(너클)
+    ctx.fillStyle='#8a1f2b';ctx.strokeStyle='#2a0408';ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.arc(fx,fy,b.r*.36,0,6.283);ctx.fill();ctx.stroke();
     ctx.fillStyle='#5a0e16';
-    for(let k=0;k<4;k++){const ka=ang+Math.PI/2+(k-1.5)*.32;ctx.beginPath();ctx.arc(fx+Math.cos(ka)*b.r*.22,fy+Math.sin(ka)*b.r*.22,b.r*.13,0,6.283);ctx.fill();}
+    for(let k=0;k<4;k++){const ka=ang+Math.PI/2+(k-1.5)*.34;ctx.beginPath();ctx.arc(fx+Math.cos(ka)*b.r*.23,fy+Math.sin(ka)*b.r*.23,b.r*.14,0,6.283);ctx.fill();}
     ctx.restore();
   }
 }
+const STANLEY_MARK_BODY_IN=.22,STANLEY_MARK_EYE_IN=.18; // 피라미드 몸체가 먼저 생기고, 그 다음 눈이 나타나는 시간(초)
 function drawStanleyMarks(){
-  // 주먹 공격 표식: 대상 머리 위에 눈알 달린 피라미드가 떠서, 터질 때까지 남은 시간만큼 둥실거리며 경고함
+  // 주먹 공격 표식: 대상 머리 위에 "몸체→눈" 순으로 피라미드가 생겨나고, 터지기 직전일수록 노란 기운이 강하게 차오른다(기충전 느낌)
   const now=performance.now();
   for(const o of balls){
     if(!(o.stanleyMarkT>0)||!o.alive)continue;
-    const p=o.stanleyMarkT/STANLEY_PUNCH_MARK_DUR;
+    const elapsed=STANLEY_PUNCH_MARK_DUR-o.stanleyMarkT;
+    const bodyIn=Math.min(1,elapsed/STANLEY_MARK_BODY_IN);
+    const eyeIn=Math.min(1,Math.max(0,elapsed-STANLEY_MARK_BODY_IN)/STANLEY_MARK_EYE_IN);
+    const remain=o.stanleyMarkT/STANLEY_PUNCH_MARK_DUR,charge=1-remain; // 0(막 생김)→1(터지기 직전)
     const bob=Math.sin(now/180)*4,mx=o.x,my=o.y-o.r-34+bob;
-    const urgency=1-p,pulse=1+urgency*.25*Math.sin(now/70);
+    const pulse=(.5+.5*bodyIn)*(1+charge*.3*Math.sin(now/55));
     ctx.save();
-    ctx.translate(mx,my);ctx.scale(pulse,pulse);
-    ctx.globalAlpha=.9;
+    ctx.translate(mx,my);
+    if(charge>.12){ // 터지기 직전까지 차오르는 노란 기(氣): 시간이 갈수록 더 크고 밝고 빠르게 깜빡임
+      ctx.globalCompositeOperation='lighter';
+      ctx.globalAlpha=(.12+.4*charge)*(.5+.5*Math.sin(now/(70-40*charge)));
+      const rad=20+16*charge;
+      const g=ctx.createRadialGradient(0,0,1,0,0,rad);
+      g.addColorStop(0,'rgba(255,216,74,.95)');g.addColorStop(1,'rgba(255,216,74,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,rad,0,6.283);ctx.fill();
+      ctx.globalCompositeOperation='source-over';
+    }
+    ctx.scale(pulse,pulse);
+    ctx.globalAlpha=.9*bodyIn;
     ctx.fillStyle='#ffd84a';ctx.strokeStyle='#2a1a00';ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(14,10);ctx.lineTo(-14,10);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle='#1a0603';ctx.beginPath();ctx.ellipse(0,1,7,5,0,0,6.283);ctx.fill();
-    ctx.fillStyle='#ff2a2a';ctx.beginPath();ctx.arc(0,1,2.6,0,6.283);ctx.fill();
+    if(eyeIn>0){
+      ctx.globalAlpha=.95*eyeIn;
+      ctx.fillStyle='#ffffff';ctx.strokeStyle='#2a1a00';ctx.lineWidth=1;
+      ctx.beginPath();ctx.ellipse(0,1,7,5,0,0,6.283);ctx.fill();ctx.stroke(); // 흰자
+      ctx.fillStyle='#1a0603';ctx.beginPath();ctx.arc(0,1,2.6,0,6.283);ctx.fill(); // 동공
+    }
     ctx.restore();
   }
 }
