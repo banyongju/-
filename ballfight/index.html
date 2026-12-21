@@ -43,7 +43,7 @@ p.sub{margin:0 0 12px;font-size:13px;opacity:.7}
 .infC{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .infC.on{border-color:#ffd84a;box-shadow:0 0 0 2px #ffd84a inset}
 .infC .th{width:48px;height:48px}.infC b{font-size:12px}
-.infCnt{display:flex;align-items:center;gap:6px}.infCnt button{padding:2px 10px;font-size:16px}.infCnt span{min-width:22px;font-weight:800;font-size:16px}
+.infCnt{display:flex;align-items:center;gap:6px}.infCnt button{padding:2px 10px;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.infCnt span{min-width:22px;font-weight:800;font-size:16px}
 .infTm{display:flex;gap:3px}.infTm button{padding:2px 8px;font-size:12px;border-radius:8px;opacity:.35;color:#fff}.infTm button.on{opacity:1;outline:2px solid var(--fg)}
 #infHud{width:100%;max-width:600px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
 #infHud span{font-size:13px;font-weight:800;color:#fff;padding:4px 10px;border-radius:10px}
@@ -1114,9 +1114,8 @@ document.getElementById('retry').onclick=()=>{sfx('click');stopSlice();reset();s
 // ===== 무한모드: 캐릭터마다 0~10명씩 골라 대난투 (팀전: 캐릭터별로 A~D팀 지정 / 개인전: 전원 각자) =====
 let infMode=false,infTeamMode=true,infCounts={},infTeams={};
 const INF_MAX=10,INF_TEAM_N=['A','B','C','D'],INF_TEAM_COL=['#ff4a4a','#3a8dff','#3fbf5a','#f0b400'];
-try{const sv=JSON.parse(localStorage.getItem('infCfg')||'null');if(sv){infCounts=sv.c||{};infTeams=sv.t||{};infTeamMode=sv.m!==false;}}catch(e){}
-if(!Object.keys(infCounts).length){infCounts={0:10,2:4};infTeams={0:1,2:2};}
-function infSave(){try{localStorage.setItem('infCfg',JSON.stringify({c:infCounts,t:infTeams,m:infTeamMode}));}catch(e){}}
+try{const sv=JSON.parse(localStorage.getItem('infCfg')||'null');if(sv){infTeams=sv.t||{};infTeamMode=sv.m!==false;}}catch(e){}
+function infSave(){try{localStorage.setItem('infCfg',JSON.stringify({t:infTeams,m:infTeamMode}));}catch(e){}}
 function infTotal(){return ROSTER.reduce((a,c)=>a+(infCounts[c]||0),0);}
 function infTeamsUsed(){return new Set(ROSTER.filter(c=>infCounts[c]>0).map(c=>infTeams[c]||1));}
 function renderInf(){
@@ -1127,6 +1126,9 @@ function renderInf(){
     return `<div class="infC${n?' on':''}" data-c="${c}"><div class="th" style="background:${COLORS[c]}">${IMGS[c]?'<img src="'+IMGS[c].src+'">':''}</div><b>${NAMES[c]}</b>
     <div class="infCnt"><button class="ghost" data-a="-">−</button><span>${n}</span><button class="ghost" data-a="+">+</button></div>
     ${infTeamMode?'<div class="infTm">'+INF_TEAM_N.map((tn,k)=>`<button data-t="${k+1}" class="${t===k+1?'on':''}" style="background:${INF_TEAM_COL[k]}">${tn}</button>`).join('')+'</div>':''}</div>`;}).join('');
+  infRenderSum();
+}
+function infRenderSum(){
   const tot=infTotal();
   let sum='총 '+tot+'명';
   if(infTeamMode){sum+=' · '+[1,2,3,4].map(k=>{const m=ROSTER.filter(c=>(infTeams[c]||1)===k).reduce((a,c)=>a+(infCounts[c]||0),0);return m?INF_TEAM_N[k-1]+'팀 '+m:''}).filter(x=>x).join(' / ');}
@@ -1141,16 +1143,38 @@ function showInfSelect(){
 document.getElementById('infSel').addEventListener('click',e=>{
   const card=e.target.closest('.infC');const btn=e.target.closest('button');
   if(card&&btn){const c=+card.dataset.c;
-    if(btn.dataset.a==='+')infCounts[c]=Math.min(INF_MAX,(infCounts[c]||0)+1);
-    else if(btn.dataset.a==='-')infCounts[c]=Math.max(0,(infCounts[c]||0)-1);
-    else if(btn.dataset.t)infTeams[c]=+btn.dataset.t;
+    if(btn.dataset.a)return; // +/−는 꾹 누르기 핸들러에서 처리
+    if(btn.dataset.t)infTeams[c]=+btn.dataset.t;
     sfx('click');infSave();renderInf();return;}
   if(card&&!btn){const c=+card.dataset.c;if(!infCounts[c]){infCounts[c]=1;sfx('click');infSave();renderInf();}}
 });
+// +/− 꾹 누르면 숫자가 쫘르르 오르내림 (처음 한 번 → 0.3초 뒤부터 점점 빨라지며 반복)
+let infHold=null;
+function infStep(c,d){
+  const v=Math.max(0,Math.min(INF_MAX,(infCounts[c]||0)+d));if(v===(infCounts[c]||0))return false;
+  infCounts[c]=v;
+  const card=document.querySelector('.infC[data-c="'+c+'"]');
+  if(card){card.querySelector('.infCnt span').textContent=v;card.classList.toggle('on',v>0);}
+  infRenderSum();sfx('click');return true;
+}
+function infHoldStop(){if(infHold){clearTimeout(infHold.t);infHold=null;}}
+document.getElementById('infSel').addEventListener('pointerdown',e=>{
+  const btn=e.target.closest('button[data-a]');if(!btn)return;
+  const card=btn.closest('.infC');if(!card)return;
+  e.preventDefault();infHoldStop();
+  const c=+card.dataset.c,d=btn.dataset.a==='+'?1:-1;
+  infStep(c,d);
+  let delay=300;
+  const tick=()=>{if(!infHold)return;if(!infStep(c,d)){infHoldStop();return;}delay=Math.max(45,delay*.75);infHold.t=setTimeout(tick,delay);};
+  infHold={t:setTimeout(tick,delay)};
+});
+for(const ev of ['pointerup','pointercancel','blur'])window.addEventListener(ev,infHoldStop);
+document.getElementById('infSel').addEventListener('pointerleave',infHoldStop);
+document.getElementById('infSel').addEventListener('contextmenu',e=>{if(e.target.closest('button[data-a]'))e.preventDefault();});
 document.getElementById('infTeamBtn').onclick=()=>{sfx('click');infTeamMode=true;infSave();renderInf();};
 document.getElementById('infFfaBtn').onclick=()=>{sfx('click');infTeamMode=false;infSave();renderInf();};
 document.getElementById('infClear').onclick=()=>{sfx('click');infCounts={};infSave();renderInf();};
-document.getElementById('infBtn').onclick=()=>{sfx('click');over=null;msg='';showInfSelect();};
+document.getElementById('infBtn').onclick=()=>{sfx('click');over=null;msg='';infCounts={};showInfSelect();};
 document.getElementById('infBack').onclick=()=>{sfx('click');infMode=false;showSelect();};
 document.getElementById('infGo').onclick=()=>{
   const tot=infTotal();
