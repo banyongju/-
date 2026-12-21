@@ -6107,7 +6107,10 @@ function camStep(b,dt){
   }
   else if(!b.cs){b.g=Math.min(1,(b.g||0)+dt/3.5);
     if(b.g>=1&&!(b.stun>0)){b.g=0;b.cnt=(b.cnt||0)+1;
-      if(b.cnt%b.ult===0){b.cu={t0:now,L:[],nl:0};0;}
+      if(b.cnt%b.ult===0){b.cu={t0:now,L:[],nl:0};
+        // 연민하가 필살기를 쓰면 타마토아도 자동으로 필살기(긴 쇼)를 같이 씀 → 그 빛줄기가 연민하의 불덩이에 닿으면 플라워리 해금
+        for(const o of balls){if(o.alive&&o.skill==='shiny'&&!(o.show&&o.show.long)&&!(o.stun>0)){o.cnt=Math.ceil(((o.cnt||0)+1)/o.ult)*o.ult-1;startShow(o);}}
+      }
       else{const ok=Math.random()<.5;b.cs={t0:now,ok:ok,done:false,el:camPop(b,ok)};}}}
   else{const ct=(now-b.cs.t0)/1000;
     if(!b.cs.done&&ct>=2.0){b.cs.done=true;
