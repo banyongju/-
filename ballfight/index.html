@@ -1236,7 +1236,7 @@ function reset(){
     if(practice&&!raidMode&&slot===1){b.dummy=true;b.skill=null;b.name='루아녹스';b.img=ruaImg;b.x=430;b.y=300;b.vx=b.vy=0;}
     if(c===25&&!b.dummy&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
     return b});
-  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;buildUI();
+  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;buildUI();
   try{fuSrc&&fuSrc.stop()}catch(e){}fuSrc=null;
   dkT0=performance.now();
   if(balls.some(x=>x.name==='DK웨스트'&&!x.dummy))playDK();
@@ -4390,7 +4390,7 @@ const BANYONG_PET_DEFS={
   scream:{name:'고함용주',   col:'#ff5a4a', hp:22},
   booger:{name:'코딱지용주', col:'#8bd14a', hp:20},
   wobble:{name:'찰싹용주',   col:'#e45fa3', hp:16},
-  clown: {name:'삐에로용주', col:'#ff2d2d', hp:40},
+  clown: {name:'삐에로용주', col:'#ff2d2d', hp:26},
   doodle:{name:'낙서용주',   col:'#222222', hp:18},
   wide:  {name:'감시용주',   col:'#5aff8a', hp:22},
   wavy:  {name:'아지랑이용주', col:'#ff7a1a', hp:22},
@@ -4501,6 +4501,29 @@ function banyongThrowsStep(dt){
 function banyongShoot(p,a,spd,dmg,extra){
   banyongBullets.push(Object.assign({x:p.x+Math.cos(a)*p.r,y:p.y+Math.sin(a)*p.r,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:6,dmg,life:2.2,team:p.team},extra||{}));
 }
+
+// 삐에로용주 흉내: 캐릭터 스킬 → 비슷한 느낌의 공격 하나로 따라함
+const BANYONG_MIMIC_MAP={shiny:'spray',seq:'shots',dk:'slam',moing:'dash',cuku:'dash',wonka:'shots',cam:'fireball',bia:'pull',fire:'fireball',nera:'spin',mint:'slam',daeseok:'beam',barrel:'beam',ppeun:'heal',boseung:'warp',bake:'beam',flower:'pull',seth:'spray',song:'spin',banyong:'summon',kingcar:'beam',rage:'dash',james:'shots',kay:'spray',hwangbo:'warp',stanley:'slam'};
+let banyongSeen=new Set();
+function banyongMimic(p,T,ta){
+  const pool=Object.keys(BANYONG_MIMIC_MAP).filter(k=>SKILLS.indexOf(k)>=0); // 게임에 있는 모든 캐릭터 중에서 랜덤
+  const sk=pool.length?pool[Math.floor(Math.random()*pool.length)]:'shiny';
+  const idx=SKILLS.indexOf(sk),nm=idx>=0?NAMES[idx]:'???',kind=BANYONG_MIMIC_MAP[sk]||'spray';
+  p.mimIcon={idx,t:1.1};
+  fl.push({x:p.x,y:p.y-p.r-24,life:1,t:nm+' 흉내!',col:'#ff2d2d'});
+  const dm=1;
+  if(kind==='spray'){const o0=Math.random()*6.283;for(let i=0;i<8;i++)banyongShoot(p,o0+i*.785,280,4,{col:idx>=0?COLORS[idx]:'#ffd84a'});}
+  else if(kind==='shots'){for(let i=-1;i<=1;i++)banyongShoot(p,ta+i*.15,360,5,{col:idx>=0?COLORS[idx]:'#ffd84a'});}
+  else if(kind==='beam'){const dx=Math.cos(ta),dy=Math.sin(ta),t=banyongWallT(p.x,p.y,dx,dy);p.mimBeam={x1:p.x+dx*t,y1:p.y+dy*t,t:.25,col:idx>=0?COLORS[idx]:'#7ad0ff'};banyongBeamHit(p.team,p.x,p.y,p.x+dx*t,p.y+dy*t,7,8,p.mimBeam.col);}
+  else if(kind==='fireball'){banyongShoot(p,ta,300,9,{col:'#ff6a1a',r:11,slow:0,burn:true});}
+  else if(kind==='dash'){p.vx=Math.cos(ta)*520;p.vy=Math.sin(ta)*520;p.mimDash=.6;p.mimHit=false;}
+  else if(kind==='slam'){for(const o of balls){if(!o.alive||o.team===p.team||air(o))continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<110+o.r){hurt(o,9);const ka=Math.atan2(o.y-p.y,o.x-p.x);o.vx+=Math.cos(ka)*320;o.vy+=Math.sin(ka)*320;}}impactRing(p.x,p.y,'#ff2d2d',p.r,115,.35);shk=Math.max(shk,.2);}
+  else if(kind==='spin'){p.spinT=.6;for(const o of balls){if(!o.alive||o.team===p.team||air(o))continue;if(Math.hypot(o.x-p.x,o.y-p.y)<80+o.r){hurt(o,10);burst(o.x,o.y,'#ff2d2d',8,180);}}impactRing(p.x,p.y,'#ffd84a',p.r,85,.3);}
+  else if(kind==='warp'){const ba=Math.atan2(T.vy,T.vx)+Math.PI,dd=T.r+p.r+2;burst(p.x,p.y,'#c77dff',10,180);p.x=Math.max(p.r,Math.min(W-p.r,T.x+Math.cos(ba)*dd));p.y=Math.max(p.r,Math.min(H-p.r,T.y+Math.sin(ba)*dd));hurt(T,9);burst(T.x,T.y,'#c77dff',12,220);}
+  else if(kind==='heal'){for(const o of balls){if(!o.alive||o.team!==p.team||!o.maxHp)continue;if(Math.hypot(o.x-p.x,o.y-p.y)<150){o.hp=Math.min(o.maxHp,o.hp+7);burst(o.x,o.y,'#5aff8a',6,120);}}}
+  else if(kind==='pull'){for(const o of balls){if(!o.alive||o.team===p.team||air(o))continue;const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;if(d<190){o.vx+=dx/d*380;o.vy+=dy/d*380;hurt(o,4);}}impactRing(p.x,p.y,'#c77dff',190,p.r,.4);}
+  else if(kind==='summon'){const st=BANYONG_READY_STYLES.filter(k=>k!=='clown');spawnBanyongPet(p.x+(Math.random()-.5)*30,p.y+(Math.random()-.5)*30,p.team,{style:st[Math.floor(Math.random()*st.length)],small:true});}
+}
 function banyongPetDeath(p){
   // 죽는 순간 특수효과 (찐빵은 분열, 삐에로는 빵빠레 스턴)
   if(p.deathDone)return;p.deathDone=true;
@@ -4521,6 +4544,7 @@ function banyongPetDeath(p){
   }
 }
 function banyongPetsStep(dt){
+  for(const o of balls){if(o.alive&&o.skill&&!o.banyongPet&&!o.dummy)banyongSeen.add(o.skill);}
   for(const p of balls){if(p.banyongPet&&!p.alive)banyongPetDeath(p);}
   balls=balls.filter(b=>!(b.banyongPet&&!b.alive));
   for(const p of balls){
@@ -4575,26 +4599,10 @@ function banyongPetsStep(dt){
         if(touch&&p.atkCd<=0){p.stick=target;p.stickT=3;p.stickA=Math.random()*6.283;p.stickTick=0;fl.push({x:target.x,y:target.y-target.r-10,life:.8,t:'찰싹!',col:'#e45fa3'});}
       }
     }else if(s==='clown'){
-      // 삐에로용주(리워크): "빵빵~!" 경적으로 주변 적을 전부 도발 → 1.6초 동안 적들이 삐에로한테 강제로 끌려옴(튼튼함)
-      //   도발이 끝나면 삐에로 주변에서 색종이 폭죽이 터져 피해 + 기절
-      if(p.vx===0&&p.vy===0){const ra=Math.random()*6.283;p.vx=Math.cos(ra)*90;p.vy=Math.sin(ra)*90;}
-      if(p.tauntT>0){
-        p.tauntT-=dt;p.vx*=.9;p.vy*=.9;
-        for(const o of balls){if(!o.alive||o.tauntBy!==p)continue;const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;
-          if(d>p.r+o.r+6){o.vx+=(dx/d*330-o.vx)*Math.min(1,dt*5);o.vy+=(dy/d*330-o.vy)*Math.min(1,dt*5);}}
-        if(p.tauntT<=0){
-          for(const o of balls){if(o.tauntBy===p)o.tauntBy=null;if(!o.alive||o.team===p.team||air(o))continue;if(Math.hypot(o.x-p.x,o.y-p.y)<120+o.r){hurt(o,10);o.stun=Math.max(o.stun||0,.7);}}
-          for(const cc of ['#ff2d2d','#ffd84a','#3a7dff','#5aff8a','#ff8fd6'])burst(p.x,p.y,cc,12,300);
-          impactRing(p.x,p.y,'#ffd84a',p.r,125,.4);shk=Math.max(shk,.3);
-          fl.push({x:p.x,y:p.y-p.r-10,life:.9,t:'짜잔~!',col:'#ff2d2d'});
-          p.atkCd=3.2;
-        }
-      }else if(p.atkCd<=0&&target&&bd<240){
-        p.tauntT=1.6;
-        for(const o of balls){if(!o.alive||o.team===p.team||air(o))continue;if(Math.hypot(o.x-p.x,o.y-p.y)<240+o.r)o.tauntBy=p;}
-        impactRing(p.x,p.y,'#ff2d2d',p.r,240,.5);
-        fl.push({x:p.x,y:p.y-p.r-10,life:.9,t:'빵빵~! 이리 와~',col:'#ff2d2d'});
-      }
+      // 삐에로용주(리워크2): 광대라서 흉내쟁이 → 쿨타임마다 게임의 모든 캐릭터 중 하나를 골라 그 캐릭터 공격을 한 번 따라 함(난사 X)
+      if(p.vx===0&&p.vy===0){const ra=Math.random()*6.283;p.vx=Math.cos(ra)*110;p.vy=Math.sin(ra)*110;}
+      if(p.mimDash>0){p.mimDash-=dt;if(touch&&!p.mimHit){p.mimHit=true;hurt(target,9);target.vx+=Math.cos(ta)*360;target.vy+=Math.sin(ta)*360;burst(target.x,target.y,'#ff2d2d',12,240);}}
+      if(p.atkCd<=0&&target){p.atkCd=2.2;banyongMimic(p,target,ta);}
     }else if(s==='doodle'){
       // 낙서용주(리워크): 적 주위에 낙서로 동그라미 감옥을 그려 2.5초 가둠 → 감옥 밖으로 못 나가고, 안에서 낙서가 계속 긁어서 피해
       if(p.dT===undefined||(p.dT-=dt)<=0){p.dT=.7+Math.random()*.5;const ra=Math.random()*6.283;p.vx=Math.cos(ra)*150;p.vy=Math.sin(ra)*150;}
@@ -4787,6 +4795,7 @@ function banyongBulletsStep(dt){
       if(Math.hypot(o.x-bl.x,o.y-bl.y)<o.r+bl.r*.6){
         hurt(o,bl.dmg);
         if(bl.slow)o.slowT=Math.max(o.slowT||0,bl.slow);
+        if(bl.burn){o.byBurnT=3;o.byBurnTeam=bl.team;}
         const a=Math.atan2(o.y-bl.y,o.x-bl.x);o.vx+=Math.cos(a)*120;o.vy+=Math.sin(a)*120;
         burst(bl.x,bl.y,bl.col||'#3a7dff',10,200);
         bl.dead=true;break;
@@ -4827,6 +4836,10 @@ function drawBanyongPets(){
   for(const p of balls){
     if(!p.banyongPet||!p.alive)continue;
     if(p.style==='tears'&&p.tearBeamT>0)drawLaserBeam(p.x,p.y,p.tearTx,p.tearTy,'#eaf7ff','#4aa8ff',9,p.tearBeamT/.18);
+    if(p.style==='clown'){
+      if(p.mimBeam&&p.mimBeam.t>0){p.mimBeam.t-=1/60;drawLaserBeam(p.x,p.y,p.mimBeam.x1,p.mimBeam.y1,'#ffffff',p.mimBeam.col,8,Math.max(0,p.mimBeam.t/.25));}
+      if(p.mimIcon&&p.mimIcon.t>0){p.mimIcon.t-=1/60;const im=IMGS[p.mimIcon.idx]||banyongImg,rr=11,ix=p.x,iy=p.y-p.r-12;ctx.save();ctx.globalAlpha=Math.min(1,p.mimIcon.t*3);ctx.beginPath();ctx.arc(ix,iy,rr,0,6.283);ctx.closePath();ctx.save();ctx.clip();if(im&&im.complete)ctx.drawImage(im,ix-rr,iy-rr,rr*2,rr*2);ctx.restore();ctx.strokeStyle='#ff2d2d';ctx.lineWidth=2;ctx.stroke();ctx.restore();}
+    }
     if(p.style==='spin'){const pr=160;ctx.save();ctx.translate(p.x,p.y);ctx.strokeStyle='#7a3cff';ctx.shadowColor='#7a3cff';ctx.shadowBlur=10;ctx.lineWidth=2;
       ctx.globalAlpha=.15;ctx.setLineDash([4,6]);ctx.beginPath();ctx.arc(0,0,pr,0,6.283);ctx.stroke();ctx.setLineDash([]);
       const rot=now/300;for(let arm=0;arm<4;arm++){ctx.globalAlpha=.35;ctx.beginPath();for(let i=0;i<=24;i++){const t=i/24,rr=pr*(1-t)+p.r*t,aa=rot+arm*1.571+t*3.2;const x=Math.cos(aa)*rr,y=Math.sin(aa)*rr;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.stroke();}
