@@ -3208,6 +3208,7 @@ function stanleyStartPunch(b){
   T.stanleyMarkT=STANLEY_PUNCH_MARK_DUR;
   T.stanleyMarkOwner=b;
   playBarrelClip(stanleyPunchSoundBufs,1);
+  fl.push({x:b.x,y:b.y-b.r-26,o:b,life:STANLEY_DASH_AT,t:'스탠...',col:'#ffb020'});
 }
 function stanleyPunchResolve(b){
   const T=b.stanleyPunchTarget;
@@ -3219,6 +3220,7 @@ function stanleyPunchResolve(b){
     impactRing(T.x,T.y,'#ffd84a',T.r*.5,T.r*3.6,.4);
     shk=Math.max(shk,.8);sfx('ult');
   }
+  fl.push({x:b.x,y:b.y-b.r-26,life:.9,t:'리!!',col:'#ff2d2d'});
   if(T)T.stanleyMarkT=0;
   b.stanleyPunchHit=true;
   b.stanleyPunchFlashT=.18; // 주먹을 내지르는 짧은 모션 표현용
@@ -3234,6 +3236,9 @@ function stanleyTrueStep(b,dt){
     if(e<STANLEY_DASH_AT){
       // 기 충전: 제자리에 버티며 주먹에 기를 모은다 ("...리!" 직전까지)
       b.stanleyCharge=Math.min(1,e/STANLEY_DASH_AT);b.stanleyDash=false;
+      if(b.stanleyCharge>.6)shk=Math.max(shk,(b.stanleyCharge-.6)*.35); // 기가 꽉 찰수록 화면이 우르르 떨림
+      b.stanleySparkT=(b.stanleySparkT||0)-dt;
+      if(b.stanleySparkT<=0){b.stanleySparkT=.12-b.stanleyCharge*.08;const a=Math.random()*6.283,rr=b.r*2.4+Math.random()*30;parts.push({x:b.x+Math.cos(a)*rr,y:b.y+Math.sin(a)*rr,vx:-Math.cos(a)*rr*2.2,vy:-Math.sin(a)*rr*2.2,life:.4,col:Math.random()<.5?'#ffd84a':'#ff5a3a'});}
       b.vx*=Math.pow(.02,dt);b.vy*=Math.pow(.02,dt);
     }else if(!b.stanleyPunchHit&&T&&T.alive){
       // 돌진: 잔상을 남기며 표식 대상에게 쭉 들이받음
@@ -3278,6 +3283,10 @@ function drawStanleyFistFx(){
       ctx.globalAlpha=.25+.35*ch;const g=ctx.createRadialGradient(b.x,b.y,b.r*.5,b.x,b.y,b.r*(1.6+ch*.8));
       g.addColorStop(0,'rgba(255,60,40,0)');g.addColorStop(.6,'rgba(255,80,40,.35)');g.addColorStop(1,'rgba(255,200,60,0)');
       ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r*(1.6+ch*.8),0,6.283);ctx.fill();
+      // 몸으로 빨려드는 기 고리 (충전될수록 빨라짐)
+      ctx.globalCompositeOperation='source-over';
+      for(let k=0;k<2;k++){const ph=((now/(600-ch*380))+k*.5)%1,rr=b.r*(1.1+(1-ph)*3.2);ctx.globalAlpha=ph*(.35+.5*ch);ctx.strokeStyle=k?'#ffd84a':'#ff5a3a';ctx.lineWidth=2+ch*3;ctx.beginPath();ctx.arc(b.x,b.y,rr,0,6.283);ctx.stroke();}
+      ctx.globalCompositeOperation='lighter';
       const g2=ctx.createRadialGradient(fx,fy,0,fx,fy,fr*(2.2+ch*2.5+pulse*.6));
       g2.addColorStop(0,'rgba(255,255,220,.95)');g2.addColorStop(.35,'rgba(255,200,60,.6)');g2.addColorStop(1,'rgba(255,60,30,0)');
       ctx.globalAlpha=.5+.5*ch;ctx.fillStyle=g2;ctx.beginPath();ctx.arc(fx,fy,fr*(2.2+ch*2.5+pulse*.6),0,6.283);ctx.fill();
