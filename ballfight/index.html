@@ -1119,13 +1119,17 @@ const INF_MAX=10,INF_TEAM_N=['A','B','C','D'],INF_TEAM_COL=['#ff4a4a','#3a8dff',
 try{const sv=JSON.parse(localStorage.getItem('infCfg')||'null');if(sv){infTeams=sv.t||{};infTeamMode=sv.m!==false;if(INF_MAPS.some(m=>m[0]===sv.w))infMap=sv.w;}}catch(e){}
 function infSave(){try{localStorage.setItem('infCfg',JSON.stringify({t:infTeams,m:infTeamMode,w:infMap}));}catch(e){}}
 function infTotal(){return ROSTER.reduce((a,c)=>a+(infCounts[c]||0),0);}
-function infTeamsUsed(){return new Set(ROSTER.filter(c=>infCounts[c]>0).map(c=>infTeams[c]||1));}
+function infTeamsUsed(){ // 싸우는 편 수: 팀은 팀당 1편, 팀 없는(개인) 캐릭터는 한 명 한 명이 각자 1편
+  const set=new Set();let solo=0;
+  for(const c of ROSTER){const n=infCounts[c]||0;if(!n)continue;const t=infTeamMode?(infTeams[c]||0):0;if(t)set.add(t);else solo+=n;}
+  return {size:set.size+solo};
+}
 function renderInf(){
   document.getElementById('infMsg').textContent=msg;
   document.getElementById('infTeamBtn').className=infTeamMode?'':'ghost';
   document.getElementById('infFfaBtn').className=infTeamMode?'ghost':'';
   document.getElementById('infMapBtns').innerHTML=INF_MAPS.map(m=>`<button data-map="${m[0]}" class="${infMap===m[0]?'':'ghost'}">${m[1]}</button>`).join('');
-  document.getElementById('infList').innerHTML=ROSTER.map(c=>{const n=infCounts[c]||0,t=infTeams[c]||1;
+  document.getElementById('infList').innerHTML=ROSTER.map(c=>{const n=infCounts[c]||0,t=infTeams[c]||0;
     return `<div class="infC${n?' on':''}" data-c="${c}"><div class="th" style="background:${COLORS[c]}">${IMGS[c]?'<img src="'+IMGS[c].src+'">':''}</div><b>${NAMES[c]}</b>
     <div class="infCnt"><button class="ghost" data-a="-">−</button><span>${n}</span><button class="ghost" data-a="+">+</button></div>
     ${infTeamMode?'<div class="infTm">'+INF_TEAM_N.map((tn,k)=>`<button data-t="${k+1}" class="${t===k+1?'on':''}" style="background:${INF_TEAM_COL[k]}">${tn}</button>`).join('')+'</div>':''}</div>`;}).join('');
@@ -1134,11 +1138,11 @@ function renderInf(){
 function infRenderSum(){
   const tot=infTotal();
   let sum='총 '+tot+'명';
-  if(infTeamMode){sum+=' · '+[1,2,3,4].map(k=>{const m=ROSTER.filter(c=>(infTeams[c]||1)===k).reduce((a,c)=>a+(infCounts[c]||0),0);return m?INF_TEAM_N[k-1]+'팀 '+m:''}).filter(x=>x).join(' / ');}
+  if(infTeamMode){const solo=ROSTER.filter(c=>!(infTeams[c]>0)).reduce((a,c)=>a+(infCounts[c]||0),0);sum+=' · '+[1,2,3,4].map(k=>{const m=ROSTER.filter(c=>(infTeams[c]||0)===k).reduce((a,c)=>a+(infCounts[c]||0),0);return m?INF_TEAM_N[k-1]+'팀 '+m:''}).concat(solo?['개인 '+solo]:[]).filter(x=>x).join(' / ');}
   document.getElementById('infSum').textContent=sum;
 }
 function showInfSelect(){
-  const keepMsg=over?(over.draw?'무승부!':infTeamMode?INF_TEAM_N[(over.team||1)-1]+'팀 승리!':over.name+' 승리!'):'';
+  const keepMsg=over?(over.draw?'무승부!':(over.team>=1&&over.team<=4)?INF_TEAM_N[over.team-1]+'팀 승리!':over.name+' 승리!'):'';
   showSelect();msg=keepMsg;
   selEl.style.display='none';document.getElementById('infSel').style.display='';document.getElementById('infHud').style.display='none';
   renderInf();
@@ -1147,7 +1151,7 @@ document.getElementById('infSel').addEventListener('click',e=>{
   const card=e.target.closest('.infC');const btn=e.target.closest('button');
   if(card&&btn){const c=+card.dataset.c;
     if(btn.dataset.a)return; // +/−는 꾹 누르기 핸들러에서 처리
-    if(btn.dataset.t)infTeams[c]=+btn.dataset.t;
+    if(btn.dataset.t){const t=+btn.dataset.t;infTeams[c]=(infTeams[c]===t)?0:t;} // 선택된 팀을 한 번 더 누르면 팀 해제(개인)
     sfx('click');infSave();renderInf();return;}
   if(btn&&btn.dataset.map){sfx('click');infMap=+btn.dataset.map;infSave();renderInf();return;}
   if(card&&!btn){const c=+card.dataset.c;if(!infCounts[c]){infCounts[c]=1;sfx('click');infSave();renderInf();}}
@@ -1183,7 +1187,7 @@ document.getElementById('infBack').onclick=()=>{sfx('click');infMode=false;showS
 document.getElementById('infGo').onclick=()=>{
   const tot=infTotal();
   if(tot<2){msg='2명 이상 골라주세요';renderInf();return;}
-  if(infTeamMode&&infTeamsUsed().size<2){msg='팀전은 2팀 이상 있어야 해요';renderInf();return;}
+  if(infTeamMode&&infTeamsUsed().size<2){msg='싸울 상대가 없어요 (다른 팀이나 개인을 추가해 주세요)';renderInf();return;}
   sfx('click');practice=false;raidMode=false;infMode=true;msg='';W=H=infMap;cv.style.maxWidth=infMap>600?'min(96vw,96vh,900px)':'';go();
   document.getElementById('infSel').style.display='none';ui.style.display='none';document.getElementById('infHud').style.display='';
 };
@@ -1191,8 +1195,9 @@ function infBuildBalls(){
   const list=[];for(const c of ROSTER){const n=infCounts[c]||0;for(let k=0;k<n;k++)list.push(c);}
   const q=W*.22,teamCenters={1:[q,q],2:[W-q,H-q],3:[W-q,q],4:[q,H-q]},spread=Math.max(170,W*.28);
   return list.map((c,idx)=>{const b=mk(c);b.id=idx;
-    b.team=infTeamMode?(infTeams[c]||1):idx+1;b.p=b.team;b.infMode=true;
-    if(infTeamMode){const tc=teamCenters[b.team];b.x=tc[0]+(Math.random()-.5)*spread;b.y=tc[1]+(Math.random()-.5)*spread;}
+    const tm=infTeamMode?(infTeams[c]||0):0;
+    b.team=tm?tm:100+idx;b.p=b.team;b.infMode=true; // 팀 없으면 각자 따로(개인)
+    if(tm){const tc=teamCenters[b.team];b.x=tc[0]+(Math.random()-.5)*spread;b.y=tc[1]+(Math.random()-.5)*spread;}
     else{b.x=60+Math.random()*(W-120);b.y=60+Math.random()*(H-120);}
     b.x=Math.max(b.r,Math.min(W-b.r,b.x));b.y=Math.max(b.r,Math.min(H-b.r,b.y));
     if(c===25&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
@@ -1203,14 +1208,15 @@ function infHudUpdate(){
   if(!infMode)return;
   const alive=balls.filter(b=>b.alive&&!b.clone&&!b.banyongPet&&!b.kayPet);
   let html;
-  if(infTeamMode){html=[1,2,3,4].map(k=>{const tot=balls.filter(b=>b.infMode&&b.team===k).length;if(!tot)return'';const n=alive.filter(b=>b.team===k).length;return `<span style="background:${INF_TEAM_COL[k-1]}">${INF_TEAM_N[k-1]}팀 ${n}/${tot}</span>`;}).join('');}
-  else{html=`<span style="background:#555">남은 인원 ${alive.length}/${balls.filter(b=>b.infMode).length}</span>`;}
+  html=[1,2,3,4].map(k=>{const tot=balls.filter(b=>b.infMode&&b.team===k).length;if(!tot)return'';const n=alive.filter(b=>b.team===k).length;return `<span style="background:${INF_TEAM_COL[k-1]}">${INF_TEAM_N[k-1]}팀 ${n}/${tot}</span>`;}).join('');
+  const soloTot=balls.filter(b=>b.infMode&&b.team>=100).length;
+  if(soloTot)html+=`<span style="background:#555">개인 ${alive.filter(b=>b.team>=100).length}/${soloTot}</span>`;
   if(html!==infHudStr){infHudStr=html;document.getElementById('infHud').innerHTML=html;}
 }
 function drawInfRings(){
-  if(!infMode||!infTeamMode)return;
+  if(!infMode)return;
   ctx.save();ctx.lineWidth=3;
-  for(const b of balls){if(!b.alive||!b.infMode)continue;ctx.strokeStyle=INF_TEAM_COL[(b.team||1)-1];ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(b.x,b.y,b.r+4,0,6.283);ctx.stroke();}
+  for(const b of balls){if(!b.alive||!b.infMode||!(b.team>=1&&b.team<=4))continue;ctx.strokeStyle=INF_TEAM_COL[(b.team||1)-1];ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(b.x,b.y,b.r+4,0,6.283);ctx.stroke();}
   ctx.restore();
 }
 function reset(){
