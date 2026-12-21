@@ -86,7 +86,7 @@ button:active{transform:scale(.96)}
 </head>
 <body>
 <div id="sel"><h2>캐릭터 선택</h2><div id="msg"></div><div id="pickSummary"></div><div class="row"><span class="pl p1">1P</span><div class="opts" id="o0"></div></div><div class="row"><span class="pl p2">2P</span><div class="opts" id="o1"></div></div><button id="go">대결 시작</button> <button id="prac" class="ghost">연습장</button> <button id="raidBtn" class="ghost">보스레이드</button> <button id="hidBtn" class="ghost">히든</button> <button id="infBtn" class="ghost">무한모드</button></div>
-<div id="infSel" style="display:none"><h2>무한모드</h2><div id="infMsg"></div><div id="infTop"><div class="infSeg"><button id="infTeamBtn">팀전</button><button id="infFfaBtn" class="ghost">개인전</button></div><div id="infSum"></div><div class="infSeg"><button id="infClear" class="ghost">전부 0명</button></div></div><div id="infList"></div><button id="infGo">무한 대난투 시작</button> <button id="infBack" class="ghost">메인으로</button></div>
+<div id="infSel" style="display:none"><h2>무한모드</h2><div id="infMsg"></div><div id="infTop"><div class="infSeg"><button id="infTeamBtn">팀전</button><button id="infFfaBtn" class="ghost">개인전</button></div><div class="infSeg" id="infMapBtns"></div><div id="infSum"></div><div class="infSeg"><button id="infClear" class="ghost">전부 0명</button></div></div><div id="infList"></div><button id="infGo">무한 대난투 시작</button> <button id="infBack" class="ghost">메인으로</button></div>
 <div id="infHud" style="display:none"></div>
 <div id="raidSel" style="display:none"><h2>보스레이드</h2><div id="raidMsg"></div><div id="raidPickSummary"></div><div class="row"><span class="pl p1">1P</span><div class="opts" id="ro0"></div></div><div class="row"><span class="pl p2">2P</span><div class="opts" id="ro1"></div></div><div class="row"><span class="pl p3">3P</span><div class="opts" id="ro2"></div></div><div class="row"><span class="pl p4">BOSS</span><div class="opts" id="raidBossBox"></div></div><button id="raidGo">레이드 시작</button> <button id="raidBack" class="ghost">메인으로</button></div>
 <div id="hidModal" style="display:none;position:fixed;inset:0;background:rgba(10,8,16,.55);z-index:200;align-items:center;justify-content:center">
@@ -105,7 +105,7 @@ button:active{transform:scale(.96)}
 <div class="bar" id="prbar" style="display:none"><button class="ghost" data-pf="0u">1P 궁극기 충전</button><button class="ghost" data-pf="0s">1P 스킬 바로</button><button class="ghost" data-pf="1u">2P 궁극기 충전</button><button class="ghost" data-pf="1s">2P 스킬 바로</button></div>
 <div class="bar" id="bar" style="display:none"><button class="ghost" id="home">메인으로</button><button id="retry">다시하기</button></div>
 <script>
-const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=600,H=600;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W=600,H=600; // 무한모드에서는 맵 크기를 키울 수 있어서 let
 const COLORS=['#9b5de5','#2e86e4','#5b6b8c','#6fae2f','#b79cff','#e45fa3','#7a3f1a','#c0334d','#2e9e8f','#ff6a1a','#8a1f2b','#3fe0b0','#8a95a6','#4a4f57','#ff9fc2','#232428','#d94f2b','#ff8fd6','#c9a8ff','#4b3b2a','#ffd54f','#3a7dff','#d8dce2','#ff3b2f','#f4c27a','#aee0f5','#7ad0ff','#6b7b8c','#7a1420'];
 const NAMES=['타마토아','더미','1010','DK웨스트','모잉','쿠쿠양','윌리웡카','연민하','비앙카','예저리콜더싸한','네라뷸','초민트','박대석','더블배럴가이','이쁜이','보승슬레이어','베이크','플라워리','세스','송규호','오리지날이쁜이','반용주','킹카봇','분노용주','제임스','이름을도무지뭔지모르겠는년','케이','중국미남황보승','스탠리'];
 const SKILLS=['shiny','heal','seq','dk','moing','cuku','wonka','cam','bia','fire','nera','mint','daeseok','barrel','ppeun','boseung','bake','flower','seth','song','ppeun','banyong','kingcar','rage','james',null,'kay','hwangbo','stanley'];
@@ -1089,6 +1089,7 @@ document.getElementById('raidSel').addEventListener('click',e=>{
   raidPick[+o.parentNode.id.slice(2)]=+o.dataset.c;renderRaidSel();
 });
 function go(){
+  if(!infMode){W=H=600;cv.style.maxWidth='';}
   selEl.style.display='none';document.getElementById('raidSel').style.display='none';cv.style.display='';ui.style.display='';document.getElementById('bar').style.display='';document.getElementById('prbar').style.display=practice?'':'none';
   mode='fight';unlock();reset();started=true;
 }
@@ -1112,16 +1113,18 @@ document.getElementById('home').onclick=()=>{sfx('click');if(infMode)showInfSele
 document.getElementById('retry').onclick=()=>{sfx('click');stopSlice();reset();started=true;if(infMode){ui.style.display='none';infHudStr='';}};
 
 // ===== 무한모드: 캐릭터마다 0~10명씩 골라 대난투 (팀전: 캐릭터별로 A~D팀 지정 / 개인전: 전원 각자) =====
-let infMode=false,infTeamMode=true,infCounts={},infTeams={};
+let infMode=false,infTeamMode=true,infCounts={},infTeams={},infMap=600;
+const INF_MAPS=[[600,'맵 보통'],[900,'맵 큼'],[1200,'맵 아주 큼'],[1600,'맵 초대형']];
 const INF_MAX=10,INF_TEAM_N=['A','B','C','D'],INF_TEAM_COL=['#ff4a4a','#3a8dff','#3fbf5a','#f0b400'];
-try{const sv=JSON.parse(localStorage.getItem('infCfg')||'null');if(sv){infTeams=sv.t||{};infTeamMode=sv.m!==false;}}catch(e){}
-function infSave(){try{localStorage.setItem('infCfg',JSON.stringify({t:infTeams,m:infTeamMode}));}catch(e){}}
+try{const sv=JSON.parse(localStorage.getItem('infCfg')||'null');if(sv){infTeams=sv.t||{};infTeamMode=sv.m!==false;if(INF_MAPS.some(m=>m[0]===sv.w))infMap=sv.w;}}catch(e){}
+function infSave(){try{localStorage.setItem('infCfg',JSON.stringify({t:infTeams,m:infTeamMode,w:infMap}));}catch(e){}}
 function infTotal(){return ROSTER.reduce((a,c)=>a+(infCounts[c]||0),0);}
 function infTeamsUsed(){return new Set(ROSTER.filter(c=>infCounts[c]>0).map(c=>infTeams[c]||1));}
 function renderInf(){
   document.getElementById('infMsg').textContent=msg;
   document.getElementById('infTeamBtn').className=infTeamMode?'':'ghost';
   document.getElementById('infFfaBtn').className=infTeamMode?'ghost':'';
+  document.getElementById('infMapBtns').innerHTML=INF_MAPS.map(m=>`<button data-map="${m[0]}" class="${infMap===m[0]?'':'ghost'}">${m[1]}</button>`).join('');
   document.getElementById('infList').innerHTML=ROSTER.map(c=>{const n=infCounts[c]||0,t=infTeams[c]||1;
     return `<div class="infC${n?' on':''}" data-c="${c}"><div class="th" style="background:${COLORS[c]}">${IMGS[c]?'<img src="'+IMGS[c].src+'">':''}</div><b>${NAMES[c]}</b>
     <div class="infCnt"><button class="ghost" data-a="-">−</button><span>${n}</span><button class="ghost" data-a="+">+</button></div>
@@ -1146,6 +1149,7 @@ document.getElementById('infSel').addEventListener('click',e=>{
     if(btn.dataset.a)return; // +/−는 꾹 누르기 핸들러에서 처리
     if(btn.dataset.t)infTeams[c]=+btn.dataset.t;
     sfx('click');infSave();renderInf();return;}
+  if(btn&&btn.dataset.map){sfx('click');infMap=+btn.dataset.map;infSave();renderInf();return;}
   if(card&&!btn){const c=+card.dataset.c;if(!infCounts[c]){infCounts[c]=1;sfx('click');infSave();renderInf();}}
 });
 // +/− 꾹 누르면 숫자가 쫘르르 오르내림 (처음 한 번 → 0.3초 뒤부터 점점 빨라지며 반복)
@@ -1180,16 +1184,16 @@ document.getElementById('infGo').onclick=()=>{
   const tot=infTotal();
   if(tot<2){msg='2명 이상 골라주세요';renderInf();return;}
   if(infTeamMode&&infTeamsUsed().size<2){msg='팀전은 2팀 이상 있어야 해요';renderInf();return;}
-  sfx('click');practice=false;raidMode=false;infMode=true;msg='';go();
+  sfx('click');practice=false;raidMode=false;infMode=true;msg='';W=H=infMap;cv.style.maxWidth=infMap>600?'min(96vw,96vh,900px)':'';go();
   document.getElementById('infSel').style.display='none';ui.style.display='none';document.getElementById('infHud').style.display='';
 };
 function infBuildBalls(){
   const list=[];for(const c of ROSTER){const n=infCounts[c]||0;for(let k=0;k<n;k++)list.push(c);}
-  const teamCenters={1:[130,130],2:[470,470],3:[470,130],4:[130,470]};
+  const q=W*.22,teamCenters={1:[q,q],2:[W-q,H-q],3:[W-q,q],4:[q,H-q]},spread=Math.max(170,W*.28);
   return list.map((c,idx)=>{const b=mk(c);b.id=idx;
     b.team=infTeamMode?(infTeams[c]||1):idx+1;b.p=b.team;b.infMode=true;
-    if(infTeamMode){const tc=teamCenters[b.team];b.x=tc[0]+(Math.random()-.5)*170;b.y=tc[1]+(Math.random()-.5)*170;}
-    else{b.x=60+Math.random()*480;b.y=60+Math.random()*480;}
+    if(infTeamMode){const tc=teamCenters[b.team];b.x=tc[0]+(Math.random()-.5)*spread;b.y=tc[1]+(Math.random()-.5)*spread;}
+    else{b.x=60+Math.random()*(W-120);b.y=60+Math.random()*(H-120);}
     b.x=Math.max(b.r,Math.min(W-b.r,b.x));b.y=Math.max(b.r,Math.min(H-b.r,b.y));
     if(c===25&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
     return b;});
