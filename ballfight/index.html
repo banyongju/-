@@ -1034,7 +1034,9 @@ function checkFlowerUnlock(){
           const ang=r.a+r.sp*age,len=r.len*grow,ex=tb.x+Math.cos(ang)*len,ey=tb.y+Math.sin(ang)*len;
           if(segDist(fx,fy,tb.x,tb.y,ex,ey)<40){
             hiddenUnlocked[17]=true;renderHidden();saveHiddenUnlocked();
-            playOneShot(flowerUnlockBuf,1);
+            // 해금 효과음이 타마토아 필살기 음악에 묻히지 않게: 음악을 끊고 효과음을 크게
+            for(const t of tamBalls){try{stopSlice(t)}catch(e){}}
+            playOneShot(flowerUnlockBuf,2.2);
             fl.push({x:W/2,y:H/2-60,o:null,life:2.6,t:'히든 캐릭터 해금! 플라워리',col:'#ff8fd6'});
             burst(fx,fy,'#ff4fd8',30,420);burst(fx,fy,'#5fe6ff',30,420);
             shk=Math.max(shk,.5);
