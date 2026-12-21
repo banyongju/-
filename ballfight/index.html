@@ -4525,6 +4525,22 @@ function banyongMimic(p,T,ta){
   else if(kind==='pull'){for(const o of balls){if(!o.alive||o.team===p.team||air(o))continue;const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;if(d<190){o.vx+=dx/d*380;o.vy+=dy/d*380;hurt(o,4);}}impactRing(p.x,p.y,'#c77dff',190,p.r,.4);}
   else if(kind==='summon'){const st=BANYONG_READY_STYLES.filter(k=>k!=='clown');spawnBanyongPet(p.x+(Math.random()-.5)*30,p.y+(Math.random()-.5)*30,p.team,{style:st[Math.floor(Math.random()*st.length)],small:true});}
 }
+
+// 삐에로용주: 진짜 캐릭터 스킬 복사. 펫을 잠깐 그 캐릭터처럼(스킬·무기·필살기 카운트) 만들어서 게임 원래 스킬 로직이 그대로 돌게 한다
+const BANYONG_CLOWN_POOL=[0,2,3,4,5,6,7,9,11,12,13,15,16,18,22,24,27,28]; // 보스·변신/부활/무적·소환 연쇄 등 펫이 쓰면 꼬이는 캐릭터는 제외
+const BANYONG_CLOWN_KEYS=['skill','seq','si','ult','t','len','dmg','cap','spin','treasure','glow'];
+function banyongClownCopy(p){
+  // 이전에 복사했던 스킬의 진행 중 상태 정리
+  for(const k of ['show','cs','cu','src','song'])if(p[k]){try{p[k].stop&&p[k].stop()}catch(e){}try{p[k].el&&p[k].el.remove()}catch(e){}p[k]=null;}
+  const i=BANYONG_CLOWN_POOL[Math.floor(Math.random()*BANYONG_CLOWN_POOL.length)];
+  const t=mk(i);
+  for(const k of BANYONG_CLOWN_KEYS)p[k]=t[k];
+  p.cnt=0;p.g=.97;p.boost=0;p.dmgMul=.6;p.mimIdx=i;p.mimIcon={idx:i,t:3};
+  p.vx=p.vx||t.vx;p.vy=p.vy||t.vy;
+  const sk=(SK[t.skill]||'').split('/')[0].split('(')[0].trim();
+  fl.push({x:p.x,y:p.y-p.r-24,life:1.2,t:NAMES[i]+(sk?' - '+sk:'')+'!',col:'#ff2d2d'});
+  burst(p.x,p.y,COLORS[i],14,220);
+}
 function banyongPetDeath(p){
   // 죽는 순간 특수효과 (찐빵은 분열, 삐에로는 빵빠레 스턴)
   if(p.deathDone)return;p.deathDone=true;
@@ -4596,10 +4612,10 @@ function banyongPetsStep(dt){
         fl.push({x:target.x,y:target.y-target.r-10,life:.8,t:'찰싹!',col:'#e45fa3'});
       }
     }else if(s==='clown'){
-      // 삐에로용주(리워크2): 광대라서 흉내쟁이 → 쿨타임마다 게임의 모든 캐릭터 중 하나를 골라 그 캐릭터 공격을 한 번 따라 함(난사 X)
+      // 삐에로용주(리워크3): 3초마다 게임의 캐릭터 중 하나로 '변장' → 그 캐릭터의 진짜 스킬(타마토아 빛나, 1010 Load and Shoot 등)을 그대로 사용
       if(p.vx===0&&p.vy===0){const ra=Math.random()*6.283;p.vx=Math.cos(ra)*110;p.vy=Math.sin(ra)*110;}
-      if(p.mimDash>0){p.mimDash-=dt;if(touch&&!p.mimHit){p.mimHit=true;hurt(target,9);target.vx+=Math.cos(ta)*360;target.vy+=Math.sin(ta)*360;burst(target.x,target.y,'#ff2d2d',12,240);}}
-      if(p.atkCd<=0&&target){p.atkCd=2.2;banyongMimic(p,target,ta);}
+      p.mimT=(p.mimT===undefined?0:p.mimT)-dt;
+      if(p.mimT<=0){p.mimT=3;banyongClownCopy(p);}
     }else if(s==='doodle'){
       // 낙서용주(리워크): 적 주위에 낙서로 동그라미 감옥을 그려 2.5초 가둠 → 감옥 밖으로 못 나가고, 안에서 낙서가 계속 긁어서 피해
       if(p.dT===undefined||(p.dT-=dt)<=0){p.dT=.7+Math.random()*.5;const ra=Math.random()*6.283;p.vx=Math.cos(ra)*150;p.vy=Math.sin(ra)*150;}
@@ -7760,6 +7776,7 @@ function drawShows(){
   }
 }
 function draw(){
+  if(infMode)shk=0; // 무한모드: 여러 명이 동시에 화면을 흔들어서 안 보인다는 피드백 → 화면 흔들림 끔
   if(shk>0){shk=Math.max(0,shk-.016);const shkAmp=Math.min(70,70*shk/.3);cv.style.transform='translate('+((Math.random()-.5)*shkAmp)+'px,'+((Math.random()-.5)*shkAmp)+'px)';}else if(cv.style.transform)cv.style.transform='';
   if(scrFlash>0)scrFlash=Math.max(0,scrFlash-.016*2.2);
   updUI();
