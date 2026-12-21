@@ -1236,7 +1236,7 @@ function reset(){
     if(practice&&!raidMode&&slot===1){b.dummy=true;b.skill=null;b.name='루아녹스';b.img=ruaImg;b.x=430;b.y=300;b.vx=b.vy=0;}
     if(c===25&&!b.dummy&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
     return b});
-  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;buildUI();
+  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;buildUI();
   try{fuSrc&&fuSrc.stop()}catch(e){}fuSrc=null;
   dkT0=performance.now();
   if(balls.some(x=>x.name==='DK웨스트'&&!x.dummy))playDK();
@@ -4390,7 +4390,7 @@ const BANYONG_PET_DEFS={
   scream:{name:'고함용주',   col:'#ff5a4a', hp:22},
   booger:{name:'코딱지용주', col:'#8bd14a', hp:20},
   wobble:{name:'찰싹용주',   col:'#e45fa3', hp:16},
-  clown: {name:'삐에로용주', col:'#ff2d2d', hp:20},
+  clown: {name:'삐에로용주', col:'#ff2d2d', hp:40},
   doodle:{name:'낙서용주',   col:'#222222', hp:18},
   wide:  {name:'감시용주',   col:'#5aff8a', hp:22},
   wavy:  {name:'아지랑이용주', col:'#ff7a1a', hp:22},
@@ -4409,7 +4409,7 @@ const BANYONG_STYLE_IMG={};
 for(const k in BANYONG_PET_IMG_SRC){const im=new Image();im.src=BANYONG_PET_IMG_SRC[k];BANYONG_STYLE_IMG[k]=im;}
 Object.assign(BANYONG_STYLE_IMG,{sponge:banyongStyleImg_sponge,newsummon:banyongStyleImg_newsummon,tears:banyongStyleImg_tears,napjug:banyongStyleImg_napjug,spin:banyongStyleImg_spin,rage:rageImg});
 const BANYONG_READY_STYLES=Object.keys(BANYONG_PET_DEFS);
-let banyongInk=[];
+let banyongInk=[],banyongCages=[];
 function banyongWallT(x,y,dx,dy){let t=2000;if(dx>0.0001)t=Math.min(t,(W-x)/dx);else if(dx<-0.0001)t=Math.min(t,(0-x)/dx);if(dy>0.0001)t=Math.min(t,(H-y)/dy);else if(dy<-0.0001)t=Math.min(t,(0-y)/dy);return Math.max(0,t);}
 function banyongBeamHit(team,x0,y0,x1,y1,w,dmg,col,onHit){
   let any=false;
@@ -4514,7 +4514,7 @@ function banyongPetDeath(p){
     fl.push({x:p.x,y:p.y-p.r-10,life:.9,t:'반으로 갈라짐',col:'#f4c27a'});
   }
   if(p.style==='clown'){
-    for(const o of balls){if(!o.alive||o.team===p.team||air(o))continue;if(Math.hypot(o.x-p.x,o.y-p.y)<90){o.stun=Math.max(o.stun||0,.6);hurt(o,5);}}
+    for(const o of balls){if(o.tauntBy===p)o.tauntBy=null;}
     burst(p.x,p.y,'#ff2d2d',14,260);burst(p.x,p.y,'#ffd84a',14,260);burst(p.x,p.y,'#3a7dff',14,260);
     impactRing(p.x,p.y,'#ffd84a',10,90,.35);
     fl.push({x:p.x,y:p.y-p.r-10,life:.9,t:'빵빠레~',col:'#ff2d2d'});
@@ -4575,13 +4575,34 @@ function banyongPetsStep(dt){
         if(touch&&p.atkCd<=0){p.stick=target;p.stickT=3;p.stickA=Math.random()*6.283;p.stickTick=0;fl.push({x:target.x,y:target.y-target.r-10,life:.8,t:'찰싹!',col:'#e45fa3'});}
       }
     }else if(s==='clown'){
-      // 삐에로용주: 빨간 코를 던짐(벽에 2번 튕김) / 죽으면 빵빠레 스턴
-      if(p.vx===0&&p.vy===0){const ra=Math.random()*6.283;p.vx=Math.cos(ra)*140;p.vy=Math.sin(ra)*140;}
-      if(target&&p.atkCd<=0){p.atkCd=1.3;banyongShoot(p,ta,300,5,{col:'#ff2d2d',bounce:2,r:8,life:3});}
+      // 삐에로용주(리워크): "빵빵~!" 경적으로 주변 적을 전부 도발 → 1.6초 동안 적들이 삐에로한테 강제로 끌려옴(튼튼함)
+      //   도발이 끝나면 삐에로 주변에서 색종이 폭죽이 터져 피해 + 기절
+      if(p.vx===0&&p.vy===0){const ra=Math.random()*6.283;p.vx=Math.cos(ra)*90;p.vy=Math.sin(ra)*90;}
+      if(p.tauntT>0){
+        p.tauntT-=dt;p.vx*=.9;p.vy*=.9;
+        for(const o of balls){if(!o.alive||o.tauntBy!==p)continue;const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;
+          if(d>p.r+o.r+6){o.vx+=(dx/d*330-o.vx)*Math.min(1,dt*5);o.vy+=(dy/d*330-o.vy)*Math.min(1,dt*5);}}
+        if(p.tauntT<=0){
+          for(const o of balls){if(o.tauntBy===p)o.tauntBy=null;if(!o.alive||o.team===p.team||air(o))continue;if(Math.hypot(o.x-p.x,o.y-p.y)<120+o.r){hurt(o,10);o.stun=Math.max(o.stun||0,.7);}}
+          for(const cc of ['#ff2d2d','#ffd84a','#3a7dff','#5aff8a','#ff8fd6'])burst(p.x,p.y,cc,12,300);
+          impactRing(p.x,p.y,'#ffd84a',p.r,125,.4);shk=Math.max(shk,.3);
+          fl.push({x:p.x,y:p.y-p.r-10,life:.9,t:'짜잔~!',col:'#ff2d2d'});
+          p.atkCd=3.2;
+        }
+      }else if(p.atkCd<=0&&target&&bd<240){
+        p.tauntT=1.6;
+        for(const o of balls){if(!o.alive||o.team===p.team||air(o))continue;if(Math.hypot(o.x-p.x,o.y-p.y)<240+o.r)o.tauntBy=p;}
+        impactRing(p.x,p.y,'#ff2d2d',p.r,240,.5);
+        fl.push({x:p.x,y:p.y-p.r-10,life:.9,t:'빵빵~! 이리 와~',col:'#ff2d2d'});
+      }
     }else if(s==='doodle'){
-      // 낙서용주: 돌아다니며 낙서 자국을 남김 → 밟으면 따끔
-      if(p.dT===undefined||(p.dT-=dt)<=0){p.dT=.6+Math.random()*.5;const ra=target&&Math.random()<.5?ta+(Math.random()-.5)*1.5:Math.random()*6.283;p.vx=Math.cos(ra)*200;p.vy=Math.sin(ra)*200;}
-      p.inkT=(p.inkT||0)-dt;if(p.inkT<=0){p.inkT=.07;banyongInk.push({x:p.x,y:p.y,life:2.6,team:p.team});}
+      // 낙서용주(리워크): 적 주위에 낙서로 동그라미 감옥을 그려 2.5초 가둠 → 감옥 밖으로 못 나가고, 안에서 낙서가 계속 긁어서 피해
+      if(p.dT===undefined||(p.dT-=dt)<=0){p.dT=.7+Math.random()*.5;const ra=Math.random()*6.283;p.vx=Math.cos(ra)*150;p.vy=Math.sin(ra)*150;}
+      if(p.atkCd<=0&&target&&bd<280&&!banyongCages.some(k=>k.o===target)){
+        p.atkCd=3.5;
+        banyongCages.push({o:target,x:target.x,y:target.y,r:target.r+34,life:2.5,team:p.team,tick:0,draw:0,seed:Math.random()*100});
+        fl.push({x:target.x,y:target.y-target.r-12,life:.8,t:'갇혔다!',col:'#222'});
+      }
     }else if(s==='wide'){
       // 감시용주: 눈이 양옆에 붙어서 시야가 넓다 → 직접 싸우진 않고 아군(반용주 본체+용주들)을 지켜보며 회복시켜줌
       if(p.vx===0&&p.vy===0){const ra=Math.random()*6.283;p.vx=Math.cos(ra)*110;p.vy=Math.sin(ra)*110;}
@@ -4729,6 +4750,16 @@ function banyongPetsStep(dt){
     }
     p.screamT=Math.max(0,(p.screamT||0)-dt);p.wideT=Math.max(0,(p.wideT||0)-dt);
   }
+  // 낙서 감옥: 가둔 적이 밖으로 못 나가게 막고, 안에서 긁는 피해
+  for(const k of banyongCages){
+    k.life-=dt;k.draw=Math.min(1,k.draw+dt*4);const o=k.o;
+    if(!o.alive){k.life=0;continue;}
+    const dx=o.x-k.x,dy=o.y-k.y,d=Math.hypot(dx,dy)||1,lim=k.r-o.r;
+    if(lim>0&&d>lim){o.x=k.x+dx/d*lim;o.y=k.y+dy/d*lim;const vn=(o.vx*dx+o.vy*dy)/d;if(vn>0){o.vx-=2*vn*dx/d;o.vy-=2*vn*dy/d;}}
+    k.tick-=dt;if(k.tick<=0){k.tick=.5;hurt(o,4);burst(o.x,o.y,'#222',6,120);}
+  }
+  banyongCages=banyongCages.filter(k=>k.life>0);
+  for(const o of balls){if(o.tauntBy&&!o.tauntBy.alive)o.tauntBy=null;}
   // 낙서 자국
   for(const k of banyongInk){k.life-=dt;}
   banyongInk=banyongInk.filter(k=>k.life>0);
@@ -4778,6 +4809,17 @@ function drawBanyongThrows(){
   }
 }
 function drawBanyongPets(){
+  // 낙서 감옥 (손으로 그린 듯 삐뚤빼뚤한 겹동그라미, 그려지는 애니메이션)
+  for(const k of banyongCages){
+    const a=Math.min(1,k.life/.4);ctx.save();ctx.globalAlpha=.85*a;ctx.strokeStyle='#222';ctx.lineCap='round';ctx.lineJoin='round';
+    for(let ring=0;ring<2;ring++){ctx.lineWidth=ring?1.6:2.8;ctx.beginPath();const steps=40,end=Math.floor(steps*k.draw);
+      for(let i=0;i<=end;i++){const t=i/steps*6.283,j=Math.sin(t*7+k.seed+ring*3)*3+Math.sin(t*13+k.seed*2)*2;const rr=k.r+j+ring*4;const x=k.x+Math.cos(t)*rr,y=k.y+Math.sin(t)*rr;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
+      ctx.stroke();}
+    if(k.draw>=1){ctx.lineWidth=1.4;ctx.globalAlpha=.5*a;for(let i=0;i<6;i++){const t=i/6*6.283+k.seed;ctx.beginPath();ctx.moveTo(k.x+Math.cos(t)*(k.r-6),k.y+Math.sin(t)*(k.r-6));ctx.lineTo(k.x+Math.cos(t+.25)*(k.r+8),k.y+Math.sin(t+.25)*(k.r+8));ctx.stroke();}}
+    ctx.restore();
+  }
+  // 삐에로 도발 줄 (끌려가는 적 ↔ 삐에로)
+  for(const o of balls){const p=o.tauntBy;if(!p||!o.alive||!p.alive)continue;ctx.save();ctx.globalAlpha=.55;ctx.strokeStyle='#ff2d2d';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.lineDashOffset=-performance.now()/30;ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();}
   // 낙서 자국
   if(banyongInk.length){ctx.save();ctx.fillStyle='#222';for(const k of banyongInk){ctx.globalAlpha=Math.min(.75,k.life*.5);ctx.beginPath();ctx.arc(k.x,k.y,6,0,6.283);ctx.fill();}ctx.restore();}
   const now=performance.now();
