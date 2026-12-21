@@ -3297,7 +3297,7 @@ function drawStanleyFistFx(){
     let ang=-Math.PI/2;
     if(T)ang=Math.atan2(T.y-b.y,T.x-b.x);
     const extend=(flash||dash)?1:(ch>0?.15-ch*.25:.2);
-    const reach=b.r+22+extend*40;
+    const reach=b.r+30+extend*44;
     const fx=b.x+Math.cos(ang)*reach,fy=b.y+Math.sin(ang)*reach,fr=b.r*.56*(1+ch*.15);
     // 기 충전 오라(몸 + 주먹)
     if(ch>0&&!dash){
@@ -3323,39 +3323,33 @@ function drawStanleyFistFx(){
       ctx.globalAlpha=.55;ctx.strokeStyle='#ffd84a';ctx.lineWidth=8;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(b.x-Math.cos(ang)*b.r*1.5,b.y-Math.sin(ang)*b.r*1.5);ctx.lineTo(fx,fy);ctx.stroke();ctx.globalAlpha=1;
     }
-    // 근육질 팔뚝: 어깨→알통(불룩)→손목으로 좁아지는 실루엣
+    // 팔: 깔끔한 만화풍 근육팔 (살색, 어깨 쪽이 굵고 손목으로 부드럽게 가늘어짐 + 알통 하나)
     {
-      const sx=b.x+Math.cos(ang)*(b.r*.7),sy=b.y+Math.sin(ang)*(b.r*.7);
-      const L=Math.hypot(fx-sx,fy-sy),ux=(fx-sx)/(L||1),uy=(fy-sy)/(L||1),nx=-uy,ny=ux;
-      const wS=b.r*.55,wB=b.r*.82*(1+ch*.15),wE=b.r*.5,wF=b.r*.66*(1+ch*.1),wW=b.r*.36;
-      const P=(t,w,side)=>[sx+ux*L*t+nx*w*side,sy+uy*L*t+ny*w*side];
-      const pathArm=()=>{ctx.beginPath();
-        let p=P(0,wS,1);ctx.moveTo(p[0],p[1]);
-        let c=P(.22,wB*1.2,1),q=P(.45,wE,1);ctx.quadraticCurveTo(c[0],c[1],q[0],q[1]); // 알통
-        c=P(.62,wF*1.15,1);q=P(.9,wW,1);ctx.quadraticCurveTo(c[0],c[1],q[0],q[1]);   // 전완근
-        q=P(.9,wW,-1);ctx.lineTo(q[0],q[1]);
-        c=P(.65,wF*1.05,-1);q=P(.45,wE*.95,-1);ctx.quadraticCurveTo(c[0],c[1],q[0],q[1]);
-        c=P(.25,wB*1.0,-1);p=P(0,wS,-1);ctx.quadraticCurveTo(c[0],c[1],p[0],p[1]);ctx.closePath();};
-      ctx.lineJoin='round';
-      pathArm();
-      const ga=ctx.createLinearGradient(P(.3,wB,1)[0],P(.3,wB,1)[1],P(.3,wB,-1)[0],P(.3,wB,-1)[1]);ga.addColorStop(0,'#c23a4e');ga.addColorStop(.55,'#a3283a');ga.addColorStop(1,'#6e1424');
-      ctx.fillStyle=ga;ctx.fill();ctx.strokeStyle='#2a0408';ctx.lineWidth=3;ctx.stroke();
-      // 알통·전완근 하이라이트 + 근육 결
-      const an=Math.atan2(uy,ux);
-      let h=P(.22,wB*.5,1);ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();ctx.ellipse(h[0],h[1],L*.13,wB*.3,an,0,6.283);ctx.fill();
-      h=P(.64,wF*.45,1);ctx.fillStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.ellipse(h[0],h[1],L*.11,wF*.25,an,0,6.283);ctx.fill();
-      ctx.strokeStyle='rgba(42,4,8,.6)';ctx.lineWidth=2;
-      ctx.beginPath();let m1=P(.08,wB*.2,-1),m2=P(.4,wE*.3,1),mc=P(.25,wB*.6,0);ctx.moveTo(m1[0],m1[1]);ctx.quadraticCurveTo(mc[0],mc[1],m2[0],m2[1]);ctx.stroke(); // 이두 갈라짐
-      ctx.beginPath();m1=P(.5,wE*.2,-1);m2=P(.82,wW*.3,1);mc=P(.65,wF*.5,0);ctx.moveTo(m1[0],m1[1]);ctx.quadraticCurveTo(mc[0],mc[1],m2[0],m2[1]);ctx.stroke();
-      if(ch>.3&&!dash){ // 힘줄
-        ctx.strokeStyle='rgba(255,90,90,'+(.3+.5*ch)+')';ctx.lineWidth=1.2;ctx.beginPath();const v1=P(.55,wW*.6,-1),v2=P(.8,wW*.3,-1);ctx.moveTo(v1[0],v1[1]);ctx.lineTo(v2[0]+Math.sin(now/40)*1,v2[1]);ctx.stroke();
-      }
+      const px=-Math.sin(ang),py=Math.cos(ang);
+      const sx=b.x+Math.cos(ang)*b.r*.45,sy=b.y+Math.sin(ang)*b.r*.45;
+      const dx=fx-sx,dy=fy-sy,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+      const k=1+ch*.1,wS=b.r*.44*k,wW=b.r*.28*k,bump=b.r*.22*k;
+      const P=(t,o)=>[sx+ux*L*t+nx*o,sy+uy*L*t+ny*o];
+      ctx.beginPath();
+      let p=P(0,wS);ctx.moveTo(p[0],p[1]);
+      let c1=P(.25,wS+bump*2.2),c2=P(.55,wW+bump*.6);p=P(.88,wW);ctx.bezierCurveTo(c1[0],c1[1],c2[0],c2[1],p[0],p[1]); // 알통 쪽
+      p=P(.88,-wW);ctx.lineTo(p[0],p[1]);
+      c1=P(.55,-wW-bump*.3);c2=P(.2,-wS);p=P(0,-wS);ctx.bezierCurveTo(c1[0],c1[1],c2[0],c2[1],p[0],p[1]);
+      ctx.arc(sx,sy,wS,Math.atan2(-ny,-nx),Math.atan2(ny,nx),true);ctx.closePath();
+      const g=ctx.createLinearGradient(P(.3,wS)[0],P(.3,wS)[1],P(.3,-wS)[0],P(.3,-wS)[1]);g.addColorStop(0,'#ffd2ad');g.addColorStop(1,'#d98f63');
+      ctx.fillStyle=g;ctx.fill();ctx.lineJoin='round';ctx.strokeStyle='#5a2a14';ctx.lineWidth=2.2;ctx.stroke();
+      // 알통 하이라이트 + 근육선 하나
+      p=P(.26,wS*.55+bump*.6);ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.ellipse(p[0],p[1],L*.12,wS*.22,Math.atan2(uy,ux),0,6.283);ctx.fill();
+      ctx.strokeStyle='rgba(90,42,20,.5)';ctx.lineWidth=1.4;p=P(.42,wS*.75);const q=P(.5,wS*.05);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.quadraticCurveTo(P(.5,wS*.45)[0],P(.5,wS*.45)[1],q[0],q[1]);ctx.stroke();
+      // 빨간 반팔 소매
+      ctx.beginPath();ctx.arc(sx,sy,wS*1.12,0,6.283);ctx.fillStyle='#8a1f2b';ctx.fill();ctx.strokeStyle='#2a0408';ctx.lineWidth=2.2;ctx.stroke();
     }
-    // 주먹
-    ctx.fillStyle='#8a1f2b';ctx.strokeStyle='#2a0408';ctx.lineWidth=2.6;
+    // 주먹 (살색, 손가락 마디선)
+    ctx.fillStyle='#f3b98f';ctx.strokeStyle='#5a2a14';ctx.lineWidth=2.4;
     ctx.beginPath();ctx.arc(fx,fy,fr,0,6.283);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#5a0e16';
-    for(let k=0;k<4;k++){const ka=ang+Math.PI/2+(k-1.5)*.34;ctx.beginPath();ctx.arc(fx+Math.cos(ka)*fr*.62+Math.cos(ang)*fr*.25,fy+Math.sin(ka)*fr*.62+Math.sin(ang)*fr*.25,fr*.36,0,6.283);ctx.fill();}
+    ctx.strokeStyle='rgba(90,42,20,.7)';ctx.lineWidth=1.6;
+    for(let k2=-1;k2<=1;k2++){const ka=ang+Math.PI/2,ox=Math.cos(ka)*fr*.38*k2,oy=Math.sin(ka)*fr*.38*k2;ctx.beginPath();ctx.moveTo(fx+ox+Math.cos(ang)*fr*.2,fy+oy+Math.sin(ang)*fr*.2);ctx.lineTo(fx+ox+Math.cos(ang)*fr*.75,fy+oy+Math.sin(ang)*fr*.75);ctx.stroke();}
+    ctx.beginPath();ctx.arc(fx-Math.cos(ang)*fr*.1,fy-Math.sin(ang)*fr*.1,fr*.45,ang+Math.PI*.6,ang+Math.PI*1.4);ctx.stroke(); // 엄지
     ctx.restore();
   }
 }
