@@ -3226,14 +3226,148 @@ function stanleyPunchResolve(b){
 function stanleyTrueStep(b,dt){
   b.stanleyPunchCd=(b.stanleyPunchCd||0)-dt;
   b.stanleyPunchFlashT=Math.max(0,(b.stanleyPunchFlashT||0)-dt);
+  // 잔상 기록/소멸
+  b.stanleyTrail=(b.stanleyTrail||[]).filter(t=>(t.life-=dt)>0);
   if(b.stanleyPunchT>0){
     b.stanleyPunchT-=dt;
-    if(!b.stanleyPunchHit&&b.stanleyPunchT<=STANLEY_PUNCH_MARK_DUR-STANLEY_PUNCH_HIT_AT)stanleyPunchResolve(b);
-    if(b.stanleyPunchT<=0){b.stanleyPunchTarget=null;b.stanleyPunchCd=STANLEY_PUNCH_CD;}
+    const e=STANLEY_PUNCH_MARK_DUR-b.stanleyPunchT,T=b.stanleyPunchTarget;
+    if(e<STANLEY_DASH_AT){
+      // 기 충전: 제자리에 버티며 주먹에 기를 모은다 ("...리!" 직전까지)
+      b.stanleyCharge=Math.min(1,e/STANLEY_DASH_AT);b.stanleyDash=false;
+      b.vx*=Math.pow(.02,dt);b.vy*=Math.pow(.02,dt);
+    }else if(!b.stanleyPunchHit&&T&&T.alive){
+      // 돌진: 잔상을 남기며 표식 대상에게 쭉 들이받음
+      if(!b.stanleyDash){b.stanleyDash=true;shk=Math.max(shk,.25);burst(b.x,b.y,'#ffd84a',14,260);}
+      const left=Math.max(.04,STANLEY_PUNCH_HIT_AT-e),dx=T.x-b.x,dy=T.y-b.y,d=Math.hypot(dx,dy)||1,gap=Math.max(0,d-(T.r+b.r+6));
+      const sp=Math.min(2600,gap/left);
+      b.vx=dx/d*sp;b.vy=dy/d*sp;
+      b.stanleyTrailT=(b.stanleyTrailT||0)-dt;
+      if(b.stanleyTrailT<=0){b.stanleyTrailT=.025;b.stanleyTrail.push({x:b.x,y:b.y,life:.35});}
+    }
+    if(!b.stanleyPunchHit&&b.stanleyPunchT<=STANLEY_PUNCH_MARK_DUR-STANLEY_PUNCH_HIT_AT){
+      stanleyPunchResolve(b);b.stanleyCharge=0;b.stanleyDash=false;
+      const T2=b.stanleyPunchTarget;if(T2){const a=Math.atan2(b.y-T2.y,b.x-T2.x);b.vx=Math.cos(a)*180;b.vy=Math.sin(a)*180;}
+    }
+    if(b.stanleyPunchT<=0){b.stanleyPunchTarget=null;b.stanleyPunchCd=STANLEY_PUNCH_CD;b.stanleyCharge=0;b.stanleyDash=false;}
   }else if(b.stanleyPunchCd<=0&&!(b.stun>0)){
     stanleyStartPunch(b);
   }
 }
+function drawStanleyFistFx(){
+  // "진짜 스탠리": 근육질 팔뚝 + 주먹. 기를 모을 땐 주먹을 뒤로 당기고, 돌진/타격 순간엔 대상 방향으로 쭉 뻗는다
+  const now=performance.now();
+  for(const b of balls){
+    if(b.skill!=='stanley'||!b.alive||!b.stanleyTrueForm||b.stanleyJumpT>0)continue;
+    // 잔상
+    for(const t of (b.stanleyTrail||[])){
+      const a=Math.max(0,t.life/.35)*.45;ctx.save();ctx.globalAlpha=a;ctx.beginPath();ctx.arc(t.x,t.y,b.r,0,6.283);ctx.clip();
+      if(b.img&&b.img.complete)ctx.drawImage(b.img,t.x-b.r,t.y-b.r,b.r*2,b.r*2);else{ctx.fillStyle='#8a1f2b';ctx.fill();}
+      ctx.fillStyle='rgba(255,40,40,.35)';ctx.fillRect(t.x-b.r,t.y-b.r,b.r*2,b.r*2);ctx.restore();
+    }
+    const T=b.stanleyPunchTarget,ch=b.stanleyCharge||0,dash=!!b.stanleyDash;
+    const flash=b.stanleyPunchFlashT>0;
+    let ang=-Math.PI/2;
+    if(T)ang=Math.atan2(T.y-b.y,T.x-b.x);
+    const extend=(flash||dash)?1:(ch>0?.15-ch*.25:.2);
+    const reach=b.r+22+extend*40;
+    const fx=b.x+Math.cos(ang)*reach,fy=b.y+Math.sin(ang)*reach,fr=b.r*.56*(1+ch*.15);
+    // 기 충전 오라(몸 + 주먹)
+    if(ch>0&&!dash){
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      const pulse=.5+.5*Math.sin(now/(70-ch*40));
+      ctx.globalAlpha=.25+.35*ch;const g=ctx.createRadialGradient(b.x,b.y,b.r*.5,b.x,b.y,b.r*(1.6+ch*.8));
+      g.addColorStop(0,'rgba(255,60,40,0)');g.addColorStop(.6,'rgba(255,80,40,.35)');g.addColorStop(1,'rgba(255,200,60,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r*(1.6+ch*.8),0,6.283);ctx.fill();
+      const g2=ctx.createRadialGradient(fx,fy,0,fx,fy,fr*(2.2+ch*2.5+pulse*.6));
+      g2.addColorStop(0,'rgba(255,255,220,.95)');g2.addColorStop(.35,'rgba(255,200,60,.6)');g2.addColorStop(1,'rgba(255,60,30,0)');
+      ctx.globalAlpha=.5+.5*ch;ctx.fillStyle=g2;ctx.beginPath();ctx.arc(fx,fy,fr*(2.2+ch*2.5+pulse*.6),0,6.283);ctx.fill();
+      // 주먹으로 빨려드는 기 입자
+      const n=10;for(let i=0;i<n;i++){const ph=((now/(420-ch*220))+i/n)%1,pa=i*2.399+Math.floor(now/(420-ch*220)+i/n)*1.3,rr=(1-ph)*(b.r*2.6+20);
+        ctx.globalAlpha=ph*(.4+.6*ch);ctx.fillStyle=i%2?'#ffd84a':'#ff5a3a';ctx.beginPath();ctx.arc(fx+Math.cos(pa)*rr,fy+Math.sin(pa)*rr,2+ch*2.5,0,6.283);ctx.fill();}
+      ctx.restore();
+    }
+    ctx.save();
+    if(flash||dash){ // 내지르는 순간 스트릭
+      ctx.globalAlpha=.55;ctx.strokeStyle='#ffd84a';ctx.lineWidth=8;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(b.x-Math.cos(ang)*b.r*1.5,b.y-Math.sin(ang)*b.r*1.5);ctx.lineTo(fx,fy);ctx.stroke();ctx.globalAlpha=1;
+    }
+    // 근육질 팔뚝: 어깨→알통(불룩)→손목으로 좁아지는 실루엣
+    {
+      const sx=b.x+Math.cos(ang)*(b.r*.7),sy=b.y+Math.sin(ang)*(b.r*.7);
+      const L=Math.hypot(fx-sx,fy-sy),ux=(fx-sx)/(L||1),uy=(fy-sy)/(L||1),nx=-uy,ny=ux;
+      const wS=b.r*.55,wB=b.r*.82*(1+ch*.15),wE=b.r*.5,wF=b.r*.66*(1+ch*.1),wW=b.r*.36;
+      const P=(t,w,side)=>[sx+ux*L*t+nx*w*side,sy+uy*L*t+ny*w*side];
+      const pathArm=()=>{ctx.beginPath();
+        let p=P(0,wS,1);ctx.moveTo(p[0],p[1]);
+        let c=P(.22,wB*1.2,1),q=P(.45,wE,1);ctx.quadraticCurveTo(c[0],c[1],q[0],q[1]); // 알통
+        c=P(.62,wF*1.15,1);q=P(.9,wW,1);ctx.quadraticCurveTo(c[0],c[1],q[0],q[1]);   // 전완근
+        q=P(.9,wW,-1);ctx.lineTo(q[0],q[1]);
+        c=P(.65,wF*1.05,-1);q=P(.45,wE*.95,-1);ctx.quadraticCurveTo(c[0],c[1],q[0],q[1]);
+        c=P(.25,wB*1.0,-1);p=P(0,wS,-1);ctx.quadraticCurveTo(c[0],c[1],p[0],p[1]);ctx.closePath();};
+      ctx.lineJoin='round';
+      pathArm();
+      const ga=ctx.createLinearGradient(P(.3,wB,1)[0],P(.3,wB,1)[1],P(.3,wB,-1)[0],P(.3,wB,-1)[1]);ga.addColorStop(0,'#c23a4e');ga.addColorStop(.55,'#a3283a');ga.addColorStop(1,'#6e1424');
+      ctx.fillStyle=ga;ctx.fill();ctx.strokeStyle='#2a0408';ctx.lineWidth=3;ctx.stroke();
+      // 알통·전완근 하이라이트 + 근육 결
+      const an=Math.atan2(uy,ux);
+      let h=P(.22,wB*.5,1);ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();ctx.ellipse(h[0],h[1],L*.13,wB*.3,an,0,6.283);ctx.fill();
+      h=P(.64,wF*.45,1);ctx.fillStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.ellipse(h[0],h[1],L*.11,wF*.25,an,0,6.283);ctx.fill();
+      ctx.strokeStyle='rgba(42,4,8,.6)';ctx.lineWidth=2;
+      ctx.beginPath();let m1=P(.08,wB*.2,-1),m2=P(.4,wE*.3,1),mc=P(.25,wB*.6,0);ctx.moveTo(m1[0],m1[1]);ctx.quadraticCurveTo(mc[0],mc[1],m2[0],m2[1]);ctx.stroke(); // 이두 갈라짐
+      ctx.beginPath();m1=P(.5,wE*.2,-1);m2=P(.82,wW*.3,1);mc=P(.65,wF*.5,0);ctx.moveTo(m1[0],m1[1]);ctx.quadraticCurveTo(mc[0],mc[1],m2[0],m2[1]);ctx.stroke();
+      if(ch>.3&&!dash){ // 힘줄
+        ctx.strokeStyle='rgba(255,90,90,'+(.3+.5*ch)+')';ctx.lineWidth=1.2;ctx.beginPath();const v1=P(.55,wW*.6,-1),v2=P(.8,wW*.3,-1);ctx.moveTo(v1[0],v1[1]);ctx.lineTo(v2[0]+Math.sin(now/40)*1,v2[1]);ctx.stroke();
+      }
+    }
+    // 주먹
+    ctx.fillStyle='#8a1f2b';ctx.strokeStyle='#2a0408';ctx.lineWidth=2.6;
+    ctx.beginPath();ctx.arc(fx,fy,fr,0,6.283);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#5a0e16';
+    for(let k=0;k<4;k++){const ka=ang+Math.PI/2+(k-1.5)*.34;ctx.beginPath();ctx.arc(fx+Math.cos(ka)*fr*.62+Math.cos(ang)*fr*.25,fy+Math.sin(ka)*fr*.62+Math.sin(ang)*fr*.25,fr*.36,0,6.283);ctx.fill();}
+    ctx.restore();
+  }
+}
+function drawStanleyMarks(){
+  // 피라미드 표식: 주먹 시작과 동시에 바로 생김 → 테두리 → 몸체 → (하얀) 눈 순서로 그려지고, 터질 때가 가까울수록 떨리며 번쩍임
+  const now=performance.now();
+  for(const o of balls){
+    if(!(o.stanleyMarkT>0)||!o.alive)continue;
+    const e=STANLEY_PUNCH_MARK_DUR-o.stanleyMarkT,p=o.stanleyMarkT/STANLEY_PUNCH_MARK_DUR;
+    const kOut=Math.min(1,e/.22),kBody=Math.max(0,Math.min(1,(e-.18)/.22)),kEye=Math.max(0,Math.min(1,(e-.38)/.22));
+    const urgency=1-p,shake=urgency>.7?(Math.random()-.5)*3*urgency:0;
+    const bob=Math.sin(now/180)*3,mx=o.x+shake,my=o.y-o.r-36+bob;
+    const pulse=1+urgency*.2*Math.sin(now/60);
+    ctx.save();ctx.translate(mx,my);ctx.scale(pulse,pulse);
+    const A=[0,-17],B=[15,11],C=[-15,11];
+    // 1) 테두리가 선으로 그려짐
+    ctx.strokeStyle='#2a1a00';ctx.lineWidth=2.4;ctx.lineJoin='round';
+    const seg=[[A,B],[B,C],[C,A]];ctx.beginPath();
+    for(let i=0;i<3;i++){const t=Math.max(0,Math.min(1,kOut*3-i));if(t<=0)break;const [P,Q]=seg[i];ctx.moveTo(P[0],P[1]);ctx.lineTo(P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t);}
+    ctx.stroke();
+    // 2) 몸체(금색)가 아래에서 위로 차오름
+    if(kBody>0){
+      ctx.save();ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.lineTo(C[0],C[1]);ctx.closePath();ctx.clip();
+      const top=11-28*kBody;const g=ctx.createLinearGradient(0,-17,0,11);g.addColorStop(0,'#fff1a8');g.addColorStop(1,'#e0a800');
+      ctx.fillStyle=g;ctx.fillRect(-16,top,32,11-top+1);
+      ctx.strokeStyle='rgba(120,80,0,.45)';ctx.lineWidth=1;for(let yy=-6;yy<11;yy+=5.5){if(yy>top){ctx.beginPath();ctx.moveTo(-16,yy);ctx.lineTo(16,yy);ctx.stroke();}}
+      ctx.restore();
+      ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.lineTo(C[0],C[1]);ctx.closePath();ctx.strokeStyle='#2a1a00';ctx.lineWidth=2.4;ctx.stroke();
+    }
+    // 3) 하얀 눈이 번쩍 뜨임
+    if(kEye>0){
+      ctx.save();ctx.translate(0,1);ctx.scale(1,kEye);
+      ctx.shadowColor='#ffffff';ctx.shadowBlur=8+urgency*10;
+      ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(0,0,7.5,5,0,0,6.283);ctx.fill();
+      ctx.shadowBlur=0;ctx.strokeStyle='#2a1a00';ctx.lineWidth=1.4;ctx.stroke();
+      ctx.fillStyle='#ff2a2a';ctx.beginPath();ctx.arc(0,0,2.6+urgency*.8,0,6.283);ctx.fill();
+      ctx.fillStyle='#1a0603';ctx.beginPath();ctx.arc(0,0,1.2,0,6.283);ctx.fill();
+      ctx.restore();
+      if(urgency>.75){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(urgency-.75)*3*(.5+.5*Math.sin(now/40));ctx.fillStyle='#fff6c8';ctx.beginPath();ctx.arc(0,0,22,0,6.283);ctx.fill();}
+    }
+    ctx.restore();
+  }
+}
+const STANLEY_DASH_AT=1.3;
 function stanleySlam(b){
   // 망치로 적을 때릴 때마다 찬 스킬 게이지가 다 차면: 높이 점프해 화면에서 사라졌다가 그 자리로 내려찍어 크레이터+화염지대 생성
   for(const o of balls){
@@ -3445,56 +3579,6 @@ function drawStanleyFires(){
       ctx.beginPath();ctx.moveTo(fx,fy);ctx.quadraticCurveTo(fx+4,fy-fh*.6,fx,fy-fh);ctx.quadraticCurveTo(fx-4,fy-fh*.6,fx,fy);ctx.fill();
       ctx.restore();
     }
-  }
-}
-function drawStanleyFistFx(){
-  // "진짜 스탠리": 망치 대신 치켜든 주먹. 평소엔 살짝 들고 있다가, 주먹을 내지르는 순간엔 표식 대상 방향으로 쭉 뻗는다
-  for(const b of balls){
-    if(b.skill!=='stanley'||!b.alive||!b.stanleyTrueForm||b.stanleyJumpT>0)continue;
-    const T=b.stanleyPunchTarget;
-    const punching=b.stanleyPunchT>0&&b.stanleyPunchT<=STANLEY_PUNCH_MARK_DUR-STANLEY_PUNCH_HIT_AT+.2&&!b.stanleyPunchHit;
-    const flash=b.stanleyPunchFlashT>0;
-    let ang=-Math.PI/2;
-    if(T)ang=Math.atan2(T.y-b.y,T.x-b.x);
-    const extend=flash?1:(punching?.55:.15);
-    const fx=b.x+Math.cos(ang)*(b.r+14+extend*34),fy=b.y+Math.sin(ang)*(b.r+14+extend*34);
-    ctx.save();
-    if(flash){ // 내지르는 순간 잔상 스트릭
-      ctx.globalAlpha=.5;ctx.strokeStyle='#ffd84a';ctx.lineWidth=6;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(b.x+Math.cos(ang)*(b.r+10),b.y+Math.sin(ang)*(b.r+10));ctx.lineTo(fx,fy);ctx.stroke();
-    }
-    { // 팔뚝: 몸통 가장자리에서 주먹까지 굵은 팔을 이어서 그림 (윤곽선 → 안쪽 색 → 근육 하이라이트)
-      const sx=b.x+Math.cos(ang)*(b.r*.75),sy=b.y+Math.sin(ang)*(b.r*.75),aw=Math.max(8,b.r*.36);
-      const mx=(sx+fx)/2+Math.cos(ang+Math.PI/2)*(flash?0:3),my=(sy+fy)/2+Math.sin(ang+Math.PI/2)*(flash?0:3);
-      ctx.lineCap='round';
-      ctx.strokeStyle='#2a0408';ctx.lineWidth=aw+4;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,fx,fy);ctx.stroke();
-      ctx.strokeStyle='#a3283a';ctx.lineWidth=aw;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,fx,fy);ctx.stroke();
-      ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=aw*.3;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,fx,fy);ctx.stroke();
-      ctx.globalAlpha=1;
-    }
-    ctx.fillStyle='#8a1f2b';ctx.strokeStyle='#2a0408';ctx.lineWidth=2.4;
-    ctx.beginPath();ctx.arc(fx,fy,b.r*.34,0,6.283);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#5a0e16';
-    for(let k=0;k<4;k++){const ka=ang+Math.PI/2+(k-1.5)*.32;ctx.beginPath();ctx.arc(fx+Math.cos(ka)*b.r*.22,fy+Math.sin(ka)*b.r*.22,b.r*.13,0,6.283);ctx.fill();}
-    ctx.restore();
-  }
-}
-function drawStanleyMarks(){
-  // 주먹 공격 표식: 대상 머리 위에 눈알 달린 피라미드가 떠서, 터질 때까지 남은 시간만큼 둥실거리며 경고함
-  const now=performance.now();
-  for(const o of balls){
-    if(!(o.stanleyMarkT>0)||!o.alive)continue;
-    const p=o.stanleyMarkT/STANLEY_PUNCH_MARK_DUR;
-    const bob=Math.sin(now/180)*4,mx=o.x,my=o.y-o.r-34+bob;
-    const urgency=1-p,pulse=1+urgency*.25*Math.sin(now/70);
-    ctx.save();
-    ctx.translate(mx,my);ctx.scale(pulse,pulse);
-    ctx.globalAlpha=.9;
-    ctx.fillStyle='#ffd84a';ctx.strokeStyle='#2a1a00';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(14,10);ctx.lineTo(-14,10);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle='#1a0603';ctx.beginPath();ctx.ellipse(0,1,7,5,0,0,6.283);ctx.fill();
-    ctx.fillStyle='#ff2a2a';ctx.beginPath();ctx.arc(0,1,2.6,0,6.283);ctx.fill();
-    ctx.restore();
   }
 }
 function kingcarMainTarget(x,y,team){
