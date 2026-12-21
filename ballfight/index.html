@@ -3200,7 +3200,7 @@ function finishStanleyUlt(b){
 }
 // "진짜 스탠리"의 새 기본공격: 망치 대신 주먹을 듦. 주기적으로 가까운 적에게 눈알 달린 피라미드 표식을 띄우고(사운드 재생 시작과 동시에),
 // 사운드가 끝나갈 무렵("...리!" 부분) 주먹을 내질러 DK웨스트급 강한 넉백을 주며 표식을 터뜨려 피해를 준다.
-const STANLEY_PUNCH_CD=4.5,STANLEY_PUNCH_MARK_DUR=1.68,STANLEY_PUNCH_HIT_AT=1.55,STANLEY_PUNCH_DMG=42,STANLEY_PUNCH_KB=1300;
+const STANLEY_PUNCH_CD=4.5,STANLEY_PUNCH_MARK_DUR=1.68,STANLEY_PUNCH_HIT_AT=1.55,STANLEY_PUNCH_DMG=30,STANLEY_PUNCH_KB=1300;
 function stanleyStartPunch(b){
   const T=nearest(b);
   if(!T)return;
@@ -3217,6 +3217,7 @@ function stanleyPunchResolve(b){
     hurt(T,STANLEY_PUNCH_DMG*(b.dmgMul||1));
     const ka=Math.atan2(T.y-b.y,T.x-b.x)||Math.random()*6.283;
     T.vx=Math.cos(ka)*STANLEY_PUNCH_KB;T.vy=Math.sin(ka)*STANLEY_PUNCH_KB;
+    T.stanleyPinT=STANLEY_PIN_DUR;T.stanleyPinOwner=b;T.stanleyPinN=0;T.stanleyPinVx=T.vx;T.stanleyPinVy=T.vy; // 사방팔방 튕겨다니며 벽에 부딪힐 때마다 피해
     burst(T.x,T.y,'#ffd84a',30,360);burst(T.x,T.y,'#8a1f2b',24,300);
     impactRing(T.x,T.y,'#ffd84a',T.r*.5,T.r*3.6,.4);
     shk=Math.max(shk,.8);sfx('ult');
@@ -3225,7 +3226,29 @@ function stanleyPunchResolve(b){
   b.stanleyPunchHit=true;
   b.stanleyPunchFlashT=.18; // 주먹을 내지르는 짧은 모션 표현용
 }
+const STANLEY_PIN_DUR=1.8,STANLEY_PIN_DMG=6,STANLEY_PIN_MAX=8,STANLEY_PIN_MINSPD=850;
+function stanleyPinballStep(b,dt){
+  for(const o of balls){
+    if(o.stanleyPinOwner!==b||!(o.stanleyPinT>0))continue;
+    if(!o.alive){o.stanleyPinT=0;continue;}
+    o.stanleyPinT-=dt;
+    const flipX=Math.sign(o.vx)!==Math.sign(o.stanleyPinVx||0)&&(o.x<o.r+8||o.x>W-o.r-8);
+    const flipY=Math.sign(o.vy)!==Math.sign(o.stanleyPinVy||0)&&(o.y<o.r+8||o.y>H-o.r-8);
+    if((flipX||flipY)&&o.stanleyPinN<STANLEY_PIN_MAX){
+      o.stanleyPinN++;hurt(o,STANLEY_PIN_DMG*(b.dmgMul||1));
+      const wx=o.x<o.r+8?0:o.x>W-o.r-8?W:o.x,wy=o.y<o.r+8?0:o.y>H-o.r-8?H:o.y;
+      burst(wx,wy,'#ffd84a',14,260);burst(o.x,o.y,'#8a1f2b',8,200);impactRing(o.x,o.y,'#ffd84a',o.r*.5,o.r*2.2,.25);
+      shk=Math.max(shk,.25);
+    }
+    const sp=Math.hypot(o.vx,o.vy);
+    if(o.stanleyPinT>0&&sp<STANLEY_PIN_MINSPD&&sp>1){o.vx*=STANLEY_PIN_MINSPD/sp;o.vy*=STANLEY_PIN_MINSPD/sp;} // 튕기는 동안은 속도가 안 죽음
+    o.stanleyPinVx=o.vx;o.stanleyPinVy=o.vy;
+    if(o.stanleyPinT>0&&Math.random()<.5)parts.push({x:o.x,y:o.y,vx:0,vy:0,life:.25,col:'#ffd84a'});
+    if(o.stanleyPinT<=0){o.stanleyPinOwner=null;const sp2=Math.hypot(o.vx,o.vy);if(sp2>300){o.vx*=300/sp2;o.vy*=300/sp2;}}
+  }
+}
 function stanleyTrueStep(b,dt){
+  stanleyPinballStep(b,dt);
   b.stanleyPunchCd=(b.stanleyPunchCd||0)-dt;
   b.stanleyPunchFlashT=Math.max(0,(b.stanleyPunchFlashT||0)-dt);
   // 잔상 기록/소멸
