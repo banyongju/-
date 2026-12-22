@@ -1460,7 +1460,9 @@ function dpsUpdatePanel(){
   el.style.display='';
   const uiR=ui.style.display!=='none'&&ui.offsetHeight?ui.getBoundingClientRect():null,topY=uiR?Math.min(uiR.top,rc.top):rc.top; // 대전 위 카드 줄 오른쪽 빈 공간부터
   if(room>=150){el.style.left=(rc.right+window.scrollX+12)+'px';el.style.top=(topY+window.scrollY)+'px';el.classList.remove('inside');}
-  else{el.style.left=(rc.right+window.scrollX-el.offsetWidth-8)+'px';el.style.top=(rc.top+window.scrollY+8)+'px';el.classList.add('inside');}
+  else{ // 오른쪽에 자리가 없으면 경기장 위에 겹치지 말고 아래 버튼 줄 밑에 따로 둠
+    const br=document.getElementById('bar'),bR=br&&br.style.display!=='none'?br.getBoundingClientRect():null,y=(bR?bR.bottom:rc.bottom)+10;
+    el.style.left=(rc.left+window.scrollX+(rc.width-el.offsetWidth)/2)+'px';el.style.top=(y+window.scrollY)+'px';el.classList.remove('inside');}
   if(dpsPopKey)dpsRenderPop(val);
 }
 function dpsRenderPop(val){
