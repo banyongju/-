@@ -1087,7 +1087,8 @@ function showSelect(){
   msg=over?(over.draw?'무승부!':raidMode?(over.isBoss?'레이드 패배...':'레이드 승리!'):over.p+'P 승리!'):'';
   parts=[];fl=[];proj=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];balls=[];bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;
   selEl.style.display='';document.getElementById('raidSel').style.display='none';document.getElementById('infSel').style.display='none';document.getElementById('infHud').style.display='none';cv.style.display='none';
-  document.getElementById('dpsPanel').style.display='none';dpsClosePop(); // 전투 화면을 벗어나면 DPS 칸도 숨김ui.style.display='none';document.getElementById('bar').style.display='none';document.getElementById('prbar').style.display='none';renderSel();
+  document.getElementById('dpsPanel').style.display='none';dpsClosePop(); // 전투 화면을 벗어나면 DPS 칸도 숨김
+  ui.style.display='none';document.getElementById('bar').style.display='none';document.getElementById('prbar').style.display='none';renderSel();
 }
 function showRaidSelect(){
   clearTimeout(timer);stopSlice();mode='select';started=false;document.getElementById('dpsPanel').style.display='none';dpsClosePop();
@@ -1397,7 +1398,7 @@ function applyBurn(o,dmg,dur){if(!o||!o.alive)return;o.burnT=dur;o.burnDmg=Math.
 function applyBleed(o,dmg,dur){if(!o||!o.alive)return;o.bleedT=dur;o.bleedDmg=Math.max(o.bleedDmg||0,dmg);} // 황보승 못 투사체 출혈
 
 // ===== 초당 DPS: 대전 화면 오른쪽 빈 공간에 캐릭터별 최근 3초 평균 초당 피해량 표시 =====
-let curAtk=null,dpsLog=[],dpsLens=null;
+var curAtk=null,dpsLog=[],dpsLens=null;
 const dpsArrs=()=>[proj,ffb,banyongBullets,gifts,moneyThrows,kwaves];
 function dpsMark(){dpsLens=dpsArrs().map(a=>a.length);}
 function dpsTagNew(){ // 직전 공이 처리되는 동안 새로 생긴 투사체·충격파에 쏜 주인 표시
@@ -1431,7 +1432,7 @@ function dpsRecord(victim,d){
   const teams=new Set(foes.map(o=>o.team));
   if(teams.size===1&&foes.length){const share=d/foes.length;for(const o of foes)dpsLog.push({t:now,d:share,who:o});}
 }
-let dpsLastDraw=0,dpsPopKey=null,dpsGroups=new Map();
+var dpsLastDraw=0,dpsPopKey=null,dpsGroups=new Map(); // var: 시작 화면(showSelect)이 이 코드보다 먼저 실행돼도 안 터지게
 function dpsUpdatePanel(){
   const el=document.getElementById('dpsPanel');if(!el)return;
   if(cv.style.display==='none'||!started||over){el.style.display='none';dpsClosePop();return;} // 전투가 끝나면 사라짐
