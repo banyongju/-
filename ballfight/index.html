@@ -76,6 +76,13 @@ button:active{transform:scale(.96)}
 .cnt{min-width:64px;text-align:center;font-size:14px}
 #dpsPanel{position:absolute;z-index:20;min-width:130px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 #dpsPanel.inside{opacity:.85;pointer-events:none}
+#dpsPanel.inf{pointer-events:auto}
+.dpsR.click{cursor:pointer;border-radius:6px;padding:1px 3px}.dpsR.click:hover{background:rgba(128,128,128,.15)}
+.dpsR em.pp{font-style:normal;font-size:10px;font-weight:800;color:#fff;padding:1px 5px;border-radius:6px;flex:none}
+.dpsTip{font-size:10px;opacity:.5;margin-top:4px}
+#dpsPop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:300;min-width:220px;max-height:70vh;overflow:auto;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:13px}
+.dpsPopH{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.dpsPopH button{padding:3px 10px;font-size:12px}
+.dpsR.tot{border-top:1px solid var(--line);padding-top:4px;margin-top:6px;font-weight:800}
 .dpsH{font-weight:800;font-size:12px;margin-bottom:4px;opacity:.75}
 .dpsR{display:flex;align-items:center;gap:6px;margin:3px 0}.dpsR i{width:9px;height:9px;border-radius:50%;flex:none}.dpsR span{flex:1;white-space:nowrap}.dpsR b{font-variant-numeric:tabular-nums}.dpsR.dead{opacity:.35}
 #screenCut{position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:0}
@@ -107,6 +114,7 @@ button:active{transform:scale(.96)}
 <canvas id="c" width="600" height="600"></canvas>
 <div id="screenCut"></div>
 <div id="dpsPanel" style="display:none"></div>
+<div id="dpsPop" style="display:none"></div>
 <div class="bar" id="prbar" style="display:none"><button class="ghost" data-pf="0u">1P 궁극기 충전</button><button class="ghost" data-pf="0s">1P 스킬 바로</button><button class="ghost" data-pf="1u">2P 궁극기 충전</button><button class="ghost" data-pf="1s">2P 스킬 바로</button></div>
 <div class="bar" id="bar" style="display:none"><button class="ghost" id="home">메인으로</button><button id="retry">다시하기</button></div>
 <script>
@@ -1387,7 +1395,23 @@ function applyBurn(o,dmg,dur){if(!o||!o.alive)return;o.burnT=dur;o.burnDmg=Math.
 function applyBleed(o,dmg,dur){if(!o||!o.alive)return;o.bleedT=dur;o.bleedDmg=Math.max(o.bleedDmg||0,dmg);} // 황보승 못 투사체 출혈
 
 // ===== 초당 DPS: 대전 화면 오른쪽 빈 공간에 캐릭터별 최근 3초 평균 초당 피해량 표시 =====
-let curAtk=null,dpsLog=[];
+let curAtk=null,dpsLog=[],dpsLens=null;
+const dpsArrs=()=>[proj,ffb,banyongBullets,gifts,moneyThrows,kwaves];
+function dpsMark(){dpsLens=dpsArrs().map(a=>a.length);}
+function dpsTagNew(){ // 직전 공이 처리되는 동안 새로 생긴 투사체·충격파에 쏜 주인 표시
+  if(!dpsLens||!curAtk){dpsLens=null;return;}
+  const arrs=dpsArrs();for(let k=0;k<arrs.length;k++){const a=arrs[k];for(let i=Math.min(dpsLens[k],a.length);i<a.length;i++)if(a[i]&&!a[i].dpsSrc)a[i].dpsSrc=curAtk;}
+  dpsLens=null;
+}
+function dpsGuessSrc(victim){ // 주인 모르는 피해: 맞은 자리 근처에 있던 (주인 표시된) 투사체의 주인으로 추정
+  let best=null,bd=1e9;
+  for(const a of dpsArrs())for(const q of a){if(!q||!q.dpsSrc||q.dpsSrc.team===victim.team)continue;
+    const d=Math.hypot((q.x||0)-victim.x,(q.y||0)-victim.y);const lim=victim.r+(q.r||20)+60;
+    if(q.t0!==undefined&&q.x===undefined)continue;
+    if(d<lim&&d<bd){bd=d;best=q.dpsSrc;}}
+  for(const a of [kwaves])for(const w of a){if(w.dpsSrc&&w.dpsSrc.team!==victim.team&&!best)best=w.dpsSrc;}
+  return best;
+}
 const DPS_WIN=3;
 function dpsMain(a){ // 클론·펫·소환수가 준 피해는 주인 캐릭터 몫으로
   for(let k=0;a&&k<5;k++){if(a.own)a=a.own;else if(a.kayPet&&a.owner)a=a.owner;else if(a.sketchOf&&a.owner)a=a.owner;else if(a.banyongPet){a=balls.find(o=>o.skill==='banyong'&&o.team===a.team&&!o.banyongPet)||null;}else break;}
@@ -1397,6 +1421,7 @@ function dpsIsMain(o){return o&&!o.dummy&&!o.clone&&!o.kayPet&&!o.banyongPet&&!o
 function dpsRecord(victim,d){
   if(!(d>0)||!started)return;
   const now=performance.now()/1000;let src=curAtk?dpsMain(curAtk):null;
+  if(!src){const g=dpsGuessSrc(victim);if(g)src=dpsMain(g);}
   if(src&&src.team===victim.team)src=null;
   if(src){dpsLog.push({t:now,d,who:src});return;}
   // 주인을 모를 때(투사체·장판 등): 상대편이 한 팀뿐이면 그 팀 캐릭터들이 나눠 가짐
@@ -1404,22 +1429,48 @@ function dpsRecord(victim,d){
   const teams=new Set(foes.map(o=>o.team));
   if(teams.size===1&&foes.length){const share=d/foes.length;for(const o of foes)dpsLog.push({t:now,d:share,who:o});}
 }
-let dpsLastDraw=0;
+let dpsLastDraw=0,dpsPopKey=null,dpsGroups=new Map();
 function dpsUpdatePanel(){
   const el=document.getElementById('dpsPanel');if(!el)return;
-  if(cv.style.display==='none'||!started){el.style.display='none';return;}
+  if(cv.style.display==='none'||!started){el.style.display='none';dpsClosePop();return;}
   const nowMs=performance.now();if(nowMs-dpsLastDraw<250)return;dpsLastDraw=nowMs;
   const now=nowMs/1000;dpsLog=dpsLog.filter(e=>now-e.t<=DPS_WIN);
   const sum=new Map();for(const e of dpsLog)sum.set(e.who,(sum.get(e.who)||0)+e.d);
-  let rows=balls.filter(o=>dpsIsMain(o)).map(o=>({o,v:(sum.get(o)||0)/DPS_WIN}));
-  if(rows.length>8)rows=rows.sort((a,b)=>b.v-a.v).slice(0,8);
-  el.innerHTML='<div class="dpsH">초당 DPS</div>'+rows.map(r=>`<div class="dpsR${r.o.alive?'':' dead'}"><i style="background:${r.o.c}"></i><span>${r.o.name.length>8?r.o.name.slice(0,8)+'…':r.o.name}</span><b>${r.v.toFixed(1)}</b></div>`).join('');
+  const val=o=>(sum.get(o)||0)/DPS_WIN;
+  const mains=balls.filter(o=>dpsIsMain(o));
+  let html='<div class="dpsH">초당 DPS</div>';
+  if(!infMode){
+    // 일반/연습/레이드: 플레이어별로 따로 (같은 캐릭터끼리 붙어도 1P/2P로 구분)
+    html+=mains.map(o=>{const tag=o.isBoss?'BOSS':(o.p+'P');return `<div class="dpsR${o.alive?'':' dead'}"><em class="pp p${Math.min(4,o.p||1)}">${tag}</em><span>${o.name.length>7?o.name.slice(0,7)+'…':o.name}</span><b>${val(o).toFixed(1)}</b></div>`;}).join('');
+  }else{
+    // 무한모드: 같은 캐릭터(같은 팀)는 한 줄로 합쳐서 합계 표시, 누르면 한 명씩 보이는 팝업
+    dpsGroups=new Map();
+    for(const o of mains){const k=o.name+'|'+o.team;if(!dpsGroups.has(k))dpsGroups.set(k,[]);dpsGroups.get(k).push(o);}
+    const rows=[...dpsGroups.entries()].map(([k,arr])=>({k,arr,v:arr.reduce((a,o)=>a+val(o),0),alive:arr.filter(o=>o.alive).length})).sort((a,b)=>b.v-a.v);
+    html+=rows.map(r=>{const o=r.arr[0],tc=(o.team>=1&&o.team<=4)?`<em class="pp" style="background:${INF_TEAM_COL[o.team-1]}">${INF_TEAM_N[o.team-1]}</em>`:'';
+      return `<div class="dpsR click${r.alive?'':' dead'}" data-k="${r.k}">${tc}<i style="background:${o.c}"></i><span>${o.name.length>6?o.name.slice(0,6)+'…':o.name} ×${r.arr.length}</span><b>${r.v.toFixed(1)}</b></div>`;}).join('');
+    html+='<div class="dpsTip">눌러서 한 명씩 보기</div>';
+  }
+  el.innerHTML=html;el.classList.toggle('inf',!!infMode);
   const rc=cv.getBoundingClientRect(),room=window.innerWidth-rc.right;
   el.style.display='';
   const uiR=ui.style.display!=='none'&&ui.offsetHeight?ui.getBoundingClientRect():null,topY=uiR?Math.min(uiR.top,rc.top):rc.top; // 대전 위 카드 줄 오른쪽 빈 공간부터
   if(room>=150){el.style.left=(rc.right+window.scrollX+12)+'px';el.style.top=(topY+window.scrollY)+'px';el.classList.remove('inside');}
   else{el.style.left=(rc.right+window.scrollX-el.offsetWidth-8)+'px';el.style.top=(rc.top+window.scrollY+8)+'px';el.classList.add('inside');}
+  if(dpsPopKey)dpsRenderPop(val);
 }
+function dpsRenderPop(val){
+  const pop=document.getElementById('dpsPop'),arr=dpsGroups.get(dpsPopKey);
+  if(!arr){dpsClosePop();return;}
+  const o0=arr[0];
+  pop.innerHTML=`<div class="dpsPopH"><b>${o0.name} ×${arr.length}</b><button class="ghost" id="dpsPopX">닫기</button></div>`+
+    arr.map((o,i)=>`<div class="dpsR${o.alive?'':' dead'}"><em class="pp" style="background:${o.c}">#${i+1}</em><span>${o.alive?'체력 '+Math.ceil(o.hp):'쓰러짐'}</span><b>${val(o).toFixed(1)}</b></div>`).join('')+
+    `<div class="dpsR tot"><span>합계</span><b>${arr.reduce((a,o)=>a+val(o),0).toFixed(1)}</b></div>`;
+  pop.style.display='';
+  document.getElementById('dpsPopX').onclick=dpsClosePop;
+}
+function dpsClosePop(){dpsPopKey=null;const p=document.getElementById('dpsPop');if(p)p.style.display='none';}
+document.getElementById('dpsPanel').addEventListener('click',e=>{const r=e.target.closest('.dpsR.click');if(!r)return;dpsPopKey=r.dataset.k;dpsLastDraw=0;sfx('click');});
 function hurt(b,d){
   d*=DMGX;
   if(b.skill==='kay'){dpsRecord(b,10);b.hp=Math.max(1,b.hp-10);b.flash=.15;fl.push({x:b.x,y:b.y-b.r,life:.8,t:'-10',col:'#ff5a4a'});burst(b.x,b.y,b.c,8,170);sfx('hit');return;} // 케이는 무적 대신 모든 피해를 무조건 고정 10으로만 받는다(원래 들어오던 피해량 무시, 직접 공격으로는 죽지 않고 1까지만 깎임 - 사망은 펫 전멸 룰로만)
@@ -1577,7 +1628,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
   for(const k in cd){cd[k]-=dt;if(cd[k]<=0)delete cd[k];}
   for(const b of balls){
     if(!b.alive)continue;
-    curAtk=b; // DPS 집계용: 이 공의 처리 중에 들어간 피해는 이 공(의 주인) 몫
+    dpsTagNew();curAtk=b;dpsMark(); // DPS 집계용: 이 공의 처리 중에 들어간 피해/만든 투사체는 이 공(의 주인) 몫
     if(b.quoteCd>0)b.quoteCd-=dt; // 피격 대사가 너무 자주 안 바뀌게(한 대사 끝날 때까지 다음 대사 안 나오게) 쓰는 쿨타임
     if(b.clone){if(!b.own.alive){b.alive=false;burst(b.x,b.y,b.c,20,260);continue;}}
     if(b.kayPet&&b.owner&&!b.owner.alive){b.alive=false;burst(b.x,b.y,b.c,20,260);continue;}
@@ -1872,7 +1923,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
     }
     if(!hold){const sp=Math.hypot(b.vx,b.vy)||1,tgt=(b.kbT>0)?1000:((b.skill==='cuku'&&!b.dummy)?Math.max(420+20*(b.cw||0),b.dashT>0?(b.ur?1500:900):0):(b.skill==='song'&&!b.dummy)?0:235),f=1+(tgt/sp-1)*Math.min(1,dt*2);b.vx*=f;b.vy*=f;}
   }
-  curAtk=null;
+  dpsTagNew();curAtk=null;
   const L=balls.filter(b=>b.alive);
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
     const a=L[i],b=L[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
@@ -7780,6 +7831,7 @@ function drawShows(){
   const now=performance.now();
   for(const b of balls){
     const s=b.show;muteTxt=!!b.clone;if(!s)continue;
+    curAtk=b; // DPS: 쇼(빛나·로랜슈 등) 연출 중 들어가는 피해는 이 캐릭터 몫
     const tt=(now-s.t0)/1000*(s.spd||1);
     if(tt>s.dur||!b.alive){if(s.buffed)b.buffT=0;b.show=null;if(s.kind!=='final')stopSlice(b);continue;}
     if(s.kind==='lor'){drawLor(b,s,tt);continue;}
@@ -7811,6 +7863,7 @@ function drawShows(){
     if(!s.long&&tt<.5){const a=1-tt/.5;ctx.strokeStyle=(b.glow?'rgba(120,225,255,':'rgba(255,208,60,')+a+')';ctx.lineWidth=5*a+1;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(b.x,b.y,b.r+200*(tt/.5),0,6.283);ctx.stroke();}
     ctx.restore();
   }
+  curAtk=null;
 }
 function draw(){
   if(infMode)shk=0; // 무한모드: 여러 명이 동시에 화면을 흔들어서 안 보인다는 피드백 → 화면 흔들림 끔
