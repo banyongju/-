@@ -1085,10 +1085,11 @@ function showSelect(){
   clearTimeout(timer);stopSlice();mode='select';started=false;
   msg=over?(over.draw?'무승부!':raidMode?(over.isBoss?'레이드 패배...':'레이드 승리!'):over.p+'P 승리!'):'';
   parts=[];fl=[];proj=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];balls=[];bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;
-  selEl.style.display='';document.getElementById('raidSel').style.display='none';document.getElementById('infSel').style.display='none';document.getElementById('infHud').style.display='none';cv.style.display='none';ui.style.display='none';document.getElementById('bar').style.display='none';document.getElementById('prbar').style.display='none';renderSel();
+  selEl.style.display='';document.getElementById('raidSel').style.display='none';document.getElementById('infSel').style.display='none';document.getElementById('infHud').style.display='none';cv.style.display='none';
+  document.getElementById('dpsPanel').style.display='none';dpsClosePop(); // 전투 화면을 벗어나면 DPS 칸도 숨김ui.style.display='none';document.getElementById('bar').style.display='none';document.getElementById('prbar').style.display='none';renderSel();
 }
 function showRaidSelect(){
-  clearTimeout(timer);stopSlice();mode='select';started=false;
+  clearTimeout(timer);stopSlice();mode='select';started=false;document.getElementById('dpsPanel').style.display='none';dpsClosePop();
   msg=over?(over.draw?'무승부!':(over.isBoss?'레이드 패배...':'레이드 승리!')):'';
   parts=[];fl=[];proj=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];balls=[];bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;
   selEl.style.display='none';document.getElementById('raidSel').style.display='';cv.style.display='none';ui.style.display='none';document.getElementById('bar').style.display='none';document.getElementById('prbar').style.display='none';renderRaidSel();
@@ -1432,7 +1433,7 @@ function dpsRecord(victim,d){
 let dpsLastDraw=0,dpsPopKey=null,dpsGroups=new Map();
 function dpsUpdatePanel(){
   const el=document.getElementById('dpsPanel');if(!el)return;
-  if(cv.style.display==='none'||!started){el.style.display='none';dpsClosePop();return;}
+  if(cv.style.display==='none'||!started||over){el.style.display='none';dpsClosePop();return;} // 전투가 끝나면 사라짐
   const nowMs=performance.now();if(nowMs-dpsLastDraw<250)return;dpsLastDraw=nowMs;
   const now=nowMs/1000;dpsLog=dpsLog.filter(e=>now-e.t<=DPS_WIN);
   const sum=new Map();for(const e of dpsLog)sum.set(e.who,(sum.get(e.who)||0)+e.d);
