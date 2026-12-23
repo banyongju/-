@@ -1476,6 +1476,17 @@ function dpsRenderPop(val){
 }
 function dpsClosePop(){dpsPopKey=null;const p=document.getElementById('dpsPop');if(p)p.style.display='none';}
 document.getElementById('dpsPanel').addEventListener('click',e=>{const r=e.target.closest('.dpsR.click');if(!r)return;dpsPopKey=r.dataset.k;dpsLastDraw=0;sfx('click');});
+
+// ===== 예저리콜더싸한 불꽃: 미리 만들어 둔 불꽃 입자 스프라이트(가운데 흰빛→노랑→주황→빨강→투명)를 콘 방향으로 흘려보내 일렁이는 화염을 그림 =====
+var flameSprites=(()=>{
+  const mk=(stops)=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);for(const [p,col] of stops)gr.addColorStop(p,col);g.fillStyle=gr;g.fillRect(0,0,64,64);return c;};
+  return {
+    core:mk([[0,'rgba(255,255,240,1)'],[.35,'rgba(255,240,170,.9)'],[.7,'rgba(255,190,60,.35)'],[1,'rgba(255,140,0,0)']]),
+    mid:mk([[0,'rgba(255,220,90,.95)'],[.4,'rgba(255,150,30,.75)'],[.75,'rgba(255,80,10,.3)'],[1,'rgba(200,30,0,0)']]),
+    outer:mk([[0,'rgba(255,120,20,.8)'],[.45,'rgba(230,50,0,.5)'],[.8,'rgba(140,20,0,.18)'],[1,'rgba(60,0,0,0)']]),
+    smoke:mk([[0,'rgba(70,60,60,.35)'],[.6,'rgba(50,45,45,.15)'],[1,'rgba(40,40,40,0)']])
+  };
+})();
 function hurt(b,d){
   d*=DMGX;
   if(b.skill==='kay'){dpsRecord(b,10);b.hp=Math.max(1,b.hp-10);b.flash=.15;fl.push({x:b.x,y:b.y-b.r,life:.8,t:'-10',col:'#ff5a4a'});burst(b.x,b.y,b.c,8,170);sfx('hit');return;} // 케이는 무적 대신 모든 피해를 무조건 고정 10으로만 받는다(원래 들어오던 피해량 무시, 직접 공격으로는 죽지 않고 1까지만 깎임 - 사망은 펫 전멸 룰로만)
@@ -2861,12 +2872,39 @@ function fireStep(b,dt){
 }
 function drawFireballs(){
   for(const q of ffb){
-    ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot||0);
-    ctx.shadowColor='#ff6a10';ctx.shadowBlur=14;
-    ctx.fillStyle='#ff7a2f';ctx.beginPath();ctx.arc(0,0,q.rad,0,6.283);ctx.fill();
-    ctx.shadowBlur=0;ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.arc(0,0,q.rad*.5,0,6.283);ctx.fill();
+    const sp=Math.hypot(q.vx||0,q.vy||0)||1,ux=(q.vx||0)/sp,uy=(q.vy||0)/sp;
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    for(let k=5;k>=1;k--){const r=q.rad*(1-k*.12)*1.6;ctx.globalAlpha=.35*(1-k/6);ctx.drawImage(flameSprites.mid,q.x-ux*k*q.rad*.7-r,q.y-uy*k*q.rad*.7-r,r*2,r*2);} // 꼬리
+    const R=q.rad*2.1;ctx.globalAlpha=.95;ctx.drawImage(flameSprites.outer,q.x-R,q.y-R,R*2,R*2);
+    const C=q.rad*1.3;ctx.drawImage(flameSprites.core,q.x-C,q.y-C,C*2,C*2);
     ctx.restore();
   }
+}
+function drawFlameJet(x,y,ang,len,cone,power,seed){
+  // power 0~1: 세기(강세 박자·필살기일수록 크고 밝게)
+  const now=performance.now(),N=Math.round(22+power*22),spd=360-power*120;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<N;i++){
+    const h=Math.sin(i*12.9898+seed)*43758.5453,rnd=h-Math.floor(h); // 입자별 고정 난수
+    const ph=((now/spd)+i/N+rnd*.37)%1; // 0: 입구 → 1: 끝
+    const d=ph*len*(.85+rnd*.25);
+    const side=(rnd-.5)*2*cone*(.4+ph*.9)+Math.sin(now/90+i*1.3)*.08*ph;
+    const px=x+Math.cos(ang+side)*d,py=y+Math.sin(ang+side)*d-ph*ph*len*.08; // 끝으로 갈수록 살짝 위로 피어오름
+    const r=(6+power*6)+ph*len*Math.tan(cone)*.9*(.7+rnd*.6);
+    let spr,al;
+    if(ph<.22){spr=flameSprites.core;al=1;}
+    else if(ph<.6){spr=flameSprites.mid;al=1-(ph-.22)*.6;}
+    else {spr=flameSprites.outer;al=(1-ph)*1.6;}
+    ctx.globalAlpha=Math.max(0,Math.min(1,al*(.55+power*.45)));
+    ctx.drawImage(spr,px-r,py-r,r*2,r*2);
+  }
+  // 입구의 하얗게 타는 심지
+  ctx.globalAlpha=.9;const cr=10+power*8+Math.sin(now/40)*2;ctx.drawImage(flameSprites.core,x-cr,y-cr,cr*2,cr*2);
+  ctx.restore();
+  // 끝자락 연기
+  ctx.save();
+  for(let i=0;i<5;i++){const ph=((now/700)+i/5)%1,d=len*(.75+ph*.35),r=10+ph*22;ctx.globalAlpha=(1-ph)*.5*(.5+power*.5);ctx.drawImage(flameSprites.smoke,x+Math.cos(ang+Math.sin(i*3.1)*cone*.6)*d-r,y+Math.sin(ang+Math.sin(i*3.1)*cone*.6)*d-r-ph*20,r*2,r*2);}
+  ctx.restore();
 }
 function drawFireFx(){
   const now=performance.now();
@@ -2904,28 +2942,7 @@ function drawFireFx(){
         if(bt<.9){
           const grow=Math.min(1,bt/.12),fade=bt>.5?Math.max(0,1-(bt-.5)/.4):1,k=grow*fade;
           const ang=b.fireUlt.breathAng,len=520*grow,cone=.34;
-          const wob=Math.sin(now/22)*.035;
-          ctx.save();ctx.globalAlpha=.95*k;ctx.fillStyle='#fffbe6';
-          ctx.beginPath();ctx.moveTo(b.x,b.y);
-          ctx.lineTo(b.x+Math.cos(ang-cone*.45+wob)*len*.55,b.y+Math.sin(ang-cone*.45+wob)*len*.55);
-          ctx.lineTo(b.x+Math.cos(ang+cone*.45+wob)*len*.55,b.y+Math.sin(ang+cone*.45+wob)*len*.55);
-          ctx.closePath();ctx.fill();
-          ctx.globalAlpha=.88*k;ctx.fillStyle='#fff1c4';
-          ctx.beginPath();ctx.moveTo(b.x,b.y);
-          ctx.lineTo(b.x+Math.cos(ang-cone+wob)*len,b.y+Math.sin(ang-cone+wob)*len);
-          ctx.lineTo(b.x+Math.cos(ang+cone+wob)*len,b.y+Math.sin(ang+cone+wob)*len);
-          ctx.closePath();ctx.fill();
-          ctx.globalAlpha=.72*k;ctx.fillStyle='#ff5a14';
-          ctx.beginPath();ctx.moveTo(b.x,b.y);
-          ctx.lineTo(b.x+Math.cos(ang-cone*1.5-wob)*len*1.15,b.y+Math.sin(ang-cone*1.5-wob)*len*1.15);
-          ctx.lineTo(b.x+Math.cos(ang+cone*1.5-wob)*len*1.15,b.y+Math.sin(ang+cone*1.5-wob)*len*1.15);
-          ctx.closePath();ctx.fill();
-          ctx.globalAlpha=.4*k;ctx.fillStyle='#ff1a00';
-          ctx.beginPath();ctx.moveTo(b.x,b.y);
-          ctx.lineTo(b.x+Math.cos(ang-cone*2.1)*len*1.3,b.y+Math.sin(ang-cone*2.1)*len*1.3);
-          ctx.lineTo(b.x+Math.cos(ang+cone*2.1)*len*1.3,b.y+Math.sin(ang+cone*2.1)*len*1.3);
-          ctx.closePath();ctx.fill();
-          ctx.restore();
+          ctx.save();ctx.globalAlpha=k;drawFlameJet(b.x,b.y,ang,len,cone*1.4,1,(b.id||0)*3);ctx.restore();
           const sr=Math.min(1,bt/.4);
           ctx.save();ctx.globalAlpha=Math.max(0,.6-sr*.6);ctx.strokeStyle='#ffd24a';ctx.lineWidth=10*(1-sr)+2;
           ctx.beginPath();ctx.arc(b.x,b.y,sr*300,0,6.283);ctx.stroke();ctx.restore();
@@ -2940,24 +2957,7 @@ function drawFireFx(){
       const wob=Math.sin(now/70+seed)*.1+Math.sin(now/33+seed*1.7)*.06;
       const a2=ang+wob*.6;
       const c2=cone+Math.abs(wob)*.6;
-      ctx.save();
-      ctx.globalAlpha=(accent?.5:.34);
-      ctx.fillStyle='#ff6a10';
-      ctx.beginPath();ctx.moveTo(mx,my);
-      ctx.lineTo(mx+Math.cos(a2-c2)*baseLen,my+Math.sin(a2-c2)*baseLen);
-      ctx.lineTo(mx+Math.cos(a2+c2)*baseLen,my+Math.sin(a2+c2)*baseLen);
-      ctx.closePath();ctx.fill();
-      const midLen=baseLen*.6,c3=c2*.75;
-      ctx.globalAlpha=(accent?.65:.46);
-      ctx.fillStyle='#ffaa2e';
-      ctx.beginPath();ctx.moveTo(mx,my);
-      ctx.lineTo(mx+Math.cos(a2-c3)*midLen,my+Math.sin(a2-c3)*midLen);
-      ctx.lineTo(mx+Math.cos(a2+c3)*midLen,my+Math.sin(a2+c3)*midLen);
-      ctx.closePath();ctx.fill();
-      ctx.globalAlpha=(accent?.8:.6);
-      ctx.fillStyle='#fff1c4';
-      ctx.beginPath();ctx.arc(mx,my,(accent?13:8)+Math.sin(now/40)*2,0,6.283);ctx.fill();
-      ctx.restore();
+      drawFlameJet(mx,my,a2,baseLen,c2,accent?1:.45,seed);
       if(Math.random()<(accent?.5:.3)){
         const ea=ang+(Math.random()-.5)*cone*2,ed=Math.random()*baseLen*.75;
         parts.push({x:mx+Math.cos(ea)*ed,y:my+Math.sin(ea)*ed,vx:Math.cos(ea)*25+(Math.random()-.5)*40,vy:Math.sin(ea)*25-40-Math.random()*40,life:.3+Math.random()*.25,col:Math.random()<.5?'#ffcf4d':'#ff8a1e'});
@@ -7870,6 +7870,31 @@ function drawShows(){
   }
   curAtk=null;
 }
+
+// ===== 말랑한 공 렌더링: 딱딱한 원 대신 살아있는 느낌 =====
+//  - 바닥 그림자(살짝 떠 있는 느낌)
+//  - 빨리 움직일수록 진행 방향으로 살짝 늘어남(stretch)
+//  - 벽·상대와 부딪혀 속도가 확 바뀌면 그 방향으로 찌그러졌다가 통통 튀며 복원(squash)
+//  - 가만히 있을 땐 숨쉬듯 아주 살짝 출렁임
+function softBallBegin(b){
+  const vx=b.vx||0,vy=b.vy||0,sp=Math.hypot(vx,vy);
+  if(b._pvx!==undefined){
+    const dvx=vx-b._pvx,dvy=vy-b._pvy,dv=Math.hypot(dvx,dvy);
+    if(dv>220){b._sq=Math.min(.24,Math.max(b._sq||0,dv/2600));b._sqA=Math.atan2(dvy,dvx);b._sqT=0;}
+  }
+  b._pvx=vx;b._pvy=vy;
+  // 찌그러짐은 감쇠 진동으로 복원(통통)
+  let sq=0;
+  if(b._sq>0.004){b._sqT=(b._sqT||0)+1/60;sq=b._sq*Math.cos(b._sqT*28)*Math.exp(-b._sqT*9);if(b._sqT>.6)b._sq=0;}
+  const st=Math.min(.11,sp/4200); // 속도 늘어남
+  const breathe=.012*Math.sin(performance.now()/420+(b.id||0)*1.7);
+  // 그림자
+  ctx.save();ctx.globalAlpha=.13;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(b.x+b.r*.08,b.y+b.r*.9,b.r*(.78+st*.6),b.r*.22,0,0,6.283);ctx.fill();ctx.restore();
+  ctx.save();ctx.translate(b.x,b.y);
+  const va=Math.atan2(vy,vx);ctx.rotate(va);ctx.scale(1+st+breathe,1-st*.75+breathe);ctx.rotate(-va);
+  if(sq){const a=b._sqA||0;ctx.rotate(a);ctx.scale(1-sq,1+sq*.7);ctx.rotate(-a);}
+  ctx.translate(-b.x,-b.y);
+}
 function draw(){
   if(infMode)shk=0; // 무한모드: 여러 명이 동시에 화면을 흔들어서 안 보인다는 피드백 → 화면 흔들림 끔
   if(shk>0){shk=Math.max(0,shk-.016);const shkAmp=Math.min(70,70*shk/.3);cv.style.transform='translate('+((Math.random()-.5)*shkAmp)+'px,'+((Math.random()-.5)*shkAmp)+'px)';}else if(cv.style.transform)cv.style.transform='';
@@ -7935,6 +7960,7 @@ function draw(){
       if(flip){ctx.save();ctx.translate(b.x,0);ctx.scale(-1,1);ctx.translate(-b.x,0);ctx.drawImage(fr,b.x-dw/2,b.y-dh/2,dw,dh);ctx.restore();}
       else ctx.drawImage(fr,b.x-dw/2,b.y-dh/2,dw,dh);
     }else{
+      softBallBegin(b); // 말랑 변형 시작(그림자 + 늘어남/찌그러짐)
       ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fill();
       if(b.img&&b.img.complete){
         ctx.save();ctx.clip();
@@ -7983,6 +8009,7 @@ function draw(){
         }
         ctx.restore();
       }
+      ctx.restore(); // 말랑 변형 끝
     }
     if(b.flash>0){ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fill();}
     if(b.pinT>0&&Math.floor(performance.now()/120)%2===0){ctx.fillStyle='rgba(180,185,195,.55)';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fill();} // 못박힌 상태: 회색으로 깜빡깜빡
