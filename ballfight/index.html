@@ -1636,7 +1636,7 @@ function hurt(b,d){
   d*=DMGX;
   if(b.skill==='kay'){dpsRecord(b,10);b.hp=Math.max(1,b.hp-10);b.flash=.15;fl.push({x:b.x,y:b.y-b.r,life:.8,t:'-10',col:'#ff5a4a'});burst(b.x,b.y,b.c,8,170);sfx('hit');return;} // 케이는 무적 대신 모든 피해를 무조건 고정 10으로만 받는다(원래 들어오던 피해량 무시, 직접 공격으로는 죽지 않고 1까지만 깎임 - 사망은 펫 전멸 룰로만)
   if(typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='ramen'&&curAtk!==b)d*=.75; // 라면가이더 공격력 25% 너프
-  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='flower'&&!curAtk.omega)d*=.8;
+  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='flower'&&!curAtk.omega)d*=.95;
   if(b.skill==='flower'&&!b.dummy)d*=2.75; // 플라워리: 체력 999 대신 받는 피해 2.75배
   if(b.omegaSeq&&b.alive)d=Math.min(d,1); // 오메가 각성 중에는 어떤 공격이든 피해 1
   if(b.rgShieldT>0&&!b.dummy){b.rgAbsorb=(b.rgAbsorb||0)+d;b.rgBlockFx=.18;burst(b.x,b.y,'#fff3d6',6,160);return;} // 라면가이더 라면실드: 모든 공격 막고 막은 만큼 반격 게이지
@@ -2114,7 +2114,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
       else if(isD(b)&&!isD(a)){a.vx=b.vx*.8;a.vy=b.vy*.8;}
       else{a.vx+=dv*nx;a.vy+=dv*ny;b.vx-=dv*nx;b.vy-=dv*ny;}
       const key=a.id+'-'+b.id;
-      if(!cd[key]){cd[key]=.3;if(!b.dummy)hurt(a,dd(b)*(b.skill==='flower'&&!b.omega?.8:1)*(b.clone?.75:1)*(a.skill==='cuku'?.5:1));if(!a.dummy)hurt(b,dd(a)*(a.skill==='flower'&&!a.omega?.8:1)*(a.clone?.75:1)*(b.skill==='cuku'?.5:1));}
+      if(!cd[key]){cd[key]=.3;if(!b.dummy)hurt(a,dd(b)*(b.skill==='flower'&&!b.omega?.95:1)*(b.clone?.75:1)*(a.skill==='cuku'?.5:1));if(!a.dummy)hurt(b,dd(a)*(a.skill==='flower'&&!a.omega?.95:1)*(a.clone?.75:1)*(b.skill==='cuku'?.5:1));}
     }
   }
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}
