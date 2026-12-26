@@ -1657,7 +1657,8 @@ function hurt(b,d){
   }
   dpsRecord(b,d);b.hp-=d;b.flash=.15;
   if(!specialJaronaHit){ const fw=typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk!==b&&!greenHitNow; // 플라워리 공격은 숫자만 999로 표시(실제 피해는 그대로)
-    fl.push({x:b.x,y:b.y-b.r,life:.8,t:fw?'999':'-'+(+d.toFixed(1)),col:fw?'#ffe34d':'#ff5a4a'}); }
+    const om=fw&&curAtk.omega;
+    fl.push({x:b.x,y:b.y-b.r,life:.8,t:(fw&&!om)?'999':'-'+(+d.toFixed(1)),col:(fw&&!om)?'#ffe34d':'#ff5a4a',grad:om}); } // 오메가 상태: 실제 피해 숫자를 하늘색·분홍 그라데이션으로
   { // 색종이(파티클) 튀는 양/속도를 대미지에 비례하게: 약공격은 적게 조용히, 강공격(필살기급)은 크고 화려하게
     const bn=Math.max(1,Math.min(9,Math.round(d*.18))),bsp=Math.max(70,Math.min(170,60+d*2));
     burst(b.x,b.y,b.c,bn,bsp);
@@ -8035,7 +8036,8 @@ function flowerStep(b,dt){
       else if(b.omega&&ct>=LAST_JARONA_WIND){
         // 라스트 자로나: 적 쪽 방향으로 맵을 가로로 질러 화면 밖으로 나갔다가 반대편에서 다시 들어와 제자리까지 한 바퀴
         const T=(cs.T&&cs.T.alive)?cs.T:nearest(b);
-        cs.phase='orun';cs.t1=now;cs.dir=(T?T.x>=b.x:Math.random()<.5)?1:-1;cs.rx=b.x;cs.ry=b.y;cs.ty=T?T.y:b.y;cs.dist=0;cs.total=W+260;cs.hit={};cs.bombD=0;
+        cs.phase='orun';cs.t1=now;cs.dir=b.x>W/2?-1:1;cs.myBombs=[]; // 오른쪽에 있으면 왼쪽으로, 왼쪽에 있으면 오른쪽으로 맵을 뚫고 한 바퀴
+        cs.rx=b.x;cs.ry=b.y;cs.ty=T?T.y:b.y;cs.dist=0;cs.total=W+260;cs.hit={};cs.bombD=0;
         impactRing(b.x,b.y,'#ffa0f0',b.r,b.r*4,.3);impactRing(b.x,b.y,'#b4dcff',b.r*.5,b.r*3,.25);shk=Math.max(shk,.3);
       }
       if(cs.special&&!b.omega){
@@ -8204,7 +8206,7 @@ function flowerStep(b,dt){
       }
     }else if(cs.phase==='orun'){
       b.vx=0;b.vy=0;
-      const sp=1500,step=sp*dt;
+      const sp=650,step=sp*dt; // 라스트 자로나 이동 속도(느리게)
       cs.rx+=cs.dir*step;cs.dist+=step;
       cs.ry+=(cs.ty-cs.ry)*Math.min(1,dt*5); // 적이 있던 높이로 살짝 맞춰 감
       if(cs.dir>0&&cs.rx>W+130)cs.rx-=W+260;
@@ -8214,12 +8216,12 @@ function flowerStep(b,dt){
       // 뒤에 폭탄을 깔아서 퍼퍼퍼펑 연달아 터지게
       // 지나간 길을 따라 여러 색 폭탄이 퍼퍼퍼펑 연달아 터짐
       cs.bombD+=step;
-      while(cs.bombD>=55){cs.bombD-=55;if(onScreen){const top=cs.ry<H/2,y0=top?18:H/2,y1=top?H/2:H-18;for(let q=0;q<2;q++)omegaBombs.push({x:cs.rx-cs.dir*20+(Math.random()-.5)*50,y:y0+Math.random()*(y1-y0),t:-(.18+Math.random()*.08),team:b.team,src:b,r:38+Math.random()*18,seed:Math.random()*9,hue:Math.floor(Math.random()*360)});}}
+      while(cs.bombD>=55){cs.bombD-=55;if(onScreen){const top=cs.ry<H/2,y0=top?18:H/2,y1=top?H/2:H-18;for(let q=0;q<2;q++){const bm={x:cs.rx-cs.dir*20+(Math.random()-.5)*50,y:y0+Math.random()*(y1-y0),t:-999,team:b.team,src:b,r:22+Math.random()*Math.random()*70,seed:Math.random()*9,hue:Math.floor(Math.random()*360)};omegaBombs.push(bm);cs.myBombs.push(bm);}}}
       if(onScreen){
         (b.ftrail=b.ftrail||[]).push({x:cs.rx,y:cs.ry,t:now,img:null,om:true,ang:cs.dir>0?0:Math.PI});
         for(const o of balls){if(!o.alive||o.team===b.team||cs.hit[o.id])continue;if(Math.hypot(o.x-cs.rx,o.y-cs.ry)<b.r*.8+o.r){cs.hit[o.id]=1;hurt(o,10);o.vx+=cs.dir*380;o.vy+=(Math.random()-.5)*200;o.stun=Math.max(o.stun||0,.3);burst(o.x,o.y,'#ffa0f0',14,240);}}
       }
-      if(cs.dist>=cs.total){b.fcs=null;b.ft=FLOWER_CD*.6;b.x=Math.max(b.r,Math.min(W-b.r,cs.rx));const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;}
+      if(cs.dist>=cs.total){cs.myBombs.forEach((bm,i)=>{bm.t=-(.25+i*.05);});b.fcs=null;b.ft=FLOWER_CD*.6;b.x=Math.max(b.r,Math.min(W-b.r,cs.rx));const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;}
     }else if(cs.phase==='orangeAtk'){
       b.vx=0;b.vy=0;
       const or=b.oranges&&b.oranges[0];
@@ -9088,7 +9090,8 @@ function draw(){
     ctx.globalAlpha=Math.min(1,f.life*2);ctx.font=(f.big?'900 34px':f.o?'700 22px':'700 18px')+' system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.save();ctx.translate(f.x,f.y);ctx.scale(fpop,fpop);
     ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(f.t,0,0);
-    ctx.fillStyle=f.col;ctx.fillText(f.t,0,0);
+    if(f.grad){const tw=ctx.measureText(f.t).width||40,off=((performance.now()/1000)*.8%1)*tw*2;const lg=ctx.createLinearGradient(-tw-off,-12,tw*1.5-off,12);for(let i=0;i<=6;i++)lg.addColorStop(i/6,i%2?'#ffa0f0':'#b4dcff');ctx.fillStyle=lg;}else ctx.fillStyle=f.col;
+    ctx.fillText(f.t,0,0);
     ctx.restore();
   }
   ctx.globalAlpha=1;
