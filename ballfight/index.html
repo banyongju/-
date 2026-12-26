@@ -8045,7 +8045,7 @@ function flowerStep(b,dt){
         for(let k=0;k<2;k++)if(Math.random()<dt*30){const a=Math.random()*6.283,rr=70+Math.random()*80;parts.push({x:b.x+Math.cos(a)*rr,y:b.y+Math.sin(a)*rr,vx:-Math.cos(a)*rr*2.4,vy:-Math.sin(a)*rr*2.4,life:.4,col:Math.random()<.6?'#3c96ff':'#9fd8ff'});}
         shk=Math.max(shk,Math.min(.15,ct*.15));
       }
-      if(cs.special&&!b.omega&&ct<1.0){}
+      if(cs.special&&!b.omega&&ct<.5){} // 특수 자로나 기 모으기 0.5초
       else if(!b.omega&&ct>=.5){
         const T=(cs.T&&cs.T.alive)?cs.T:nearest(b);
         if(T){
@@ -8967,7 +8967,7 @@ function draw(){
           const img0=(b.animFrames&&b.animFrames[0])||b.img,img=blueTintOf(img0),iw=(img0.naturalWidth||58)*(b.r*4.2)/114,ih=(img0.naturalHeight||96)*(b.r*4.2)/114;
           for(let k=0;k<3;k++){ctx.save();ctx.globalAlpha=.35+.25*Math.sin(performance.now()/60+k*2);ctx.imageSmoothingEnabled=false;ctx.drawImage(img,b.x-iw/2*1.08+(Math.random()-.5)*10,b.y-ih/2*1.08+(Math.random()-.5)*10,iw*1.08,ih*1.08);ctx.restore();}
         }
-        const p=Math.min(1,(performance.now()-b.fcs.t0)/1000),tt=performance.now()/1000;ctx.save();
+        const p=Math.min(1,(performance.now()-b.fcs.t0)/500),tt=performance.now()/1000;ctx.save();
         const R=b.r*(3.4-p*1.6),gr=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,R);gr.addColorStop(0,'rgba(200,235,255,'+(.3+p*.4)+')');gr.addColorStop(.5,'rgba(60,150,255,'+(.25+p*.3)+')');gr.addColorStop(1,'rgba(60,150,255,0)');
         ctx.fillStyle=gr;ctx.beginPath();ctx.arc(b.x,b.y,R,0,6.283);ctx.fill();
         ctx.lineCap='round';for(let i=0;i<6;i++){const a0=i/6*6.283+tt*(4+p*6);ctx.strokeStyle='rgba(60,150,255,.85)';ctx.lineWidth=2.5+p*2;ctx.beginPath();ctx.arc(b.x,b.y,b.r*(3-p*1.5),a0,a0+.6);ctx.stroke();}
