@@ -1513,7 +1513,7 @@ function reset(){
     if(practice&&!raidMode&&slot===1){b.dummy=true;b.skill=null;b.name='루아녹스';b.img=ruaImg;b.x=430;b.y=300;b.vx=b.vy=0;}
     if(c===25&&!b.dummy&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
     return b});
-  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
+  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omSlashes=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
   bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;buildUI();
   try{fuSrc&&fuSrc.stop()}catch(e){}fuSrc=null;
   dkT0=performance.now();
@@ -4553,7 +4553,7 @@ function drawRamenFx(){
 }
 // ===== 오마에 벼벼벼 (닌자) =====
 const OM_ULT_USES=4,OM_POKE_R=230,OM_POKE_CD=1.1;
-var omShuri=[],omSprouts=[],omSmoke=[],omRiceThrows=[];
+var omShuri=[],omSprouts=[],omSmoke=[],omRiceThrows=[],omSlashes=[];
 function omFoes(b){return balls.filter(o=>o.alive&&o!==b&&o.team!==b.team&&!air(o));}
 function omNearest(b){let T=null,m=1e9;for(const o of omFoes(b)){const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<m){m=d;T=o;}}return T;}
 function omPuff(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,sp=40+Math.random()*120;omSmoke.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-20,r:8+Math.random()*12,t:0,life:.55+Math.random()*.35});}}
@@ -4564,6 +4564,18 @@ function omClonePos(b,i){
 }
 const _omBlack={};
 function omBlackImg(img){if(!img||!img.complete||!img.naturalWidth)return null;if(_omBlack.c)return _omBlack.c;const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d');x.drawImage(img,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(8,10,12,.88)';x.fillRect(0,0,c.width,c.height);return _omBlack.c=c;}
+function omMarkPoint(o,b,dmg){ // 경혈 찌르기: 잠시 뒤 '이미 늦었다' 폭발
+  if(o.omPt){o.omPt.dmg+=dmg*.6;o.omPt.n=Math.min(5,o.omPt.n+1);o.omPt.t=Math.max(o.omPt.t,.9);}
+  else o.omPt={t:1.4,max:1.4,dmg:dmg,n:1,src:b,seed:Math.random()*6};
+  impactRing(o.x,o.y,'#ff5a5a',o.r*.3,o.r*1.4,.2);
+}
+function omHarvest(o,b,ang){ // 낫 베기: 수확 표식 3개 쌓이면 벼 다발 폭발
+  o.omHv=(o.omHv||0)+1;o.omHvT=4;o.omHvSrc=b;
+  for(let i=0;i<6;i++){const a=ang+Math.PI/2+(Math.random()-.5)*1.2;parts.push({x:o.x,y:o.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,life:.35,col:i%2?'#f2d36b':'#e6eef2'});}
+  omSlashes.push({x:o.x,y:o.y,a:ang+Math.PI/2,R:o.r+16,t:0});
+  if(o.omHv>=3){o.omHv=0;const prev=curAtk;curAtk=b;hurt(o,12);curAtk=prev;shk=Math.max(shk,.35);burst(o.x,o.y,'#f2d36b',26,360);impactRing(o.x,o.y,'#ffe9a8',o.r*.5,o.r*3.4,.35);
+    for(let i=0;i<9;i++){const a=i*.698+Math.random()*.3,r=o.r+6+Math.random()*16;omSprouts.push({x:o.x+Math.cos(a)*r,y:o.y+Math.sin(a)*r,a:-Math.PI/2+(Math.random()-.5)*.8,h:20+Math.random()*18,t:0,life:1.3,d:Math.random()*.1});}}
+}
 function omUltPct(b){return b.omUlt?100:Math.min(100,((b.omUses||0)%OM_ULT_USES)/OM_ULT_USES*100);}
 function omaeSkill(b){
   if(b.omUlt||b.omTP){b.g=.9;return;}
@@ -4606,8 +4618,8 @@ function omaeStep(b,dt){
    for(let k=0;k<3;k++){if(b.omWhip&&b.omWhip.k===k)continue;if(k===0&&b.omPluck)continue;const P=omLegPts(b,k,now),f=P[P.length-1];
      for(const o of omFoes(b)){const key=o.id+'_'+k;if((b.omLegHit[key]||0)>0)continue;if(Math.hypot(o.x-f[0],o.y-f[1])<o.r+9){b.omLegHit[key]=.6;
        if(k===0){hurt(o,3);o.slowT=Math.max(o.slowT||0,.6);burst(f[0],f[1],'#f2d36b',5,160);}
-       else if(k===1){hurt(o,2);b.hp=Math.min(b.maxHp||300,b.hp+1);burst(f[0],f[1],'#6b3fa0',5,160);}
-       else{hurt(o,3);const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;o.vx+=dx/d*160;o.vy+=dy/d*160;burst(f[0],f[1],'#dfe8ee',5,200);}}}}
+       else if(k===1){hurt(o,2);if(o.omPt)o.omPt.dmg+=2;burst(f[0],f[1],'#ff4a4a',4,140);}
+       else{hurt(o,3);burst(f[0],f[1],'#dfe8ee',5,200);}}}}
    if((b.omFollowCd||0)>0)b.omFollowCd-=dt;
    // 벼 다리: 땅에서 벼를 뽑아 던짐
    if(b.omPluck){const PL=b.omPluck;PL.t+=dt;
@@ -4623,10 +4635,8 @@ function omaeStep(b,dt){
        for(const o of omFoes(b)){if(Math.hypot(o.x-f[0],o.y-f[1])<o.r+26){const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;
          if(Wp.k===0){hurt(o,9);o.slowT=Math.max(o.slowT||0,1.5);o.vx*=.2;o.vy*=.2;
            for(let i=0;i<6;i++){const a=i*1.047+Math.random()*.4,r=o.r+4+Math.random()*10;omSprouts.push({x:o.x+Math.cos(a)*r,y:o.y+Math.sin(a)*r,a:-Math.PI/2+(Math.random()-.5)*.7,h:16+Math.random()*14,t:0,life:1.3,d:Math.random()*.1});}}
-         else if(Wp.k===1){hurt(o,8);const hl=6;b.hp=Math.min(b.maxHp||300,b.hp+hl);fl.push({x:b.x,y:b.y-b.r-10,life:.8,t:'+'+hl,col:'#4ade80'});
-           for(let i=0;i<8;i++)omSmoke.push({x:o.x,y:o.y,vx:(b.x-o.x)*1.6+(Math.random()-.5)*80,vy:(b.y-o.y)*1.6+(Math.random()-.5)*80,r:5+Math.random()*6,t:0,life:.5,dark:1});}
-         else{hurt(o,7);o.vx+=dx/d*420;o.vy+=dy/d*420;o.kbT=.7;o.kbWb=o.wb||0;impactRing(o.x,o.y,'#e6f2f8',o.r*.5,o.r*3,.3);
-           for(let i=-1;i<=1;i++){const a=Math.atan2(dy,dx)+i*.25;parts.push({x:o.x,y:o.y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,life:.35,col:'#ffffff'});}}}}}
+         else if(Wp.k===1){hurt(o,4);omMarkPoint(o,b,10);}
+         else{hurt(o,6);o.vx+=dx/d*200;o.vy+=dy/d*200;omHarvest(o,b,Math.atan2(dy,dx));}}}}
      if(u>=1)b.omWhip=null;}
    else{b.omWhipCd=(b.omWhipCd||1)-dt;
      if(b.omWhipCd<=0&&!(b.stun>0)&&!b.omUlt){const T=omNearest(b);if(T){const d=Math.hypot(T.x-b.x,T.y-b.y);
@@ -4674,7 +4684,12 @@ function omaeGlobalStep(dt){
     for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+11){const prev=curAtk;curAtk=q.src||curAtk;hurt(o,6);curAtk=prev;q.life=0;
       o.omBind=1.2;o.stun=Math.max(o.stun||0,1.2);o.vx=o.vy=0;burst(o.x,o.y,'#f2d36b',12,220);impactRing(o.x,o.y,'#f2d36b',o.r*.5,o.r*2,.3);break;}}}
   omRiceThrows=omRiceThrows.filter(q=>q.life>0);
-  for(const o of balls){if(o.omBind>0){o.omBind-=dt;if(o.alive){o.vx=0;o.vy=0;}}}
+  for(const o of balls){if(o.omBind>0){o.omBind-=dt;if(o.alive){o.vx=0;o.vy=0;}}
+    if(o.omHvT>0){o.omHvT-=dt;if(o.omHvT<=0)o.omHv=0;}
+    if(o.omPt){o.omPt.t-=dt;if(!o.alive){o.omPt=null;continue;}
+      if(o.omPt.t<=0){const P=o.omPt;o.omPt=null;const prev=curAtk;curAtk=P.src||curAtk;hurt(o,Math.round(P.dmg));curAtk=prev;
+        shk=Math.max(shk,.45);scrFlash=Math.max(scrFlash,.15);burst(o.x,o.y,'#ff4a4a',22,380);burst(o.x,o.y,'#ffffff',12,300);impactRing(o.x,o.y,'#ff6a6a',o.r*.4,o.r*3.2,.35);impactRing(o.x,o.y,'#ffffff',o.r*.2,o.r*2.2,.25);}}}
+  for(const z of omSlashes)z.t+=dt;omSlashes=omSlashes.filter(z=>z.t<.3);
 }
 function omRiceEar(x,y,a,len,sc){ // 벼 이삭: 줄기 + 늘어진 낟알
   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle='#6f8f3a';ctx.lineWidth=1.6*sc;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(len*.6,0,len,len*.25);ctx.stroke();
@@ -4718,15 +4733,15 @@ function drawOmaeFx(){
     {const P0=performance.now()/1000;for(let k=0;k<3;k++){const P=omLegPts(b,k,P0);ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
       const wh=b.omWhip&&b.omWhip.k===k;
       if(!wh){ctx.globalAlpha=.25;ctx.strokeStyle='#15181c';ctx.lineWidth=3;const ga=b.omLegs?b.omLegs[k].a:k*2.0944,gv=b.omLegs?b.omLegs[k].v:1;if(Math.abs(gv)>2){ctx.beginPath();ctx.arc(b.x,b.y,OM_LEG_L*.85,gv>0?ga-.5:ga,gv>0?ga:ga+.5);ctx.stroke();}ctx.globalAlpha=1;}
-      if(k===1){for(let i=3;i<P.length;i+=2){ctx.globalAlpha=.25+.15*Math.sin(P0*8+i);ctx.fillStyle='#4b2a78';ctx.beginPath();ctx.arc(P[i][0],P[i][1],6+2*Math.sin(P0*6+i),0,6.283);ctx.fill();}ctx.globalAlpha=1;}
+      if(k===1){for(let i=3;i<P.length-1;i+=3){ctx.fillStyle='#ff3a3a';ctx.shadowColor='#ff2a2a';ctx.shadowBlur=6;ctx.beginPath();ctx.arc(P[i][0],P[i][1],1.8,0,6.283);ctx.fill();}ctx.shadowBlur=0;}
       ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=8;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0]+2,p[1]+3):ctx.moveTo(p[0]+2,p[1]+3));ctx.stroke();
       for(let i=1;i<P.length;i++){const w=7-4*(i/P.length);ctx.strokeStyle='#15181c';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(P[i-1][0],P[i-1][1]);ctx.lineTo(P[i][0],P[i][1]);ctx.stroke();}
       ctx.strokeStyle='#2f363e';ctx.lineWidth=1.4;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]-1.2):ctx.moveTo(p[0],p[1]-1.2));ctx.stroke();
       const f=P[P.length-1],q=P[P.length-2],fa=Math.atan2(f[1]-q[1],f[0]-q[0]);
       {const ai=P.length-4,an=P[ai];ctx.save();ctx.translate(an[0],an[1]);ctx.rotate(Math.atan2(P[ai+1][1]-an[1],P[ai+1][0]-an[0]));
         if(k===0){ctx.strokeStyle='#e8c15a';ctx.lineWidth=2;for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(j*3-1.5,-4);ctx.lineTo(j*3+1.5,4);ctx.stroke();}}
-        else if(k===1){ctx.fillStyle='#7a4fc0';ctx.beginPath();ctx.arc(0,0,3.2,0,6.283);ctx.fill();}
-        else{ctx.strokeStyle='#e6eef2';ctx.lineWidth=1.6;for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(j*3-1.5,-4);ctx.lineTo(j*3+1.5,4);ctx.stroke();}}
+        else if(k===1){ctx.strokeStyle='#d9dee2';ctx.lineWidth=1;for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(j*3,-2);ctx.lineTo(j*3+2,-9);ctx.stroke();}ctx.fillStyle='#ff3a3a';ctx.beginPath();ctx.arc(0,0,2.4,0,6.283);ctx.fill();}
+        else{ctx.strokeStyle='#8a5a2a';ctx.lineWidth=2;for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(j*3-1.5,-4);ctx.lineTo(j*3+1.5,4);ctx.stroke();}}
         ctx.restore();}
       ctx.translate(f[0],f[1]);ctx.rotate(fa);
       // 맨발: 발등/발바닥 + 발가락 다섯
@@ -4734,7 +4749,8 @@ function drawOmaeFx(){
       ctx.beginPath();ctx.moveTo(-3,-3.5);ctx.quadraticCurveTo(6,-5.5,11,-3.2);ctx.quadraticCurveTo(13,0,11,3.6);ctx.quadraticCurveTo(5,5.2,-3,3.6);ctx.quadraticCurveTo(-6,0,-3,-3.5);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.fillStyle='rgba(200,150,140,.45)';ctx.beginPath();ctx.ellipse(2,1.2,4.5,2,0,0,6.283);ctx.fill();ctx.beginPath();ctx.ellipse(9,.6,2.2,2.6,0,0,6.283);ctx.fill();
       ctx.fillStyle='#e9dcc8';for(let t=0;t<5;t++){const ty=-3.2+t*1.65,tr=t===0?1.7:1.25-t*.08;ctx.beginPath();ctx.arc(12.2+(t===0?.6:-.25*t),ty,tr,0,6.283);ctx.fill();ctx.stroke();}
-      if(k===1){ctx.fillStyle='rgba(122,79,192,.35)';ctx.beginPath();ctx.arc(4,0,9+Math.sin(P0*10),0,6.283);ctx.fill();}
+      if(k===2){ctx.save();ctx.translate(4,-4);ctx.strokeStyle='#8a5a2a';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-9);ctx.stroke();
+        ctx.strokeStyle='#eef3f6';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(6,-9,6,Math.PI,Math.PI*1.85);ctx.stroke();ctx.strokeStyle='rgba(120,130,140,.8)';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(6,-9,4.6,Math.PI*1.05,Math.PI*1.8);ctx.stroke();ctx.restore();}
       if(wh){const u=b.omWhip.t/b.omWhip.dur;if(u>.4&&u<.65){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(10,j*5);ctx.lineTo(22,j*9);ctx.stroke();}}}
       ctx.restore();}}
     for(const a of (b.omArms||[]))omDrawArm(b,a);}
@@ -4749,6 +4765,18 @@ function drawOmaeFx(){
     for(let j=0;j<4;j++){const a=j*.8+.3;ctx.beginPath();ctx.moveTo(o.x+Math.cos(a)*o.r*1.15,o.y+Math.sin(a)*o.r*1.15);ctx.lineTo(o.x-Math.cos(a)*o.r*1.15,o.y-Math.sin(a)*o.r*1.15);ctx.stroke();}
     ctx.strokeStyle='#7fae3e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(o.x,o.y,o.r+3,0,6.283);ctx.stroke();
     for(let j=0;j<5;j++){const a=j*1.256+now;omRiceEar(o.x+Math.cos(a)*(o.r+3),o.y+Math.sin(a)*(o.r+3),a+1.2,9,.6);}ctx.restore();}
+  for(const o of balls){if(!o.alive)continue;
+    if(o.omPt){const P=o.omPt,u=1-P.t/P.max;ctx.save();
+      ctx.strokeStyle='rgba(255,74,74,.9)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(o.x,o.y,o.r+7,-Math.PI/2,-Math.PI/2+6.283*Math.max(0,P.t/P.max));ctx.stroke();
+      for(let i=0;i<P.n+2;i++){const a=P.seed+i*2.39,rr=o.r*.55*((i%3)/3+.3),px=o.x+Math.cos(a)*rr,py=o.y+Math.sin(a)*rr,pu=.6+.4*Math.sin(now*20+i);
+        ctx.fillStyle='rgba(255,40,40,'+(.5+.5*u)+')';ctx.shadowColor='#ff2a2a';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(px,py,2+pu*1.6+u*1.5,0,6.283);ctx.fill();
+        ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,90,90,'+(.3+.5*u)+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a+1)*8*u,py+Math.sin(a+1)*8*u);ctx.stroke();}
+      ctx.restore();}
+    if(o.omHv>0){for(let i=0;i<o.omHv;i++){const a=-Math.PI/2+(i-(o.omHv-1)/2)*.45;const px=o.x+Math.cos(a)*(o.r+10),py=o.y+Math.sin(a)*(o.r+10);
+        ctx.save();ctx.translate(px,py);ctx.rotate(a+Math.PI/2);ctx.strokeStyle='#e6eef2';ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,3,5,-Math.PI*.9,-Math.PI*.15);ctx.stroke();
+        ctx.strokeStyle='#8a5a2a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,3);ctx.lineTo(0,9);ctx.stroke();ctx.restore();}}}
+  for(const z of omSlashes){const u=z.t/.3;ctx.save();ctx.globalAlpha=1-u;ctx.strokeStyle='#f6fbff';ctx.shadowColor='#f2d36b';ctx.shadowBlur=10;ctx.lineWidth=4*(1-u)+1;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(z.x,z.y,z.R,z.a-1.1+u*.6,z.a+1.1*u);ctx.stroke();ctx.restore();}
   for(const q of omShuri){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);
     for(let k=0;k<4;k++){ctx.save();ctx.rotate(k*Math.PI/2);omRiceEar(0,0,0,13,.8);ctx.restore();}
     ctx.fillStyle='#3a4a22';ctx.beginPath();ctx.arc(0,0,2.5,0,6.283);ctx.fill();ctx.restore();}
