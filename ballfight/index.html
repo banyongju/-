@@ -3770,7 +3770,7 @@ function rgDiscStep(b,dt){
   if(D.state==='back'&&Math.hypot(b.x-D.x,b.y-D.y)<b.r+22){
     const T=rgNearest(b);
     if(!T||D.rally>=7||b.rgBurst||b.rgU1||b.rgU2||b.rgKick){b.rgDisc=null;burst(b.x,b.y,'#fff3d6',10,160);return;}
-    D.rally++;D.spd=Math.min(1500,D.spd*1.22);D.dmg=Math.min(40,D.dmg*1.25);
+    D.rally++;D.spd=Math.min(1500,D.spd*1.22); // 받아칠 때 속도만 증가(대미지는 그대로)
     const a=Math.atan2(T.y-b.y,T.x-b.x);D.vx=Math.cos(a)*D.spd;D.vy=Math.sin(a)*D.spd;D.state='out';D.t=0;D.hit={};
     b.rgSlash={ang:a,t:0,dur:.18,spin:false,dir:(b.rgSlashDir=-(b.rgSlashDir||1))};b.rgSwordCd=Math.max(b.rgSwordCd||0,.3);
     impactRing(D.x,D.y,D.rally>=3?'#ffd84a':'#ff8a3a',6,50+D.rally*8,.2);burst(D.x,D.y,'#ffffff',12,300);sfx('hit');
