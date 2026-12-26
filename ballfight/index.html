@@ -1668,7 +1668,7 @@ function hurt(b,d){
   dpsRecord(b,d);b.hp-=d;b.flash=.15;
   const grabbedBySp=balls.some(f=>f.skill==='flower'&&f.fcs&&(f.fcs.phase==='sapp'||f.fcs.phase==='sbar')&&f.fcs.sT===b);
   if(!specialJaronaHit){ const fw=(grabbedBySp||(typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk!==b))&&!greenHitNow; // 플라워리 공격은 숫자만 999로 표시(실제 피해는 그대로)
-    const om=fw&&curAtk.omega;
+    const om=fw&&typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk.omega;
     fl.push({x:b.x,y:b.y-b.r,life:.8,t:(fw&&!om)?'999':'-'+(+d.toFixed(1)),col:(fw&&!om)?'#ffe34d':'#ff5a4a',grad:om}); } // 오메가 상태: 실제 피해 숫자를 하늘색·분홍 그라데이션으로
   { // 색종이(파티클) 튀는 양/속도를 대미지에 비례하게: 약공격은 적게 조용히, 강공격(필살기급)은 크고 화려하게
     const bn=Math.max(1,Math.min(9,Math.round(d*.18))),bsp=Math.max(70,Math.min(170,60+d*2));
@@ -8030,8 +8030,7 @@ function flowerStep(b,dt){
   const now=performance.now();
   // 오렌지까지 여섯 꽃을 모은 순간 딱 한 번 75% 확률로 오메가 각성
   if(!b.omega&&!b.omegaRolled&&flowerAllSix(b)){b.omegaRolled=true;b.omegaPending=true;b.omegaAtCnt=(b.cnt||0)+2;} // 확률 없이 항상 // 여섯 꽃을 모은 뒤 자로나 2번을 더 쓰고 나서 발동
-  if(b.omegaPending&&!b.omegaSeq&&(b.cnt||0)>=(b.omegaAtCnt||0)){b.omegaPending=false;b.fcs=null; // 2번째 자로나를 쓰는 그 순간 바로 각성
-    b.omegaSeq={t:0,sx:b.x,sy:b.y};playOmegaMusic();}
+  // (오메가 각성 시작은 다음 자로나가 시작되는 순간에 처리)
   if(b.omegaSeq){omegaSeqStep(b,dt);return;}
   if(b.omega&&Math.random()<dt*14)parts.push({x:b.x+(Math.random()-.5)*b.r*2.4,y:b.y+(Math.random()-.5)*b.r*3,vx:0,vy:-30-Math.random()*40,life:.6,col:Math.random()<.5?'#ffa0f0':'#b4dcff'});
   if(b.ftrail)b.ftrail=b.ftrail.filter(g=>now-g.t<260);
@@ -8273,7 +8272,8 @@ function flowerStep(b,dt){
     b.ft=(b.ft||0)-dt;
     if(b.ft<=0&&!(b.stun>0)){
       const T=nearest(b);
-      if(T){const combo=flowerPickCombo();b.fcs={phase:'wind',t0:now,T,combo,windPose:flowerWindPoseForCombo(combo),flip:b.x<W/2};if(b.omega){try{playOneShot(lastJaronaBuf,1);}catch(e){}}else if(Math.random()<.1){b.fcs.special=true;playChargeUp(.5);}}
+      if(b.omegaPending&&!b.omega&&(b.cnt||0)>=(b.omegaAtCnt||0)){b.omegaPending=false;b.omegaSeq={t:0,sx:b.x,sy:b.y};playOmegaMusic();} // 여섯 꽃 뒤 자로나 2번을 다 쓰고, 3번째 자로나 대신 각성
+      else if(T){const combo=flowerPickCombo();b.fcs={phase:'wind',t0:now,T,combo,windPose:flowerWindPoseForCombo(combo),flip:b.x<W/2};if(b.omega){try{playOneShot(lastJaronaBuf,1);}catch(e){}}else if(Math.random()<.1){b.fcs.special=true;playChargeUp(.5);}}
       else b.ft=.3;
     }
   }
