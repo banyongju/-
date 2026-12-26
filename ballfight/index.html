@@ -2905,6 +2905,8 @@ function wonkaStep(b,dt){
         for(const o of foes){if(Math.hypot(o.x-cx,o.y-cy)<95+o.r)wHit(b,o,D.d+4,300);}}
       if(ct>=.8)b.wk=null;
     }
+    // 기술이 끝났는데 멈춰 있으면 다시 굴러가게
+    if(!b.wk&&!b.wrain&&Math.hypot(b.vx||0,b.vy||0)<80){const T=nearest(b);wrelease(b,T?Math.atan2(T.y-b.y,T.x-b.x)+(Math.random()-.5)*2:Math.random()*6.283);}
   }
   if(b.wrain){
     const R=b.wrain,ct=(now-R.t0)/1000,T=R.T;
