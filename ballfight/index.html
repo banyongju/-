@@ -372,7 +372,8 @@ function omegaSeqStep(b,dt){
       shk=Math.max(shk,.7);scrFlash=Math.max(scrFlash||0,.5);
       for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const d=Math.hypot(o.x-b.x,o.y-b.y)||1;o.vx+=(o.x-b.x)/d*520;o.vy+=(o.y-b.y)/d*520;}
     }
-  }else if(S.t>=OMEGA_HIT+.5){b.omegaSeq=null;const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;b.ft=3;} // "오메가 플라워리!" 뒤 3초 대기 후 라스트 자로나
+  }else if(S.t>=OMEGA_HIT+1){b.omegaSeq=null; // 변신 후 1초 동안 그 자리에 그대로 멈춰 있다가 움직임
+    const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;b.ft=3;} // "오메가 플라워리!" 뒤 3초 대기 후 라스트 자로나
 }
 let omegaTint=null;
 function drawOmegaSprite(img,x,y,dw,dh,flip,t){ // 하늘색↔분홍 그라데이션이 대각선으로 흐르는 오메가 플라워리
