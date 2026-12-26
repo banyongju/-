@@ -8755,7 +8755,11 @@ function draw(){
       }
       if(b.omegaSeq&&!b.omegaSeq.done&&omegaChargeImg.complete)fr=omegaChargeImg;
       else if(b.omega&&omegaImg.complete&&!(b.fcs&&b.fcs.phase==='dash'))fr=omegaImg;
-      const iw=fr.naturalWidth||58,ih=fr.naturalHeight||96,fsc=(b.r*4.2)/114,dh=ih*fsc,dw=iw*fsc;
+      let iw=fr.naturalWidth||58,ih=fr.naturalHeight||96;const fsc=(b.r*4.2)/114;
+      if(fr===omegaImg||fr===omegaChargeImg){ // 오메가·대기 자세 그림은 원래 플라워리 키에 맞춤
+        const ref=(b.animFrames&&b.animFrames[0]&&b.animFrames[0].naturalHeight)||96;iw=iw*ref/ih;ih=ref;
+      }
+      const dh=ih*fsc,dw=iw*fsc;
       if(fr===omegaImg){drawOmegaSprite(omegaImg,b.x,b.y,dw,dh,flip,performance.now()/1000);}
       else if(fr===omegaChargeImg){ // 기 모으는 중: 하얀 빛이 몸 주변으로 모여듦
         const t=b.omegaSeq.t,p=Math.min(1,t/OMEGA_HIT);ctx.save();
