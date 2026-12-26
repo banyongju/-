@@ -8195,20 +8195,20 @@ function flowerStep(b,dt){
         T.x=cs.gx;T.y=cs.gy;T.vx=0;T.vy=0;T.stun=Math.max(T.stun||0,.2);
         const el=(now-cs.t1)/1000;
         if(el>=cs.nextHit&&cs.hits<10){
-          cs.nextHit+=.2;cs.hits++; // 2초 동안 10번
+          cs.nextHit+=.1;cs.hits++; // 1초 동안 10번
           const a=Math.random()*6.283,R=T.r+b.r+40;
           cs.dsx=T.x+Math.cos(a)*R;cs.dsy=T.y+Math.sin(a)*R;cs.dex=T.x-Math.cos(a)*R;cs.dey=T.y-Math.sin(a)*R;cs.dt0=now;
           cs.poseImg=flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg;
           specialJaronaHit=true;hurt(T,5);specialJaronaHit=false;
           (cs.clones=cs.clones||[]);
-          for(let q=0;q<3;q++){const a2=Math.random()*6.283,R2=T.r+b.r+50+Math.random()*30;cs.clones.push({x0:T.x+Math.cos(a2)*R2,y0:T.y+Math.sin(a2)*R2,x1:T.x-Math.cos(a2)*R2,y1:T.y-Math.sin(a2)*R2,t0:now+q*55,dur:180,img:flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg,sc:1});}
+          for(let q=0;q<3;q++){const a2=Math.random()*6.283,R2=T.r+b.r+50+Math.random()*30;cs.clones.push({x0:T.x+Math.cos(a2)*R2,y0:T.y+Math.sin(a2)*R2,x1:T.x-Math.cos(a2)*R2,y1:T.y-Math.sin(a2)*R2,t0:now+q*30,dur:110,img:flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg,sc:1});}
           for(let q=0;q<3;q++){const n=cs.sTexts.length,col=n%5,row=Math.floor(n/5);const f={x:T.x-48+col*24+(Math.random()-.5)*8,y:T.y-T.r-6-row*11+((col%2)*5)+(Math.random()-.5)*4,life:99,t:'999',col:'#ffe34d',stay:true};fl.push(f);cs.sTexts.push(f);}
           burst(T.x,T.y,'#5fc8ff',10,220);if(cs.hits%3===1)playFlowerJarona(); // 원래 속도 목소리
         }
         for(const c of (cs.clones||[])){if(!c.voiced&&now>=c.t0){c.voiced=true;playFlowerJaronaVol(.45);}} // 파란 분신도 자로나 외침
-        const u=Math.min(1,(now-(cs.dt0||now))/180);b.x=cs.dsx+(cs.dex-cs.dsx)*u;b.y=cs.dsy+(cs.dey-cs.dsy)*u;b.ghostT=.15;
+        const u=Math.min(1,(now-(cs.dt0||now))/95);b.x=cs.dsx+(cs.dex-cs.dsx)*u;b.y=cs.dsy+(cs.dey-cs.dsy)*u;b.ghostT=.15;
         (b.ftrail=b.ftrail||[]).push({x:b.x,y:b.y,t:now,img:cs.poseImg});
-        if(cs.hits>=10&&el>=cs.nextHit+.15){
+        if(cs.hits>=10&&el>=cs.nextHit+.08){
           for(const f of cs.sTexts)f.life=1.2; // 끝나고 잠시 더미로 남았다가 사라짐
           const d2=Math.hypot(T.x-b.x,T.y-b.y)||1;T.vx=(T.x-b.x)/d2*520;T.vy=(T.y-b.y)/d2*520;
           b.x=Math.max(b.r,Math.min(W-b.r,b.x));b.y=Math.max(b.r,Math.min(H-b.r,b.y));
