@@ -3304,7 +3304,7 @@ function drawFireFx(){
     }
   }
 }
-const NERA_RANGE=95,NERA_SPIN_R=72,NERA_SLAM_R=110,NERA_ULT_USES=5;
+const NERA_RANGE=95,NERA_SPIN_R=72,NERA_SLAM_R=110,NERA_ULT_USES=3;
 function neraAoe(b,range,dmg,kb){
   for(const o of balls){
     if(!o.alive||o===b||o.team===b.team||air(o))continue;
