@@ -349,18 +349,19 @@ function omegaSeqStep(b,dt){
   }else if(S.t>=OMEGA_HIT+.5){b.omegaSeq=null;const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;b.ft=.4;}
 }
 let omegaTint=null;
-function drawOmegaSprite(img,x,y,dw,dh,flip,t){ // 무지개 빛으로 반짝이는 오메가 플라워리
+function drawOmegaSprite(img,x,y,dw,dh,flip,t){ // 하늘색↔분홍 그라데이션이 대각선으로 흐르는 오메가 플라워리
   if(!omegaTint){omegaTint=document.createElement('canvas');}
-  const c=omegaTint;c.width=img.naturalWidth;c.height=img.naturalHeight;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
-  g.clearRect(0,0,c.width,c.height);g.drawImage(img,0,0);
-  g.globalCompositeOperation='source-atop';
-  const lg=g.createLinearGradient(0,0,c.width,c.height),off=(t*.5)%1;
-  for(let i=0;i<=6;i++){lg.addColorStop(i/6,'hsla('+Math.floor((i/6+off)*360)%360+',100%,60%,.5)');}
-  g.fillStyle=lg;g.fillRect(0,0,c.width,c.height);
-  // 위에서 아래로 훑는 반짝 띠
-  const sy=((t*.9)%1.4-.2)*c.height;g.fillStyle='rgba(255,255,255,.55)';g.fillRect(0,sy,c.width,c.height*.08);
+  const c=omegaTint,w=img.naturalWidth,h=img.naturalHeight;c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  g.clearRect(0,0,w,h);g.drawImage(img,0,0);
+  // 대각선으로 반복되는 하늘색-분홍 띠를 시간에 따라 이동
+  const P=1.4*(w+h),ph=(t*.25%1)*P/2,A=-2*P+ph,B=2*P+ph; // 몸 전체에 하늘색→분홍이 한 번에 보이도록 주기를 몸 대각선보다 살짝 길게
+  const lg=g.createLinearGradient(A,A,B,B);
+  for(let i=0;i<=16;i++)lg.addColorStop(i/16,i%2?'#ffa0f0':'#b4dcff');
+  g.globalCompositeOperation='color';g.fillStyle=lg;g.fillRect(0,0,w,h);
+  g.globalCompositeOperation='source-atop';g.globalAlpha=.45;g.fillRect(0,0,w,h);g.globalAlpha=1;
+  g.globalCompositeOperation='destination-in';g.drawImage(img,0,0);
   g.globalCompositeOperation='source-over';
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.shadowColor='hsl('+Math.floor(t*240)%360+',100%,60%)';ctx.shadowBlur=22;
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.shadowColor=Math.sin(t*3)>0?'#ffa0f0':'#b4dcff';ctx.shadowBlur=20;
   if(flip){ctx.translate(x,0);ctx.scale(-1,1);ctx.translate(-x,0);}
   ctx.drawImage(c,x-dw/2,y-dh/2,dw,dh);ctx.restore();
 }
@@ -7940,7 +7941,7 @@ function flowerStep(b,dt){
   const now=performance.now();
   if(!b.omega&&!b.omegaSeq&&!b.fcs&&flowerAllSix(b)){b.omegaSeq={t:0,sx:b.x,sy:b.y};try{playOneShot(omegaBuf,1);}catch(e){}}
   if(b.omegaSeq){omegaSeqStep(b,dt);return;}
-  if(b.omega&&Math.random()<dt*14)parts.push({x:b.x+(Math.random()-.5)*b.r*2.4,y:b.y+(Math.random()-.5)*b.r*3,vx:0,vy:-30-Math.random()*40,life:.6,col:'hsl('+Math.floor(Math.random()*360)+',100%,70%)'});
+  if(b.omega&&Math.random()<dt*14)parts.push({x:b.x+(Math.random()-.5)*b.r*2.4,y:b.y+(Math.random()-.5)*b.r*3,vx:0,vy:-30-Math.random()*40,life:.6,col:Math.random()<.5?'#ffa0f0':'#b4dcff'});
   if(b.ftrail)b.ftrail=b.ftrail.filter(g=>now-g.t<260);
   if(b.fcs){
     const cs=b.fcs,ct=(now-cs.t0)/1000;
