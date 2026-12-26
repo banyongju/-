@@ -434,6 +434,16 @@ function drawOmegaSpriteRot(img,x,y,dw,dh,ang,t){ // 라스트 자로나 돌진 
   ctx.save();ctx.translate(x,y);ctx.rotate(ang+Math.PI);if(fx)ctx.scale(1,-1);
   drawOmegaSprite(img,0,0,dw,dh,false,t);ctx.restore();
 }
+function playChargeUp(dur){ // 특수 자로나 기 모으는 소리: 점점 높아지며 차오르는 웅~ 소리(직접 합성)
+  try{AC.resume();const t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+    o.type='sawtooth';o2.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(900,t+dur);o2.frequency.setValueAtTime(280,t);o2.frequency.exponentialRampToValueAtTime(1800,t+dur);
+    f.type='lowpass';f.frequency.setValueAtTime(600,t);f.frequency.exponentialRampToValueAtTime(5000,t+dur);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+dur*.8);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.08);
+    o.connect(f);o2.connect(f);f.connect(g);g.connect(AC.destination);o.start(t);o2.start(t);o.stop(t+dur+.1);o2.stop(t+dur+.1);
+    // 반짝이는 고음 틱
+    for(let i=0;i<5;i++){const tt=t+i*dur/5,ob=AC.createOscillator(),gb=AC.createGain();ob.type='triangle';ob.frequency.value=1200+i*300;gb.gain.setValueAtTime(.08,tt);gb.gain.exponentialRampToValueAtTime(.0001,tt+.06);ob.connect(gb);gb.connect(AC.destination);ob.start(tt);ob.stop(tt+.07);}
+  }catch(e){}
+}
 function playFlowerJaronaVol(v){const arr=[flowerJaronaBuf1,flowerJaronaBuf2,flowerJaronaBuf3].filter(Boolean);if(!arr.length)return;playOneShot(arr[Math.floor(Math.random()*arr.length)],v);}
 function playFlowerJaronaRate(rate){const arr=[flowerJaronaBuf1,flowerJaronaBuf2,flowerJaronaBuf3].filter(Boolean);if(!arr.length)return;try{AC.resume();const a=AC.createBufferSource(),g=AC.createGain();g.gain.value=1;a.buffer=arr[Math.floor(Math.random()*arr.length)];a.playbackRate.value=rate;a.connect(g);g.connect(AC.destination);a.start(0);}catch(e){}}
 var specialJaronaHit=false; // 특수 자로나: 기본 999 숫자 대신 안 사라지는 999를 따로 띄움
@@ -8262,7 +8272,7 @@ function flowerStep(b,dt){
     b.ft=(b.ft||0)-dt;
     if(b.ft<=0&&!(b.stun>0)){
       const T=nearest(b);
-      if(T){const combo=flowerPickCombo();b.fcs={phase:'wind',t0:now,T,combo,windPose:flowerWindPoseForCombo(combo),flip:b.x<W/2};if(b.omega){try{playOneShot(lastJaronaBuf,1);}catch(e){}}else if(Math.random()<.1){b.fcs.special=true;}}
+      if(T){const combo=flowerPickCombo();b.fcs={phase:'wind',t0:now,T,combo,windPose:flowerWindPoseForCombo(combo),flip:b.x<W/2};if(b.omega){try{playOneShot(lastJaronaBuf,1);}catch(e){}}else if(Math.random()<.1){b.fcs.special=true;playChargeUp(.5);}}
       else b.ft=.3;
     }
   }
