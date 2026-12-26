@@ -343,7 +343,7 @@ function omegaBombStep(dt){
     k.t+=dt;
     if(!k.boom&&k.t>=0){
       k.boom=true;const prev=curAtk;curAtk=k.src||curAtk;
-      for(const o of balls){if(!o.alive||o.team===k.team||air(o))continue;const d=Math.hypot(o.x-k.x,o.y-k.y)||1;if(d<k.r+o.r){hurt(o,5);o.vx+=(o.x-k.x)/d*220;o.vy+=(o.y-k.y)/d*220;}}
+      for(const o of balls){if(!o.alive||o.team===k.team||air(o))continue;const d=Math.hypot(o.x-k.x,o.y-k.y)||1;if(d<k.r+o.r){hurt(o,10);o.vx+=(o.x-k.x)/d*220;o.vy+=(o.y-k.y)/d*220;}}
       curAtk=prev;shk=Math.max(shk,.14);
       for(let i=0;i<10;i++){const a=Math.random()*6.283,sp2=120+Math.random()*260;parts.push({x:k.x,y:k.y,vx:Math.cos(a)*sp2,vy:Math.sin(a)*sp2,life:.4,col:i%3===0?'#ffffff':'hsl('+(((k.hue||0)+i*40)%360)+',100%,65%)'});}
     }
@@ -8219,7 +8219,7 @@ function flowerStep(b,dt){
       b.vx=0;b.vy=0;
       const sp=650,step=sp*dt; // 라스트 자로나 이동 속도(느리게)
       cs.rx+=cs.dir*step;cs.dist+=step;
-      cs.ry+=(cs.ty-cs.ry)*Math.min(1,dt*5); // 적이 있던 높이로 살짝 맞춰 감
+      // 왼쪽/오른쪽으로만 똑바로 달림(높이 고정)
       if(cs.dir>0&&cs.rx>W+130)cs.rx-=W+260;
       if(cs.dir<0&&cs.rx<-130)cs.rx+=W+260;
       b.x=cs.rx;b.y=cs.ry;
@@ -8227,7 +8227,8 @@ function flowerStep(b,dt){
       // 뒤에 폭탄을 깔아서 퍼퍼퍼펑 연달아 터지게
       // 지나간 길을 따라 여러 색 폭탄이 퍼퍼퍼펑 연달아 터짐
       cs.bombD+=step;
-      while(cs.bombD>=55){cs.bombD-=55;if(onScreen){const top=cs.ry<H/2,y0=top?18:H/2,y1=top?H/2:H-18;for(let q=0;q<2;q++){const bm={x:cs.rx-cs.dir*20+(Math.random()-.5)*50,y:y0+Math.random()*(y1-y0),t:-(.12+Math.random()*.1),team:b.team,src:b,r:22+Math.random()*Math.random()*70,seed:Math.random()*9,hue:Math.floor(Math.random()*360)};omegaBombs.push(bm);cs.myBombs.push(bm);}}}
+      // 맵 위아래 전체를 덮을 만큼 폭탄을 깖
+      while(cs.bombD>=40){cs.bombD-=40;if(onScreen){const y0=18,y1=H-18;for(let q=0;q<4;q++){const bm={x:cs.rx-cs.dir*20+(Math.random()-.5)*50,y:y0+Math.random()*(y1-y0),t:-(.12+Math.random()*.1),team:b.team,src:b,r:22+Math.random()*Math.random()*70,seed:Math.random()*9,hue:Math.floor(Math.random()*360)};omegaBombs.push(bm);cs.myBombs.push(bm);}}}
       if(onScreen){
         (b.ftrail=b.ftrail||[]).push({x:cs.rx,y:cs.ry,t:now,img:null,om:true,ang:cs.dir>0?0:Math.PI});
         for(const o of balls){if(!o.alive||o.team===b.team||cs.hit[o.id])continue;if(Math.hypot(o.x-cs.rx,o.y-cs.ry)<b.r*.8+o.r){cs.hit[o.id]=1;hurt(o,10);o.vx+=cs.dir*380;o.vy+=(Math.random()-.5)*200;o.stun=Math.max(o.stun||0,.3);burst(o.x,o.y,'#ffa0f0',14,240);}}
