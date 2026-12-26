@@ -4580,14 +4580,20 @@ function omLegPts(b,k,now){ // 다리 관절 좌표: 평소엔 몸 주위를 빙
   const PL=k===0&&b.omPluck?b.omPluck:null;
   if(PL){const u=Math.min(1,PL.t/PL.dur);A=PL.A;L=OM_LEG_L*(.7+.5*Math.sin(u*Math.PI));amp=.35;ph=u*5;}
   else if(W2){const u=Math.min(1,W2.t/W2.dur),e=Math.sin(u*Math.PI);A=W2.A;L=OM_LEG_L+W2.reach*e;amp=.9*(1-e*.85);ph=u*9;}
-  else{A=(b.omLegAng||0)+k*2.0944;L=OM_LEG_L;amp=.55;ph=now*6+k;}
+  else{const g=(b.omLegs&&b.omLegs[k])||{a:k*2.0944,f:5+k,p:k*2,s:1};A=g.a;L=OM_LEG_L*(.82+.22*Math.sin(now*g.f*.37+g.p));amp=.6;ph=now*g.f+g.p;}
   let x=b.x+Math.cos(A)*b.r*.7,y=b.y+Math.sin(A)*b.r*.7;pts.push([x,y]);
-  for(let i=1;i<=N;i++){const f=i/N,th=A+((W2||PL)?amp*Math.sin(f*Math.PI*1.4-ph)*f:-amp*f*f);x+=Math.cos(th)*L/N;y+=Math.sin(th)*L/N;pts.push([x,y]);}
+  for(let i=1;i<=N;i++){const f=i/N,th=A+((W2||PL)?amp*Math.sin(f*Math.PI*1.4-ph)*f:amp*Math.sin(f*Math.PI*1.6-ph)*f);x+=Math.cos(th)*L/N;y+=Math.sin(th)*L/N;pts.push([x,y]);}
   return pts;
 }
 function omaeStep(b,dt){
   if(!b.alive)return;
-  {const now=performance.now()/1000;b.omLegAng=(b.omLegAng||0)+dt*5.5;b.omLegHit=b.omLegHit||{};for(const k in b.omLegHit)b.omLegHit[k]-=dt;
+  {const now=performance.now()/1000;
+   if(!b.omLegs)b.omLegs=[0,1,2].map(k=>({a:k*2.0944+Math.random()*.5,v:(Math.random()-.5)*4,tg:k*2.0944,tt:0,f:4+Math.random()*3,p:Math.random()*6}));
+   for(let k=0;k<3;k++){const g=b.omLegs[k];g.tt-=dt;if(g.tt<=0){g.tt=.5+Math.random()*1.3;g.tg=g.a+(Math.random()-.5)*4.5;g.f=3.5+Math.random()*4;}
+     let d=g.tg-g.a;g.v+=d*dt*6-g.v*dt*2.2+(Math.random()-.5)*dt*14;
+     for(let j=0;j<3;j++){if(j===k)continue;let q=b.omLegs[j].a-g.a;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)<1.3)g.v-=Math.sign(q||1)*(1.3-Math.abs(q))*dt*14;}
+     g.v=Math.max(-6,Math.min(6,g.v));g.a+=g.v*dt;}
+   b.omLegAng=b.omLegs[0].a;b.omLegHit=b.omLegHit||{};for(const k in b.omLegHit)b.omLegHit[k]-=dt;
    // 발로 주변을 빙빙 돌며 스치는 적 공격
    for(let k=0;k<3;k++){if(b.omWhip&&b.omWhip.k===k)continue;if(k===0&&b.omPluck)continue;const P=omLegPts(b,k,now),f=P[P.length-1];
      for(const o of omFoes(b)){const key=o.id+'_'+k;if((b.omLegHit[key]||0)>0)continue;if(Math.hypot(o.x-f[0],o.y-f[1])<o.r+9){b.omLegHit[key]=.6;
@@ -4697,7 +4703,7 @@ function drawOmaeFx(){
     ctx.restore();
     {const P0=performance.now()/1000;for(let k=0;k<3;k++){const P=omLegPts(b,k,P0);ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
       const wh=b.omWhip&&b.omWhip.k===k;
-      if(!wh){ctx.globalAlpha=.25;ctx.strokeStyle='#15181c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,OM_LEG_L*.85,(b.omLegAng||0)+k*2.0944-.9,(b.omLegAng||0)+k*2.0944);ctx.stroke();ctx.globalAlpha=1;}
+      if(!wh){ctx.globalAlpha=.25;ctx.strokeStyle='#15181c';ctx.lineWidth=3;const ga=b.omLegs?b.omLegs[k].a:k*2.0944,gv=b.omLegs?b.omLegs[k].v:1;if(Math.abs(gv)>2){ctx.beginPath();ctx.arc(b.x,b.y,OM_LEG_L*.85,gv>0?ga-.5:ga,gv>0?ga:ga+.5);ctx.stroke();}ctx.globalAlpha=1;}
       if(k===1){for(let i=3;i<P.length;i+=2){ctx.globalAlpha=.25+.15*Math.sin(P0*8+i);ctx.fillStyle='#4b2a78';ctx.beginPath();ctx.arc(P[i][0],P[i][1],6+2*Math.sin(P0*6+i),0,6.283);ctx.fill();}ctx.globalAlpha=1;}
       ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=8;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0]+2,p[1]+3):ctx.moveTo(p[0]+2,p[1]+3));ctx.stroke();
       for(let i=1;i<P.length;i++){const w=7-4*(i/P.length);ctx.strokeStyle='#15181c';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(P[i-1][0],P[i-1][1]);ctx.lineTo(P[i][0],P[i][1]);ctx.stroke();}
