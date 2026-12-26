@@ -113,12 +113,70 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
+<button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
+<style>
+#recBtn{position:fixed;top:10px;right:10px;z-index:9999;padding:6px 12px;border-radius:999px;border:0;background:#222;color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer;opacity:.85}
+#recBtn.on{background:#e02424;animation:recP 1s infinite}
+@keyframes recP{50%{opacity:.55}}
+#recBox{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
+#recInner{background:#fff;border-radius:14px;padding:14px;max-width:min(92vw,640px);width:100%;display:flex;flex-direction:column;gap:10px;font:14px system-ui,sans-serif;color:#222}
+#recVid{width:100%;max-height:60vh;background:#000;border-radius:8px}
+#recRow{display:flex;gap:8px;justify-content:flex-end}
+.recB{padding:8px 14px;border-radius:8px;background:#2e86e4;color:#fff;text-decoration:none;font-weight:700;border:0;cursor:pointer;font-size:14px}
+.recB.ghost{background:#eee;color:#222}
+#recNote{font-size:12px;color:#777}
+</style>
 <div id="screenCut"></div>
 <div id="dpsPanel" style="display:none"></div>
 <div id="dpsPop" style="display:none"></div>
 <div class="bar" id="prbar" style="display:none"><button class="ghost" data-pf="0u">1P 궁극기 충전</button><button class="ghost" data-pf="0s">1P 스킬 바로</button><button class="ghost" data-pf="1u">2P 궁극기 충전</button><button class="ghost" data-pf="1s">2P 스킬 바로</button></div>
 <div class="bar" id="bar" style="display:none"><button class="ghost" id="home">메인으로</button><button id="retry">다시하기</button></div>
 <script>
+// ===== 녹화: 캔버스 화면 + 게임 소리(WebAudio)를 담아 영상 파일로 저장 =====
+(function(){
+  const oc=AudioNode.prototype.connect;
+  AudioNode.prototype.connect=function(t,...r){
+    const res=oc.call(this,t,...r);
+    try{if(t instanceof AudioDestinationNode&&this.context){const c=this.context;if(!c.__tap){c.__tap=c.createGain();}if(this!==c.__tap)oc.call(this,c.__tap);}}catch(e){}
+    return res;};
+  let rec=null,chunks=[],dest=null,url=null,t0=0,tick=null;
+  const btn=()=>document.getElementById('recBtn');
+  function pickType(){const L=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];for(const t of L){try{if(MediaRecorder.isTypeSupported(t))return t;}catch(e){}}return '';}
+  function start(){
+    const cvs=document.getElementById('c');if(!cvs.captureStream||typeof MediaRecorder==='undefined'){alert('이 브라우저는 녹화를 지원하지 않아요');return;}
+    // 캔버스는 배경이 투명이라 녹화용 캔버스에 배경색을 깔고 매 프레임 게임 화면을 겹쳐 그림
+    const rc=document.createElement('canvas');rc.width=cvs.width;rc.height=cvs.height;const rx=rc.getContext('2d');
+    const bg=getComputedStyle(cvs).backgroundColor||'#fff';
+    const draw=()=>{if(!rec)return;if(rc.width!==cvs.width||rc.height!==cvs.height){rc.width=cvs.width;rc.height=cvs.height;}rx.fillStyle=(bg&&bg!=='rgba(0, 0, 0, 0)')?bg:'#fffdf8';rx.fillRect(0,0,rc.width,rc.height);rx.drawImage(cvs,0,0);requestAnimationFrame(draw);};
+    const st=rc.captureStream(60);
+    try{if(typeof AC!=='undefined'&&AC){if(!AC.__tap)AC.__tap=AC.createGain();dest=AC.createMediaStreamDestination();AC.__tap.connect(dest);for(const tr of dest.stream.getAudioTracks())st.addTrack(tr);}}catch(e){}
+    const type=pickType();chunks=[];
+    try{rec=new MediaRecorder(st,type?{mimeType:type,videoBitsPerSecond:6e6}:{videoBitsPerSecond:6e6});}catch(e){rec=new MediaRecorder(st);}
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    rec.onstop=finish;rec.start(500);requestAnimationFrame(draw);t0=performance.now();
+    const b=btn();b.classList.add('on');
+    tick=setInterval(()=>{const s2=Math.floor((performance.now()-t0)/1000);b.textContent='■ 정지 '+Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0');},250);
+  }
+  function stop(){if(rec&&rec.state!=='inactive')rec.stop();clearInterval(tick);const b=btn();b.classList.remove('on');b.textContent='● 녹화';}
+  function finish(){
+    try{if(dest&&AC.__tap)AC.__tap.disconnect(dest);}catch(e){}dest=null;
+    const type=(rec&&rec.mimeType)||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
+    const blob=new Blob(chunks,{type});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
+    const d=new Date(),p=n=>String(n).padStart(2,'0');const name='알싸움_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+ext;
+    const v=document.getElementById('recVid');v.src=url;
+    const a=document.getElementById('recSave');a.href=url;a.download=name;
+    document.getElementById('recNote').textContent=name+' · '+(blob.size/1048576).toFixed(1)+'MB';
+    document.getElementById('recBox').style.display='flex';rec=null;
+  }
+  window.addEventListener('DOMContentLoaded',()=>{});
+  document.addEventListener('click',e=>{
+    if(e.target&&e.target.id==='recBtn'){if(rec)stop();else start();}
+    else if(e.target&&e.target.id==='recClose'){const v=document.getElementById('recVid');v.pause();document.getElementById('recBox').style.display='none';}
+    else if(e.target&&e.target.id==='recSave'&&window.showSaveFilePicker&&url){
+      e.preventDefault();const a=e.target;(async()=>{try{const blob=await (await fetch(url)).blob();const h=await showSaveFilePicker({suggestedName:a.download});const w=await h.createWritable();await w.write(blob);await w.close();document.getElementById('recNote').textContent='저장 완료: '+h.name;}catch(err){if(err&&err.name==='AbortError')return;const t=document.createElement('a');t.href=url;t.download=a.download;document.body.appendChild(t);t.click();t.remove();}})();}
+  });
+})();
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W=600,H=600; // 무한모드에서는 맵 크기를 키울 수 있어서 let
 const COLORS=['#9b5de5','#2e86e4','#5b6b8c','#6fae2f','#b79cff','#e45fa3','#7a3f1a','#c0334d','#2e9e8f','#ff6a1a','#8a1f2b','#3fe0b0','#8a95a6','#4a4f57','#ff9fc2','#232428','#d94f2b','#ff8fd6','#c9a8ff','#4b3b2a','#ffd54f','#3a7dff','#d8dce2','#ff3b2f','#f4c27a','#aee0f5','#7ad0ff','#6b7b8c','#7a1420','#8fd3f0','#d4201c'];
 const NAMES=['타마토아','더미','1010','DK웨스트','모잉','쿠쿠양','윌리웡카','연민하','비앙카','예저리콜더싸한','네라뷸','초민트','박대석','더블배럴가이','이쁜이','보승슬레이어','베이크','플라워리','세스','송규호','오리지날이쁜이','반용주','킹카봇','분노용주','제임스','이름을도무지뭔지모르겠는년','케이','중국미남황보승','스탠리','냉면의악마','라면가이더'];
