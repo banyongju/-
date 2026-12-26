@@ -340,7 +340,7 @@ function flowerAllSix(b){return ['aquas','seths','yellows','greens','blues','ora
 function omegaSeqStep(b,dt){
   const S=b.omegaSeq;S.t+=dt;b.vx=0;b.vy=0;b.fcs=null;
   // 경기장 가운데로 천천히 이동해서 섬
-  const u=Math.min(1,S.t/.6),e=1-(1-u)*(1-u);b.x=S.sx+(W/2-S.sx)*e;b.y=S.sy+(H/2-S.sy)*e;
+  b.x=S.sx;b.y=S.sy; // 각성이 끝날 때까지 그 자리에서 가만히 기를 모음
   if(!S.done){
     // 여섯 꽃이 점점 빠르게 돌면서 플라워리에게 빨려 들어감
     const p=Math.min(1,S.t/OMEGA_HIT),w=1.6+p*p*26,R=200*(1-Math.pow(p,1.6));
