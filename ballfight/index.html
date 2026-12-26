@@ -379,6 +379,7 @@ function drawOmegaBg(){ // 오메가 플라워리 진입 시 노을 배경으로
   ctx.save();ctx.globalAlpha=omegaBgA;ctx.drawImage(omegaBgImg,(W-dw)/2,(H-dh)/2,dw,dh);
   ctx.fillStyle='rgba(20,0,30,.18)';ctx.fillRect(0,0,W,H);ctx.restore();
 }
+var greenHitNow=false; // 그린 불꽃 피해는 999 표시 안 함
 function flowerAllSix(b){return ['aquas','seths','yellows','greens','blues','oranges'].every(k=>b[k]&&b[k].length>0);}
 function omegaSeqStep(b,dt){
   const S=b.omegaSeq;S.t+=dt;b.vx=0;b.vy=0;b.fcs=null;
@@ -1653,7 +1654,7 @@ function hurt(b,d){
     }
   }
   dpsRecord(b,d);b.hp-=d;b.flash=.15;
-  { const fw=typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk!==b; // 플라워리 공격은 숫자만 999로 표시(실제 피해는 그대로)
+  { const fw=typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk!==b&&!greenHitNow; // 플라워리 공격은 숫자만 999로 표시(실제 피해는 그대로)
     fl.push({x:b.x,y:b.y-b.r,life:.8,t:fw?'999':'-'+(+d.toFixed(1)),col:fw?'#ffe34d':'#ff5a4a'}); }
   { // 색종이(파티클) 튀는 양/속도를 대미지에 비례하게: 약공격은 적게 조용히, 강공격(필살기급)은 크고 화려하게
     const bn=Math.max(1,Math.min(9,Math.round(d*.18))),bsp=Math.max(70,Math.min(170,60+d*2));
@@ -8445,7 +8446,7 @@ function stepGreenThrows(b,dt){
         }else{
           for(const o of balls){
             if(!o.alive||o.team===b.team)continue;
-            if(Math.hypot(o.x-t.x1,o.y-t.y1)<o.r+(t.dmg?20:16)){hurt(o,t.dmg||12);burst(o.x,o.y,'#ff8a3a',10,180);}
+            if(Math.hypot(o.x-t.x1,o.y-t.y1)<o.r+(t.dmg?20:16)){greenHitNow=true;hurt(o,t.dmg||12);greenHitNow=false;burst(o.x,o.y,'#ff8a3a',10,180);}
           }
           burst(t.x1,t.y1,'#ff8a3a',8,150);
         }
