@@ -140,13 +140,15 @@ button:active{transform:scale(.96)}
     const res=oc.call(this,t,...r);
     try{if(t instanceof AudioDestinationNode&&this.context){const c=this.context;if(!c.__tap){c.__tap=c.createGain();}if(this!==c.__tap)oc.call(this,c.__tap);}}catch(e){}
     return res;};
-  let rec=null,chunks=[],dest=null,url=null,t0=0,tick=null;
+  let rec=null,chunks=[],dest=null,url=null,t0=0,tick=null,DL,dlP=null;
+  function getDL(){if(!dlP)dlP=(async()=>{try{if(window.claude&&window.claude.use){DL=await window.claude.use('downloads');}else DL=null;}catch(e){DL=null;}return DL;})();return dlP;}
+  setTimeout(getDL,50);
   const btn=()=>document.getElementById('recBtn');
-  function pickType(){const L=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];for(const t of L){try{if(MediaRecorder.isTypeSupported(t))return t;}catch(e){}}return '';}
+  function pickType(){const L=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];for(const t of L){try{if(MediaRecorder.isTypeSupported(t))return t;}catch(e){}}return '';}
   function start(){
     const cvs=document.getElementById('c');if(!cvs.captureStream||typeof MediaRecorder==='undefined'){alert('이 브라우저는 녹화를 지원하지 않아요');return;}
     // 캔버스는 배경이 투명이라 녹화용 캔버스에 배경색을 깔고 매 프레임 게임 화면을 겹쳐 그림
-    const rc=document.createElement('canvas');rc.width=cvs.width;rc.height=cvs.height;const rx=rc.getContext('2d');
+    let rc=document.getElementById('recCv');if(!rc){rc=document.createElement('canvas');rc.id='recCv';rc.style.cssText='position:fixed;left:-10000px;top:0;width:10px;height:10px;pointer-events:none';document.body.appendChild(rc);}rc.width=cvs.width;rc.height=cvs.height;const rx=rc.getContext('2d');
     const bg=getComputedStyle(cvs).backgroundColor||'#fff';
     const draw=()=>{if(!rec)return;if(rc.width!==cvs.width||rc.height!==cvs.height){rc.width=cvs.width;rc.height=cvs.height;}rx.fillStyle=(bg&&bg!=='rgba(0, 0, 0, 0)')?bg:'#fffdf8';rx.fillRect(0,0,rc.width,rc.height);rx.drawImage(cvs,0,0);requestAnimationFrame(draw);};
     const st=rc.captureStream(60);
@@ -154,7 +156,7 @@ button:active{transform:scale(.96)}
     const type=pickType();chunks=[];
     try{rec=new MediaRecorder(st,type?{mimeType:type,videoBitsPerSecond:6e6}:{videoBitsPerSecond:6e6});}catch(e){rec=new MediaRecorder(st);}
     rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-    rec.onstop=finish;rec.start(500);requestAnimationFrame(draw);t0=performance.now();
+    rec.onstop=finish;rec.onerror=ev=>{alert('녹화 중 오류가 났어요: '+((ev&&ev.error&&ev.error.name)||''));stop();};try{rec.start(500);}catch(err){alert('녹화를 시작할 수 없어요: '+err.name);rec=null;return;}requestAnimationFrame(draw);t0=performance.now();
     const b=btn();b.classList.add('on');
     tick=setInterval(()=>{const s2=Math.floor((performance.now()-t0)/1000);b.textContent='■ 정지 '+Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0');},250);
   }
@@ -162,6 +164,7 @@ button:active{transform:scale(.96)}
   function finish(){
     try{if(dest&&AC.__tap)AC.__tap.disconnect(dest);}catch(e){}dest=null;
     const type=(rec&&rec.mimeType)||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
+    if(!chunks.length){alert('녹화된 영상이 비었어요. 조금 더 길게 녹화해 주세요');rec=null;return;}
     const blob=new Blob(chunks,{type});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
     const d=new Date(),p=n=>String(n).padStart(2,'0');const name='알싸움_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+ext;
     const v=document.getElementById('recVid');v.src=url;
@@ -177,7 +180,8 @@ button:active{transform:scale(.96)}
       e.preventDefault();const a=e.target,note=document.getElementById('recNote');
       (async()=>{const blob=await (await fetch(url)).blob();
         // 클로드 아티팩트 안: 플랫폼 저장 기능 사용
-        let dl=null;try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads');}catch(err){}
+        let dl=DL;if(dl===undefined&&window.claude&&window.claude.use){note.textContent='저장 준비 중...';dl=await Promise.race([getDL(),new Promise(r=>setTimeout(()=>r(undefined),4000))]);}
+        if(dl===undefined){note.textContent='저장 준비가 아직 안 됐어요. 몇 초 뒤 다시 눌러주세요';return;}
         if(dl){try{await dl.save({filename:a.download,data:blob});note.textContent='저장 완료: '+a.download;}catch(err){const c=err&&err.code;note.textContent=c==='declined'?'저장을 취소했어요':c==='rate_limited'?'잠시 후 다시 눌러주세요':'여기서는 저장할 수 없어요 (브라우저에서 열어 저장해 주세요)';}return;}
         // 일반 브라우저(깃허브 등): 저장 위치 고르기 → 안 되면 바로 다운로드
         if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:a.download});const w=await h.createWritable();await w.write(blob);await w.close();note.textContent='저장 완료: '+h.name;return;}catch(err){if(err&&err.name==='AbortError')return;}}
