@@ -7950,7 +7950,9 @@ function bakeStep(b,dt){
 function flowerStep(b,dt){
   if(!b.alive)return;
   const now=performance.now();
-  if(!b.omega&&!b.omegaSeq&&!b.fcs&&flowerAllSix(b)){b.omegaSeq={t:0,sx:b.x,sy:b.y};try{playOneShot(omegaBuf,1);}catch(e){}}
+  // 오렌지까지 여섯 꽃을 모은 순간 딱 한 번 25% 확률로 오메가 각성
+  if(!b.omega&&!b.omegaRolled&&flowerAllSix(b)){b.omegaRolled=true;b.omegaPending=Math.random()<.25;}
+  if(b.omegaPending&&!b.omegaSeq&&!b.fcs){b.omegaPending=false;b.omegaSeq={t:0,sx:b.x,sy:b.y};try{playOneShot(omegaBuf,1);}catch(e){}}
   if(b.omegaSeq){omegaSeqStep(b,dt);return;}
   if(b.omega&&Math.random()<dt*14)parts.push({x:b.x+(Math.random()-.5)*b.r*2.4,y:b.y+(Math.random()-.5)*b.r*3,vx:0,vy:-30-Math.random()*40,life:.6,col:Math.random()<.5?'#ffa0f0':'#b4dcff'});
   if(b.ftrail)b.ftrail=b.ftrail.filter(g=>now-g.t<260);
