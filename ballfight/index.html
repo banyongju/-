@@ -434,6 +434,8 @@ function drawOmegaSpriteRot(img,x,y,dw,dh,ang,t){ // 라스트 자로나 돌진 
   ctx.save();ctx.translate(x,y);ctx.rotate(ang+Math.PI);if(fx)ctx.scale(1,-1);
   drawOmegaSprite(img,0,0,dw,dh,false,t);ctx.restore();
 }
+function playFlowerJaronaRate(rate){const arr=[flowerJaronaBuf1,flowerJaronaBuf2,flowerJaronaBuf3].filter(Boolean);if(!arr.length)return;try{AC.resume();const a=AC.createBufferSource(),g=AC.createGain();g.gain.value=1;a.buffer=arr[Math.floor(Math.random()*arr.length)];a.playbackRate.value=rate;a.connect(g);g.connect(AC.destination);a.start(0);}catch(e){}}
+var specialJaronaHit=false; // 특수 자로나: 기본 999 숫자 대신 안 사라지는 999를 따로 띄움
 function playFlowerJarona(){const arr=[flowerJaronaBuf1,flowerJaronaBuf2,flowerJaronaBuf3].filter(Boolean);if(!arr.length)return;playOneShot(arr[Math.floor(Math.random()*arr.length)],1);}
 function playOrangeFly(){if(orangeFlyBuf)playOneShot(orangeFlyBuf,1);}
 function playOneShot(bf,vol){if(!bf)return;try{AC.resume();const a=AC.createBufferSource(),g=AC.createGain();g.gain.value=vol||1;a.buffer=bf;a.connect(g);g.connect(AC.destination);a.start(0);}catch(e){}}
@@ -1654,7 +1656,7 @@ function hurt(b,d){
     }
   }
   dpsRecord(b,d);b.hp-=d;b.flash=.15;
-  { const fw=typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk!==b&&!greenHitNow; // 플라워리 공격은 숫자만 999로 표시(실제 피해는 그대로)
+  if(!specialJaronaHit){ const fw=typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk!==b&&!greenHitNow; // 플라워리 공격은 숫자만 999로 표시(실제 피해는 그대로)
     fl.push({x:b.x,y:b.y-b.r,life:.8,t:fw?'999':'-'+(+d.toFixed(1)),col:fw?'#ffe34d':'#ff5a4a'}); }
   { // 색종이(파티클) 튀는 양/속도를 대미지에 비례하게: 약공격은 적게 조용히, 강공격(필살기급)은 크고 화려하게
     const bn=Math.max(1,Math.min(9,Math.round(d*.18))),bsp=Math.max(70,Math.min(170,60+d*2));
@@ -8036,10 +8038,21 @@ function flowerStep(b,dt){
         cs.phase='orun';cs.t1=now;cs.dir=(T?T.x>=b.x:Math.random()<.5)?1:-1;cs.rx=b.x;cs.ry=b.y;cs.ty=T?T.y:b.y;cs.dist=0;cs.total=W+260;cs.hit={};cs.bombD=0;
         impactRing(b.x,b.y,'#ffa0f0',b.r,b.r*4,.3);impactRing(b.x,b.y,'#b4dcff',b.r*.5,b.r*3,.25);shk=Math.max(shk,.3);
       }
+      if(cs.special&&!b.omega){
+        for(let k=0;k<2;k++)if(Math.random()<dt*30){const a=Math.random()*6.283,rr=70+Math.random()*80;parts.push({x:b.x+Math.cos(a)*rr,y:b.y+Math.sin(a)*rr,vx:-Math.cos(a)*rr*2.4,vy:-Math.sin(a)*rr*2.4,life:.4,col:Math.random()<.6?'#3c96ff':'#9fd8ff'});}
+        shk=Math.max(shk,Math.min(.15,ct*.15));
+      }
+      if(cs.special&&!b.omega&&ct<1.0){}
       else if(!b.omega&&ct>=.5){
         const T=(cs.T&&cs.T.alive)?cs.T:nearest(b);
         if(T){
           const dx=T.x-b.x,dy=T.y-b.y,dd=Math.hypot(dx,dy)||1,ux=dx/dd,uy=dy/dd;
+          if(cs.special){ // 특수 자로나(10%): 파란 기를 다 모은 뒤 적에게 달려가 붙잡고 자로나를 퍼부음
+            cs.phase='sapp';cs.t1=now;cs.sx=b.x;cs.sy=b.y;cs.sT=T;
+            cs.ex=Math.max(b.r,Math.min(W-b.r,T.x-ux*(T.r+b.r*.6)));cs.ey=Math.max(b.r,Math.min(H-b.r,T.y-uy*(T.r+b.r*.6)));
+            cs.poseImg=flowerDashPoseForCombo(cs.combo);cs.hits=0;cs.sTexts=[];playFlowerJaronaRate(1.45);
+            b.cnt=(b.cnt||0)+1;
+          }else{
           cs.orangeFly=!!(b.oranges&&b.oranges.length&&Math.random()<0.5);
           if(cs.orangeFly){
             playOrangeFly();
@@ -8057,7 +8070,8 @@ function flowerStep(b,dt){
             cs.ey=Math.max(b.r,Math.min(H-b.r,T.y+uy*(T.r+b.r+60)));
             cs.hit={};cs.poseImg=flowerDashPoseForCombo(cs.combo);
           }
-          b.cnt=(b.cnt||0)+1;const ult=b.cnt%b.ult===0;cs.ult=ult;
+          b.cnt=(b.cnt||0)+1;}
+          const ult=b.cnt%b.ult===0;cs.ult=ult;
           0;
           burst(b.x,b.y,ult?'#ff6b6b':'#5fc8ff',ult?26:14,ult?320:220);if(ult)shk=.3;
           if(ult&&!b.omega){ // 오메가 상태에서는 여섯 꽃이 다시 소환되지 않음
@@ -8156,6 +8170,35 @@ function flowerStep(b,dt){
           const relA=Math.atan2(cs.ey-cs.sy,cs.ex-cs.sx);b.vx=Math.cos(relA)*235;b.vy=Math.sin(relA)*235;b.fcs=null;b.ft=FLOWER_CD*(b.omega?.6:1);
         }
       }
+    }else if(cs.phase==='sapp'||cs.phase==='sbar'){
+      const T=cs.sT;b.vx=0;b.vy=0;
+      if(!T||!T.alive){for(const f of cs.sTexts)f.life=Math.min(f.life,.6);b.fcs=null;b.ft=FLOWER_CD;}
+      else if(cs.phase==='sapp'){
+        const u=Math.min(1,(now-cs.t1)/180);b.x=cs.sx+(cs.ex-cs.sx)*u;b.y=cs.sy+(cs.ey-cs.sy)*u;b.ghostT=.15;
+        (b.ftrail=b.ftrail||[]).push({x:b.x,y:b.y,t:now,img:cs.poseImg});
+        if(u>=1){cs.phase='sbar';cs.t1=now;cs.gx=T.x;cs.gy=T.y;cs.nextHit=0;}
+      }else{
+        // 붙잡은 적을 제자리에 묶어두고 사방에서 자로나를 퍼부음
+        T.x=cs.gx;T.y=cs.gy;T.vx=0;T.vy=0;T.stun=Math.max(T.stun||0,.2);
+        const el=(now-cs.t1)/1000;
+        if(el>=cs.nextHit&&cs.hits<10){
+          cs.nextHit+=.11;cs.hits++;
+          const a=Math.random()*6.283,R=T.r+b.r+40;
+          cs.dsx=T.x+Math.cos(a)*R;cs.dsy=T.y+Math.sin(a)*R;cs.dex=T.x-Math.cos(a)*R;cs.dey=T.y-Math.sin(a)*R;cs.dt0=now;
+          cs.poseImg=flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg;
+          specialJaronaHit=true;hurt(T,5);specialJaronaHit=false;
+          const f={x:T.x+(Math.random()-.5)*70,y:T.y-T.r-10+(Math.random()-.5)*50,life:99,t:'999',col:'#ffe34d'};fl.push(f);cs.sTexts.push(f);
+          burst(T.x,T.y,'#5fc8ff',10,220);playFlowerJaronaRate(1.3+Math.random()*.4);
+        }
+        const u=Math.min(1,(now-(cs.dt0||now))/100);b.x=cs.dsx+(cs.dex-cs.dsx)*u;b.y=cs.dsy+(cs.dey-cs.dsy)*u;b.ghostT=.15;
+        (b.ftrail=b.ftrail||[]).push({x:b.x,y:b.y,t:now,img:cs.poseImg});
+        if(cs.hits>=10&&el>=cs.nextHit+.15){
+          for(const f of cs.sTexts)f.life=.6; // 끝나면 그제야 999들이 사라짐
+          const d2=Math.hypot(T.x-b.x,T.y-b.y)||1;T.vx=(T.x-b.x)/d2*520;T.vy=(T.y-b.y)/d2*520;
+          b.x=Math.max(b.r,Math.min(W-b.r,b.x));b.y=Math.max(b.r,Math.min(H-b.r,b.y));
+          b.fcs=null;b.ft=FLOWER_CD;const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;
+        }
+      }
     }else if(cs.phase==='orun'){
       b.vx=0;b.vy=0;
       const sp=1500,step=sp*dt;
@@ -8212,7 +8255,7 @@ function flowerStep(b,dt){
     b.ft=(b.ft||0)-dt;
     if(b.ft<=0&&!(b.stun>0)){
       const T=nearest(b);
-      if(T){const combo=flowerPickCombo();b.fcs={phase:'wind',t0:now,T,combo,windPose:flowerWindPoseForCombo(combo),flip:b.x<W/2};if(b.omega){try{playOneShot(lastJaronaBuf,1);}catch(e){}}}
+      if(T){const combo=flowerPickCombo();b.fcs={phase:'wind',t0:now,T,combo,windPose:flowerWindPoseForCombo(combo),flip:b.x<W/2};if(b.omega){try{playOneShot(lastJaronaBuf,1);}catch(e){}}else if(Math.random()<.1){b.fcs.special=true;}}
       else b.ft=.3;
     }
   }
@@ -8858,7 +8901,7 @@ function draw(){
       }else{
       let fr;
       if(b.fcs&&b.fcs.phase==='wind'&&b.fcs.windPose)fr=b.fcs.windPose;
-      else if(b.fcs&&b.fcs.phase==='dash'&&b.fcs.poseImg)fr=b.fcs.poseImg;
+      else if(b.fcs&&(b.fcs.phase==='dash'||b.fcs.phase==='sapp'||b.fcs.phase==='sbar')&&b.fcs.poseImg)fr=b.fcs.poseImg;
       else{
         const frs=(b.animFrames&&b.animFrames.length)?b.animFrames:[b.img];
         const fi=Math.floor(performance.now()/160)%frs.length;
@@ -8905,6 +8948,13 @@ function draw(){
         ctx.fillStyle=gr;ctx.beginPath();ctx.arc(b.x,b.y,R,0,6.283);ctx.fill();
         ctx.imageSmoothingEnabled=false;ctx.shadowColor='#ffffff';ctx.shadowBlur=14+p*20;
         const jit=p*2.5;ctx.drawImage(fr,b.x-dw/2+(Math.random()-.5)*jit,b.y-dh/2+(Math.random()-.5)*jit,dw,dh);ctx.restore();
+      }
+      if(b.fcs&&b.fcs.special&&b.fcs.phase==='wind'){
+        const p=Math.min(1,(performance.now()-b.fcs.t0)/1000),tt=performance.now()/1000;ctx.save();
+        const R=b.r*(3.4-p*1.6),gr=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,R);gr.addColorStop(0,'rgba(200,235,255,'+(.3+p*.4)+')');gr.addColorStop(.5,'rgba(60,150,255,'+(.25+p*.3)+')');gr.addColorStop(1,'rgba(60,150,255,0)');
+        ctx.fillStyle=gr;ctx.beginPath();ctx.arc(b.x,b.y,R,0,6.283);ctx.fill();
+        ctx.lineCap='round';for(let i=0;i<6;i++){const a0=i/6*6.283+tt*(4+p*6);ctx.strokeStyle='rgba(60,150,255,.85)';ctx.lineWidth=2.5+p*2;ctx.beginPath();ctx.arc(b.x,b.y,b.r*(3-p*1.5),a0,a0+.6);ctx.stroke();}
+        ctx.restore();
       }
       if(fr===omegaImg||fr===omegaChargeImg||fr===omegaWindImg){}else
       if(flip){ctx.save();ctx.translate(b.x,0);ctx.scale(-1,1);ctx.translate(-b.x,0);ctx.drawImage(fr,b.x-dw/2,b.y-dh/2,dw,dh);ctx.restore();}
