@@ -3897,7 +3897,13 @@ function ramenStep(b,dt){
   if(b.rgKick){
     const K=b.rgKick,o=K.o;K.t+=dt;
     if(K.phase==='rise'){
-      b.vx=0;b.vy=0;K.z=Math.min(1,K.t/.4);
+      // 화면 안에서 실제로 높이 뛰어오름(위쪽 벽 밖으로 나가지 않게)
+      if(K.gx===undefined){K.gx=b.x;K.gy=b.y;}
+      const up=Math.min(220,K.gy-b.r-14),p=Math.min(1,K.t/.4),e=1-(1-p)*(1-p);
+      b.vx=0;b.vy=0;b.y=K.gy-up*e;K.z=p;
+      // 공중에서 라면 총으로 내려쏘기
+      K.shotT=(K.shotT===undefined?.12:K.shotT)-dt;
+      if(K.shotT<=0&&o.alive){K.shotT=.12;const [mx0,my0]=rgMuzzle(b),a=Math.atan2(o.y-my0,o.x-mx0);b.rgShootT=.45;b.rgShootAng=a;rgShots.push({x:mx0,y:my0,vx:Math.cos(a)*620,vy:Math.sin(a)*620,t:0,team:b.team,dmg:2.5*M,src:b,seed:Math.random()*9,gold:b.rgForm===2});}
       if(Math.random()<dt*60)parts.push({x:b.x+(Math.random()-.5)*20,y:b.y+b.r,vx:(Math.random()-.5)*40,vy:120,life:.35,col:b.rgForm===2?'#ffe27a':'#ff8a2a'});
       if(K.t>=.55){if(!o.alive){b.rgKick=null;}else{K.phase='dive';K.t=0;K.ang=Math.atan2(o.y-b.y,o.x-b.x);}}
     }else if(K.phase==='dive'){
@@ -4132,7 +4138,8 @@ function drawRamenFx(){
         ctx.beginPath();ctx.arc(0,0,b.r*.9,0,6.283);ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=4;
         for(let i=0;i<8;i++){const a=i*.785;ctx.beginPath();ctx.moveTo(Math.cos(a)*b.r*.5,Math.sin(a)*b.r*.5);ctx.lineTo(Math.cos(a+.3)*b.r*.9,Math.sin(a+.3)*b.r*.9);ctx.stroke();}
       }else{
-        ctx.globalAlpha=.5*z;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(b.x,b.y+b.r,b.r*(1-z*.4),b.r*.3*(1-z*.4),0,0,6.283);ctx.fill();
+        const gy=K.gy!==undefined?K.gy:b.y;ctx.globalAlpha=.6;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(b.x,gy+b.r*.8,b.r*(1-z*.4),b.r*.3*(1-z*.4),0,0,6.283);ctx.fill();
+        ctx.setLineDash([4,6]);ctx.strokeStyle='rgba(255,180,80,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b.x,b.y+b.r);ctx.lineTo(b.x,gy+b.r*.6);ctx.stroke();ctx.setLineDash([]);
         ctx.globalAlpha=z;ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,b.r+8+Math.sin(now*20)*3,0,6.283);ctx.stroke();
       }
       ctx.restore();
