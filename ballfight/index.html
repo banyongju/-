@@ -349,7 +349,7 @@ function omegaSeqStep(b,dt){
       shk=Math.max(shk,.7);scrFlash=Math.max(scrFlash||0,.5);
       for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const d=Math.hypot(o.x-b.x,o.y-b.y)||1;o.vx+=(o.x-b.x)/d*520;o.vy+=(o.y-b.y)/d*520;}
     }
-  }else if(S.t>=OMEGA_HIT+.5){b.omegaSeq=null;const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;b.ft=.4;}
+  }else if(S.t>=OMEGA_HIT+.5){b.omegaSeq=null;const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;b.ft=3;} // "오메가 플라워리!" 뒤 3초 대기 후 라스트 자로나
 }
 let omegaTint=null;
 function drawOmegaSprite(img,x,y,dw,dh,flip,t){ // 하늘색↔분홍 그라데이션이 대각선으로 흐르는 오메가 플라워리
@@ -8776,7 +8776,17 @@ function draw(){
         const ref=(b.animFrames&&b.animFrames[0]&&b.animFrames[0].naturalHeight)||96;iw=iw*ref/ih;ih=ref;
       }
       const dh=ih*fsc,dw=iw*fsc;
-      if(fr===omegaImg){drawOmegaSprite(omegaImg,b.x,b.y,dw,dh,flip,performance.now()/1000);}
+      if(fr===omegaImg){
+        const tt=performance.now()/1000,bob=Math.sin(tt*2.6)*7,ny=b.y-6+bob;
+        // 잔상: 지나온 자리에 옅게 남김
+        b.omegaTrail=b.omegaTrail||[];const lastT=b.omegaTrail.length?b.omegaTrail[b.omegaTrail.length-1].t:0;
+        if(tt-lastT>.06)b.omegaTrail.push({x:b.x,y:ny,t:tt});
+        b.omegaTrail=b.omegaTrail.filter(g=>tt-g.t<.42);
+        for(const g of b.omegaTrail){const a=(1-(tt-g.t)/.42)*.35;if(a<=.02)continue;ctx.save();ctx.globalAlpha=a;drawOmegaSprite(omegaImg,g.x,g.y,dw,dh,flip,g.t);ctx.restore();}
+        // 발밑 그림자는 뜨는 높이에 따라 작아짐
+        ctx.save();ctx.globalAlpha=.25;ctx.fillStyle='#b48cd8';ctx.beginPath();ctx.ellipse(b.x,b.y+dh*.46,b.r*(1.1-bob*.02),b.r*.28,0,0,6.283);ctx.fill();ctx.restore();
+        drawOmegaSprite(omegaImg,b.x,ny,dw,dh,flip,tt);
+      }
       else if(fr===omegaWindImg){ // 라스트 자로나 기 모으기: 하늘색·분홍 기운이 소용돌이치며 모여듦
         const ct=(performance.now()-b.fcs.t0)/1000,p=Math.min(1,ct/LAST_JARONA_WIND),tt=performance.now()/1000;
         ctx.save();
