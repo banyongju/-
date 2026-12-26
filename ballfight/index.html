@@ -1666,7 +1666,8 @@ function hurt(b,d){
     }
   }
   dpsRecord(b,d);b.hp-=d;b.flash=.15;
-  if(!specialJaronaHit){ const fw=typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk!==b&&!greenHitNow; // 플라워리 공격은 숫자만 999로 표시(실제 피해는 그대로)
+  const grabbedBySp=balls.some(f=>f.skill==='flower'&&f.fcs&&(f.fcs.phase==='sapp'||f.fcs.phase==='sbar')&&f.fcs.sT===b);
+  if(!specialJaronaHit){ const fw=(grabbedBySp||(typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk!==b))&&!greenHitNow; // 플라워리 공격은 숫자만 999로 표시(실제 피해는 그대로)
     const om=fw&&curAtk.omega;
     fl.push({x:b.x,y:b.y-b.r,life:.8,t:(fw&&!om)?'999':'-'+(+d.toFixed(1)),col:(fw&&!om)?'#ffe34d':'#ff5a4a',grad:om}); } // 오메가 상태: 실제 피해 숫자를 하늘색·분홍 그라데이션으로
   { // 색종이(파티클) 튀는 양/속도를 대미지에 비례하게: 약공격은 적게 조용히, 강공격(필살기급)은 크고 화려하게
@@ -8199,7 +8200,7 @@ function flowerStep(b,dt){
           const a=Math.random()*6.283,R=T.r+b.r+40;
           cs.dsx=T.x+Math.cos(a)*R;cs.dsy=T.y+Math.sin(a)*R;cs.dex=T.x-Math.cos(a)*R;cs.dey=T.y-Math.sin(a)*R;cs.dt0=now;
           cs.poseImg=flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg;
-          specialJaronaHit=true;hurt(T,5);specialJaronaHit=false;
+          specialJaronaHit=true;hurt(T,10);specialJaronaHit=false; // 실제 피해 10, 화면엔 999만
           (cs.clones=cs.clones||[]);
           for(let q=0;q<3;q++){const a2=Math.random()*6.283,R2=T.r+b.r+50+Math.random()*30;cs.clones.push({x0:T.x+Math.cos(a2)*R2,y0:T.y+Math.sin(a2)*R2,x1:T.x-Math.cos(a2)*R2,y1:T.y-Math.sin(a2)*R2,t0:now+q*30,dur:110,img:flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg,sc:1});}
           for(let q=0;q<3;q++){const n=cs.sTexts.length,col=n%5,row=Math.floor(n/5);const f={x:T.x-48+col*24+(Math.random()-.5)*8,y:T.y-T.r-6-row*11+((col%2)*5)+(Math.random()-.5)*4,life:99,t:'999',col:'#ffe34d',stay:true};fl.push(f);cs.sTexts.push(f);}
