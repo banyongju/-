@@ -1572,7 +1572,7 @@ function hurt(b,d){
         msg=m0[Math.floor(Math.random()*m0.length)];
       }
       const qLife=1.4;
-      fl.push({x:b.x,y:b.y-b.r-16,o:b,life:qLife,t:msg,col:'#aee0f5'});
+      // 대사 표시 없음(사용자 요청으로 제거)
       b.quoteCd=qLife; // 이 대사가 다 보일 때까지는 맞아도 새 대사로 안 바뀜
     }
   }
