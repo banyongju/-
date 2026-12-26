@@ -4678,6 +4678,10 @@ function omaeStep(b,dt){
     return;
   }
   if(b.omClones){for(const c of b.omClones)c.life-=dt;b.omClones=b.omClones.filter(c=>{if(c.life<=0){const p=omClonePos(b,0);omPuff(p[0],p[1],8);return false;}return true;});}
+  // 스킬과 별개로 수리검 자주 던지기
+  b.omShCd=(b.omShCd===undefined?1:b.omShCd)-dt;
+  if(b.omShCd<=0&&!(b.stun>0)){const T=omNearest(b);if(T){b.omShCd=2.2;const A=Math.atan2(T.y-b.y,T.x-b.x);
+    for(let k=-1;k<=1;k++){const a=A+k*.22;omShuri.push({x:b.x+Math.cos(a)*b.r,y:b.y+Math.sin(a)*b.r,vx:Math.cos(a)*560,vy:Math.sin(a)*560,team:b.team,src:b,life:1.4,rot:Math.random()*6});}}}
   b.omCd=(b.omCd||0)-dt;
   if(b.omCd<=0&&!(b.stun>0)){const T=omNearest(b);if(T&&Math.hypot(T.x-b.x,T.y-b.y)<b.r+T.r+OM_POKE_R){b.omCd=OM_POKE_CD;omArm(b,T);
     (b.omClones||[]).forEach((c,i)=>omArm(b,T,{dmg:3,clone:i,dur:.3,t:-.08*(i+1),side:(i?-1:1)*.5,noFollow:1}));}}
