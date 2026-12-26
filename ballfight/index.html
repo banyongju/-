@@ -1513,7 +1513,7 @@ function reset(){
     if(practice&&!raidMode&&slot===1){b.dummy=true;b.skill=null;b.name='루아녹스';b.img=ruaImg;b.x=430;b.y=300;b.vx=b.vy=0;}
     if(c===25&&!b.dummy&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
     return b});
-  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omSlashes=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
+  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omSlashes=[];omPlants=[];omSeeds=[];omGrains=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
   bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;buildUI();
   try{fuSrc&&fuSrc.stop()}catch(e){}fuSrc=null;
   dkT0=performance.now();
@@ -1761,6 +1761,7 @@ function hurt(b,d){
   if(b.skill==='kay'){dpsRecord(b,10);b.hp=Math.max(1,b.hp-10);b.flash=.15;fl.push({x:b.x,y:b.y-b.r,life:.8,t:'-10',col:'#ff5a4a'});burst(b.x,b.y,b.c,8,170);sfx('hit');return;} // 케이는 무적 대신 모든 피해를 무조건 고정 10으로만 받는다(원래 들어오던 피해량 무시, 직접 공격으로는 죽지 않고 1까지만 깎임 - 사망은 펫 전멸 룰로만)
   if(typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='ramen'&&curAtk!==b)d*=.75; // 라면가이더 공격력 25% 너프
   if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='flower'&&!curAtk.omega)d*=.95;
+  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='omae')d*=1+Math.min(20,curAtk.omRice||0)*.04;
   if(b.skill==='flower'&&!b.dummy)d*=2.75; // 플라워리: 체력 999 대신 받는 피해 2.75배
   if(b.omegaSeq&&b.alive)d=Math.min(d,1); // 오메가 각성 중에는 어떤 공격이든 피해 1
   if(b.rgShieldT>0&&!b.dummy){b.rgAbsorb=(b.rgAbsorb||0)+d;b.rgBlockFx=.18;burst(b.x,b.y,'#fff3d6',6,160);return;} // 라면가이더 라면실드: 모든 공격 막고 막은 만큼 반격 게이지
@@ -1796,7 +1797,7 @@ function hurt(b,d){
       return;
     }
   }
-  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='flower')d=Math.max(1,Math.ceil(d-.5));
+  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&(curAtk.skill==='flower'||curAtk.skill==='omae'))d=Math.max(1,Math.ceil(d-.5));
   dpsRecord(b,d);b.hp-=d;b.flash=.15;
   if(b.dummy&&b.name==='루아녹스')ruaQuote(b,b.hp<=0);
   const grabbedBySp=balls.some(f=>f.skill==='flower'&&f.fcs&&(f.fcs.phase==='sapp'||f.fcs.phase==='sbar')&&f.fcs.sT===b);
@@ -4553,7 +4554,7 @@ function drawRamenFx(){
 }
 // ===== 오마에 벼벼벼 (닌자) =====
 const OM_ULT_USES=4,OM_POKE_R=230,OM_POKE_CD=1.1;
-var omShuri=[],omSprouts=[],omSmoke=[],omRiceThrows=[],omSlashes=[];
+var omShuri=[],omSprouts=[],omSmoke=[],omRiceThrows=[],omSlashes=[],omPlants=[],omSeeds=[],omGrains=[];
 function omFoes(b){return balls.filter(o=>o.alive&&o!==b&&o.team!==b.team&&!air(o));}
 function omNearest(b){let T=null,m=1e9;for(const o of omFoes(b)){const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<m){m=d;T=o;}}return T;}
 function omPuff(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,sp=40+Math.random()*120;omSmoke.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-20,r:8+Math.random()*12,t:0,life:.55+Math.random()*.35});}}
@@ -4569,6 +4570,10 @@ function omMarkPoint(o,b,dmg){ // 경혈 찌르기: 잠시 뒤 '이미 늦었다
   else o.omPt={t:1.4,max:1.4,dmg:dmg,n:1,src:b,seed:Math.random()*6};
   impactRing(o.x,o.y,'#ff5a5a',o.r*.3,o.r*1.4,.2);
 }
+function omGain(b,n,x,y){ // 수확한 벼 → 오마에 강화
+  b.omRice=(b.omRice||0)+n;for(let i=0;i<6+n*3;i++)omGrains.push({x:x+(Math.random()-.5)*14,y:y+(Math.random()-.5)*14,t:-Math.random()*.15,b});
+}
+function omPlantAt(x,y,owner){x=Math.max(14,Math.min(W-14,x));y=Math.max(14,Math.min(H-14,y));if(omPlants.length<24)omPlants.push({x,y,t:0,ripe:1.6,owner,seed:Math.random()*6});}
 function omHarvest(o,b,ang){ // 낫 베기: 수확 표식 3개 쌓이면 벼 다발 폭발
   o.omHv=(o.omHv||0)+1;o.omHvT=4;o.omHvSrc=b;
   for(let i=0;i<6;i++){const a=ang+Math.PI/2+(Math.random()-.5)*1.2;parts.push({x:o.x,y:o.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,life:.35,col:i%2?'#f2d36b':'#e6eef2'});}
@@ -4597,7 +4602,7 @@ const OM_LEG_L=58,OM_WHIP_R=270,OM_WHIP_CD=1.7;
 function omLegPts(b,k,now){ // 다리 관절 좌표: 평소엔 몸 주위를 빙빙, 채찍질 땐 쭉 뻗어 휘어짐
   const N=12,pts=[];const W2=b.omWhip&&b.omWhip.k===k?b.omWhip:(b.omUltWhips?b.omUltWhips.find(w=>w.k===k):null)||null;
   let A,L,amp,ph;
-  const PL=k===0&&b.omPluck?b.omPluck:null;
+  const PL=k===0&&b.omPluck?b.omPluck:(k===1&&b.omSeedKick?{t:b.omSeedKick.t,dur:b.omSeedKick.dur,A:b.omSeedKick.A}:null);
   if(PL){const u=Math.min(1,PL.t/PL.dur);A=PL.A;L=OM_LEG_L*(.7+.5*Math.sin(u*Math.PI));amp=.35;ph=u*5;}
   else if(W2){const u=Math.min(1,W2.t/W2.dur),e=Math.sin(u*Math.PI);A=W2.A;L=OM_LEG_L+W2.reach*e;amp=.9*(1-e*.85);ph=u*9;}
   else{const g=(b.omLegs&&b.omLegs[k])||{a:k*2.0944,f:5+k,p:k*2,s:1};A=g.a;L=OM_LEG_L*(.95+.05*Math.sin(now*.8+g.p));amp=.16;ph=now*1.2+g.p;}
@@ -4615,7 +4620,7 @@ function omaeStep(b,dt){
      g.v=Math.max(-4,Math.min(4,g.v));g.a+=g.v*dt;}
    b.omLegAng=b.omLegs[0].a;b.omLegHit=b.omLegHit||{};for(const k in b.omLegHit)b.omLegHit[k]-=dt;
    // 발로 주변을 빙빙 돌며 스치는 적 공격
-   for(let k=0;k<3;k++){if(b.omWhip&&b.omWhip.k===k)continue;if(k===0&&b.omPluck)continue;if(b.omUltWhips&&b.omUltWhips.some(w=>w.k===k))continue;const P=omLegPts(b,k,now),f=P[P.length-1];
+   for(let k=0;k<3;k++){if(b.omWhip&&b.omWhip.k===k)continue;if(k===0&&b.omPluck)continue;if(k===1&&b.omSeedKick)continue;if(b.omUltWhips&&b.omUltWhips.some(w=>w.k===k))continue;const P=omLegPts(b,k,now),f=P[P.length-1];
      for(const o of omFoes(b)){const key=o.id+'_'+k;if((b.omLegHit[key]||0)>0)continue;if(Math.hypot(o.x-f[0],o.y-f[1])<o.r+9){b.omLegHit[key]=.6;
        if(k===0){hurt(o,3);o.slowT=Math.max(o.slowT||0,.6);burst(f[0],f[1],'#f2d36b',5,160);}
        else if(k===1){hurt(o,2);if(o.omPt)o.omPt.dmg+=2;burst(f[0],f[1],'#ff4a4a',4,140);}
@@ -4632,15 +4637,25 @@ function omaeStep(b,dt){
    // 채찍 발차기
    if(b.omWhip){const Wp=b.omWhip;Wp.t+=dt;const u=Wp.t/Wp.dur;
      if(u>=.5&&!Wp.hit){Wp.hit=true;const P=omLegPts(b,Wp.k,now),f=P[P.length-1];impactRing(f[0],f[1],'#ffffff',4,34,.25);burst(f[0],f[1],'#e9eef2',10,260);shk=Math.max(shk,.18);
+       if(Wp.plant){const p=Wp.plant;const ix=omPlants.indexOf(p);if(ix>=0){omPlants.splice(ix,1);omGain(b,1,p.x,p.y);omSlashes.push({x:p.x,y:p.y,a:Wp.A+Math.PI/2,R:16,t:0});burst(p.x,p.y,'#f2d36b',10,200);}}
        for(const o of omFoes(b)){if(Math.hypot(o.x-f[0],o.y-f[1])<o.r+26){const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;
          if(Wp.k===0){hurt(o,9);o.slowT=Math.max(o.slowT||0,1.5);o.vx*=.2;o.vy*=.2;
            for(let i=0;i<6;i++){const a=i*1.047+Math.random()*.4,r=o.r+4+Math.random()*10;omSprouts.push({x:o.x+Math.cos(a)*r,y:o.y+Math.sin(a)*r,a:-Math.PI/2+(Math.random()-.5)*.7,h:16+Math.random()*14,t:0,life:1.3,d:Math.random()*.1});}}
          else if(Wp.k===1){hurt(o,4);omMarkPoint(o,b,10);}
-         else{hurt(o,6);o.vx+=dx/d*200;o.vy+=dy/d*200;omHarvest(o,b,Math.atan2(dy,dx));}}}}
+         else if(!Wp.plant){hurt(o,6);o.vx+=dx/d*200;o.vy+=dy/d*200;omHarvest(o,b,Math.atan2(dy,dx));if(o.omRiceOn&&o.omRiceOn.t>=1){hurt(o,4*o.omRiceOn.n);omGain(b,o.omRiceOn.n,o.x,o.y);o.omRiceOn=null;}}}}}
      if(u>=1)b.omWhip=null;}
    else{b.omWhipCd=(b.omWhipCd||1)-dt;
-     if(b.omWhipCd<=0&&!(b.stun>0)&&!b.omUlt){const T=omNearest(b);if(T){const d=Math.hypot(T.x-b.x,T.y-b.y);
-       if(d<b.r+T.r+OM_WHIP_R){b.omWhipCd=OM_WHIP_CD;b.omWhip={t:0,dur:.42,k:1,A:Math.atan2(T.y-b.y,T.x-b.x),reach:Math.max(0,d-OM_LEG_L-b.r*.7),hit:false};}}}}}
+     // 낫 다리: 익은 벼(땅 / 적 몸에 자란 벼)를 찾아가 수확
+     if(b.omWhipCd<=0&&!(b.stun>0)&&!b.omUlt){let best=null,bd=1e9;
+       for(const p of omPlants){if(p.owner!==b||p.t<p.ripe)continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<b.r+OM_LEG_L+OM_WHIP_R*.85&&d<bd){bd=d;best={plant:p,x:p.x,y:p.y};}}
+       for(const o of omFoes(b)){if(!o.omRiceOn||o.omRiceOn.t<1)continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<b.r+o.r+OM_WHIP_R&&d-40<bd){bd=d-40;best={foe:o,x:o.x,y:o.y};}}
+       if(best){b.omWhipCd=.55;const d=Math.hypot(best.x-b.x,best.y-b.y);b.omWhip={t:0,dur:.36,k:2,A:Math.atan2(best.y-b.y,best.x-b.x),reach:Math.max(0,d-OM_LEG_L-b.r*.7),hit:false,plant:best.plant||null,foe:best.foe||null};}}}}
+   // 씨앗 다리: 무작위 방향으로 벼 씨앗 발사
+   b.omSeedCd=(b.omSeedCd===undefined?.6:b.omSeedCd)-dt;if(b.omSeedKick){b.omSeedKick.t+=dt;if(b.omSeedKick.t>=b.omSeedKick.dur)b.omSeedKick=null;}
+   if(b.omSeedCd<=0&&!(b.stun>0)&&!b.omUlt){b.omSeedCd=.7+Math.random()*.8;const T=omNearest(b);
+     const A=(T&&Math.random()<.35)?Math.atan2(T.y-b.y,T.x-b.x)+(Math.random()-.5)*.3:Math.random()*6.283;
+     b.omSeedKick={t:0,dur:.25,A};const P=omLegPts(b,1,performance.now()/1000),f=P[P.length-1];
+     const sp=380+Math.random()*120;omSeeds.push({x:f[0],y:f[1],vx:Math.cos(A)*sp,vy:Math.sin(A)*sp,life:.6+Math.random()*.5,team:b.team,src:b});}
   // 긴 팔 찌르기 진행
   if(b.omArms){for(const a of b.omArms){a.t+=dt;if(!a.hit&&a.t>=a.dur*.5&&a.T&&a.T.alive){a.hit=true;
         if(Math.hypot(a.T.x-b.x,a.T.y-b.y)<b.r+a.T.r+(a.reach||OM_POKE_R)+80){hurt(a.T,a.dmg);
@@ -4659,8 +4674,8 @@ function omaeStep(b,dt){
     if(b.omUltWhips){for(const w of b.omUltWhips){w.t+=dt;w.A=Math.atan2(T.y-b.y,T.x-b.x)+(w.k-1)*.25;
         if(!w.hit&&w.t>=w.dur*.5){w.hit=true;const ang=Math.atan2(T.y-b.y,T.x-b.x);
           if(w.k===0){hurt(T,5);burst(T.x,T.y,'#f2d36b',10,220);for(let i=0;i<4;i++){const a=Math.random()*6.283,r=T.r+6+Math.random()*10;omSprouts.push({x:T.x+Math.cos(a)*r,y:T.y+Math.sin(a)*r,a:-Math.PI/2+(Math.random()-.5)*.7,h:14+Math.random()*12,t:0,life:1.4,d:0});}}
-          else if(w.k===1){hurt(T,4);omMarkPoint(T,b,10);}
-          else{hurt(T,6);omHarvest(T,b,ang);}
+          else if(w.k===1){hurt(T,3);T.omRiceOn={t:1,n:3,owner:b};burst(T.x,T.y,'#a9d46a',10,200);}
+          else{hurt(T,6);omHarvest(T,b,ang);if(T.omRiceOn&&T.omRiceOn.t>=1){hurt(T,4*T.omRiceOn.n);omGain(b,T.omRiceOn.n,T.x,T.y);T.omRiceOn=null;}}
           shk=Math.max(shk,.15);}}
       b.omUltWhips=b.omUltWhips.filter(w=>w.t<w.dur);if(!b.omUltWhips.length)b.omUltWhips=null;}
     while(U.t>=.5+U.k*.09&&U.k<12){U.k++;omArm(b,T,{dmg:3,dur:.22,side:(Math.random()-.5)*2.2,reach:200});shk=Math.max(shk,.08);}
@@ -4695,9 +4710,21 @@ function omaeGlobalStep(dt){
   for(const p of omSmoke){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;}omSmoke=omSmoke.filter(p=>p.t<p.life);
   for(const s of omSprouts)s.t+=dt;omSprouts=omSprouts.filter(s=>s.t<s.life);
   for(const q of omRiceThrows){q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=dt*14;q.life-=dt;if(q.x<0||q.x>W||q.y<0||q.y>H)q.life=0;
-    for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+11){const prev=curAtk;curAtk=q.src||curAtk;hurt(o,6);curAtk=prev;q.life=0;
+    for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+11){const prev=curAtk;curAtk=q.src||curAtk;hurt(o,6);curAtk=prev;q.life=0;q.hit=1;
       o.omBind=1.2;o.stun=Math.max(o.stun||0,1.2);o.vx=o.vy=0;burst(o.x,o.y,'#f2d36b',12,220);impactRing(o.x,o.y,'#f2d36b',o.r*.5,o.r*2,.3);break;}}}
+  for(const q of omRiceThrows)if(q.life<=0&&!q.hit&&!q.planted){q.planted=1;omPlantAt(q.x,q.y,q.src);}
   omRiceThrows=omRiceThrows.filter(q=>q.life>0);
+  // 벼 씨앗: 적에 맞으면 몸에 벼가 자람, 빗나가면 땅에 심어짐
+  for(const q of omSeeds){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.985;q.vy*=.985;q.life-=dt;
+    if(q.x<8||q.x>W-8||q.y<8||q.y>H-8)q.life=0;
+    for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+5){const prev=curAtk;curAtk=q.src||curAtk;hurt(o,2);curAtk=prev;q.life=0;q.hit=1;
+      o.omRiceOn=o.omRiceOn?{t:Math.min(o.omRiceOn.t,.6),n:Math.min(3,o.omRiceOn.n+1),owner:q.src}:{t:0,n:1,owner:q.src};burst(o.x,o.y,'#a9d46a',6,150);break;}}
+    if(q.life<=0&&!q.hit&&!q.planted){q.planted=1;omPlantAt(q.x,q.y,q.src);}}
+  omSeeds=omSeeds.filter(q=>q.life>0);
+  for(const p of omPlants)p.t+=dt;omPlants=omPlants.filter(p=>p.owner&&p.owner.alive);
+  for(const o of balls){if(o.omRiceOn){o.omRiceOn.t+=dt;if(!o.alive)o.omRiceOn=null;}}
+  for(const g of omGrains){g.t+=dt;if(g.t<0)continue;const b=g.b;const dx=b.x-g.x,dy=b.y-g.y,d=Math.hypot(dx,dy)||1;const sp=200+g.t*900;g.x+=dx/d*Math.min(d,sp*dt);g.y+=dy/d*Math.min(d,sp*dt);if(d<b.r*.6)g.done=1;}
+  omGrains=omGrains.filter(g=>!g.done&&g.t<2);
   for(const o of balls){if(o.omBind>0){o.omBind-=dt;if(o.alive){o.vx=0;o.vy=0;}}
     if(o.omHvT>0){o.omHvT-=dt;if(o.omHvT<=0)o.omHv=0;}
     if(o.omPt){o.omPt.t-=dt;if(!o.alive){o.omPt=null;continue;}
@@ -4747,14 +4774,14 @@ function drawOmaeFx(){
     {const P0=performance.now()/1000;for(let k=0;k<3;k++){const P=omLegPts(b,k,P0);ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
       const wh=b.omWhip&&b.omWhip.k===k;
       if(!wh){ctx.globalAlpha=.25;ctx.strokeStyle='#15181c';ctx.lineWidth=3;const ga=b.omLegs?b.omLegs[k].a:k*2.0944,gv=b.omLegs?b.omLegs[k].v:1;if(Math.abs(gv)>2){ctx.beginPath();ctx.arc(b.x,b.y,OM_LEG_L*.85,gv>0?ga-.5:ga,gv>0?ga:ga+.5);ctx.stroke();}ctx.globalAlpha=1;}
-      if(k===1){for(let i=3;i<P.length-1;i+=3){ctx.fillStyle='#ff3a3a';ctx.shadowColor='#ff2a2a';ctx.shadowBlur=6;ctx.beginPath();ctx.arc(P[i][0],P[i][1],1.8,0,6.283);ctx.fill();}ctx.shadowBlur=0;}
+      if(k===1){for(let i=3;i<P.length-1;i+=3){ctx.fillStyle='#d8b25a';ctx.beginPath();ctx.ellipse(P[i][0],P[i][1],1.6,2.4,i,0,6.283);ctx.fill();}}
       ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=8;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0]+2,p[1]+3):ctx.moveTo(p[0]+2,p[1]+3));ctx.stroke();
       for(let i=1;i<P.length;i++){const w=7-4*(i/P.length);ctx.strokeStyle='#15181c';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(P[i-1][0],P[i-1][1]);ctx.lineTo(P[i][0],P[i][1]);ctx.stroke();}
       ctx.strokeStyle='#2f363e';ctx.lineWidth=1.4;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]-1.2):ctx.moveTo(p[0],p[1]-1.2));ctx.stroke();
       const f=P[P.length-1],q=P[P.length-2],fa=Math.atan2(f[1]-q[1],f[0]-q[0]);
       {const ai=P.length-4,an=P[ai];ctx.save();ctx.translate(an[0],an[1]);ctx.rotate(Math.atan2(P[ai+1][1]-an[1],P[ai+1][0]-an[0]));
         if(k===0){ctx.strokeStyle='#e8c15a';ctx.lineWidth=2;for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(j*3-1.5,-4);ctx.lineTo(j*3+1.5,4);ctx.stroke();}}
-        else if(k===1){ctx.strokeStyle='#d9dee2';ctx.lineWidth=1;for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(j*3,-2);ctx.lineTo(j*3+2,-9);ctx.stroke();}ctx.fillStyle='#ff3a3a';ctx.beginPath();ctx.arc(0,0,2.4,0,6.283);ctx.fill();}
+        else if(k===1){ctx.fillStyle='#a8834a';ctx.beginPath();ctx.ellipse(0,3,4.5,5,0,0,6.283);ctx.fill();ctx.strokeStyle='#6b4a22';ctx.lineWidth=.8;ctx.stroke();ctx.fillStyle='#e8c15a';for(let j=0;j<3;j++){ctx.beginPath();ctx.ellipse(-2+j*2,1.5,1,1.6,0,0,6.283);ctx.fill();}}
         else{ctx.strokeStyle='#8a5a2a';ctx.lineWidth=2;for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(j*3-1.5,-4);ctx.lineTo(j*3+1.5,4);ctx.stroke();}}
         ctx.restore();}
       ctx.translate(f[0],f[1]);ctx.rotate(fa);
@@ -4799,6 +4826,21 @@ function drawOmaeFx(){
         ctx.strokeStyle='#8a5a2a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,3);ctx.lineTo(0,9);ctx.stroke();ctx.restore();}}}
   for(const z of omSlashes){const u=z.t/.3;ctx.save();ctx.globalAlpha=1-u;ctx.strokeStyle='#f6fbff';ctx.shadowColor='#f2d36b';ctx.shadowBlur=10;ctx.lineWidth=4*(1-u)+1;ctx.lineCap='round';
     ctx.beginPath();ctx.arc(z.x,z.y,z.R,z.a-1.1+u*.6,z.a+1.1*u);ctx.stroke();ctx.restore();}
+  for(const p of omPlants){const g=Math.min(1,p.t/p.ripe),sw=Math.sin(now*2+p.seed)*.12;ctx.save();ctx.translate(p.x,p.y);
+    ctx.fillStyle='rgba(90,60,30,.35)';ctx.beginPath();ctx.ellipse(0,2,9,3.5,0,0,6.283);ctx.fill();ctx.strokeStyle='#7fae3e';ctx.lineWidth=1.8;ctx.lineCap='round';
+    for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(j*2.5,0);ctx.quadraticCurveTo(j*4,-10*g,j*6+sw*10,-20*g);ctx.stroke();}
+    if(g>=1){omRiceEar(-2+sw*10,-20,-1.1,12,.75);omRiceEar(4+sw*10,-19,-.6,11,.7);ctx.globalAlpha=.35+.25*Math.sin(now*6+p.seed);ctx.strokeStyle='#ffe58a';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,-8,15,0,6.283);ctx.stroke();}
+    ctx.restore();}
+  for(const q of omSeeds){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(q.vy,q.vx));ctx.fillStyle='#d8b25a';ctx.strokeStyle='#8a6a2a';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(0,0,4.5,2.6,0,0,6.283);ctx.fill();ctx.stroke();
+    ctx.strokeStyle='rgba(216,178,90,.5)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-5,0);ctx.lineTo(-14,0);ctx.stroke();ctx.restore();}
+  for(const o of balls){if(!o.alive||!o.omRiceOn)continue;const R=o.omRiceOn,g=Math.min(1,R.t);ctx.save();
+    for(let j=0;j<R.n*2;j++){const a=-Math.PI/2+(j-(R.n*2-1)/2)*.45,px=o.x+Math.cos(a)*o.r*.75,py=o.y+Math.sin(a)*o.r*.75;ctx.strokeStyle='#7fae3e';ctx.lineWidth=1.8;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a)*14*g,py+Math.sin(a)*14*g);ctx.stroke();if(g>=1)omRiceEar(px+Math.cos(a)*14,py+Math.sin(a)*14,a+.8,9,.6);}
+    if(g>=1){ctx.globalAlpha=.4+.3*Math.sin(now*8);ctx.strokeStyle='#ffe58a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(o.x,o.y,o.r+16,0,6.283);ctx.stroke();}ctx.restore();}
+  for(const g of omGrains){if(g.t<0)continue;ctx.save();ctx.fillStyle='#f2d36b';ctx.shadowColor='#ffe58a';ctx.shadowBlur=6;ctx.beginPath();ctx.ellipse(g.x,g.y,2.4,3.6,g.t*9,0,6.283);ctx.fill();ctx.restore();}
+  for(const b of balls){if(b.skill!=='omae'||!b.alive)continue;const n=Math.min(20,b.omRice||0);if(!n)continue;ctx.save();
+    ctx.globalAlpha=.25+n*.02;const gg=ctx.createRadialGradient(b.x,b.y,b.r*.8,b.x,b.y,b.r+10+n);gg.addColorStop(0,'rgba(242,211,107,0)');gg.addColorStop(1,'rgba(242,211,107,.6)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(b.x,b.y,b.r+10+n,0,6.283);ctx.fill();ctx.globalAlpha=1;
+    const m=Math.min(10,n);for(let j=0;j<m;j++){const a=now*.8+j*6.283/m;omRiceEar(b.x+Math.cos(a)*(b.r+6),b.y+Math.sin(a)*(b.r+6),a+1.4,8,.55);}ctx.restore();}
   for(const q of omShuri){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);
     for(let k=0;k<4;k++){ctx.save();ctx.rotate(k*Math.PI/2);omRiceEar(0,0,0,13,.8);ctx.restore();}
     ctx.fillStyle='#3a4a22';ctx.beginPath();ctx.arc(0,0,2.5,0,6.283);ctx.fill();ctx.restore();}
