@@ -8159,8 +8159,10 @@ function flowerStep(b,dt){
       b.x=cs.rx;b.y=cs.ry;
       const onScreen=cs.rx>-40&&cs.rx<W+40;
       // 뒤에 폭탄을 깔아서 퍼퍼퍼펑 연달아 터지게
-      cs.bombD+=step;
-      while(cs.bombD>=55){cs.bombD-=55;if(onScreen)omegaBombs.push({x:cs.rx-cs.dir*20,y:cs.ry+(Math.random()-.5)*36,t:-(.18+Math.random()*.08),team:b.team,src:b,r:38+Math.random()*16,seed:Math.random()*9});}
+      // 달리는 동안 맵 전체 곳곳에 빛 구슬이 깔리고 퍼퍼퍼펑 연달아 터짐
+      if(!cs.bombsLaid){cs.bombsLaid=true;
+        const n=26;for(let i=0;i<n;i++){const gx=(i%6+.5)/6,gy=(Math.floor(i/6)+.5)/Math.ceil(n/6);
+          omegaBombs.push({x:Math.max(20,Math.min(W-20,gx*W+(Math.random()-.5)*W/6)),y:Math.max(20,Math.min(H-20,gy*H+(Math.random()-.5)*H/5)),t:-(.35+i/n*1.1+Math.random()*.12),team:b.team,src:b,r:40+Math.random()*22,seed:Math.random()*9});}}
       if(onScreen){
         (b.ftrail=b.ftrail||[]).push({x:cs.rx,y:cs.ry,t:now,img:null,om:true,ang:cs.dir>0?0:Math.PI});
         for(const o of balls){if(!o.alive||o.team===b.team||cs.hit[o.id])continue;if(Math.hypot(o.x-cs.rx,o.y-cs.ry)<b.r*.8+o.r){cs.hit[o.id]=1;hurt(o,10);o.vx+=cs.dir*380;o.vy+=(Math.random()-.5)*200;o.stun=Math.max(o.stun||0,.3);burst(o.x,o.y,'#ffa0f0',14,240);}}
