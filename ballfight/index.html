@@ -8015,7 +8015,8 @@ function flowerStep(b,dt){
   const now=performance.now();
   // 오렌지까지 여섯 꽃을 모은 순간 딱 한 번 75% 확률로 오메가 각성
   if(!b.omega&&!b.omegaRolled&&flowerAllSix(b)){b.omegaRolled=true;b.omegaPending=Math.random()<.75;b.omegaAtCnt=(b.cnt||0)+2;} // 여섯 꽃을 모은 뒤 자로나 2번을 더 쓰고 나서 발동
-  if(b.omegaPending&&!b.omegaSeq&&!b.fcs&&(b.cnt||0)>=(b.omegaAtCnt||0)){b.omegaPending=false;b.omegaSeq={t:0,sx:b.x,sy:b.y};playOmegaMusic();}
+  if(b.omegaPending&&!b.omegaSeq&&(b.cnt||0)>=(b.omegaAtCnt||0)){b.omegaPending=false;b.fcs=null; // 2번째 자로나를 쓰는 그 순간 바로 각성
+    b.omegaSeq={t:0,sx:b.x,sy:b.y};playOmegaMusic();}
   if(b.omegaSeq){omegaSeqStep(b,dt);return;}
   if(b.omega&&Math.random()<dt*14)parts.push({x:b.x+(Math.random()-.5)*b.r*2.4,y:b.y+(Math.random()-.5)*b.r*3,vx:0,vy:-30-Math.random()*40,life:.6,col:Math.random()<.5?'#ffa0f0':'#b4dcff'});
   if(b.ftrail)b.ftrail=b.ftrail.filter(g=>now-g.t<260);
