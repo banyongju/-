@@ -434,6 +434,7 @@ function drawOmegaSpriteRot(img,x,y,dw,dh,ang,t){ // 라스트 자로나 돌진 
   ctx.save();ctx.translate(x,y);ctx.rotate(ang+Math.PI);if(fx)ctx.scale(1,-1);
   drawOmegaSprite(img,0,0,dw,dh,false,t);ctx.restore();
 }
+function playFlowerJaronaVol(v){const arr=[flowerJaronaBuf1,flowerJaronaBuf2,flowerJaronaBuf3].filter(Boolean);if(!arr.length)return;playOneShot(arr[Math.floor(Math.random()*arr.length)],v);}
 function playFlowerJaronaRate(rate){const arr=[flowerJaronaBuf1,flowerJaronaBuf2,flowerJaronaBuf3].filter(Boolean);if(!arr.length)return;try{AC.resume();const a=AC.createBufferSource(),g=AC.createGain();g.gain.value=1;a.buffer=arr[Math.floor(Math.random()*arr.length)];a.playbackRate.value=rate;a.connect(g);g.connect(AC.destination);a.start(0);}catch(e){}}
 var specialJaronaHit=false; // 특수 자로나: 기본 999 숫자 대신 안 사라지는 999를 따로 띄움
 function playFlowerJarona(){const arr=[flowerJaronaBuf1,flowerJaronaBuf2,flowerJaronaBuf3].filter(Boolean);if(!arr.length)return;playOneShot(arr[Math.floor(Math.random()*arr.length)],1);}
@@ -8185,17 +8186,18 @@ function flowerStep(b,dt){
         T.x=cs.gx;T.y=cs.gy;T.vx=0;T.vy=0;T.stun=Math.max(T.stun||0,.2);
         const el=(now-cs.t1)/1000;
         if(el>=cs.nextHit&&cs.hits<10){
-          cs.nextHit+=.3;cs.hits++; // 3초 동안 10번
+          cs.nextHit+=.2;cs.hits++; // 2초 동안 10번
           const a=Math.random()*6.283,R=T.r+b.r+40;
           cs.dsx=T.x+Math.cos(a)*R;cs.dsy=T.y+Math.sin(a)*R;cs.dex=T.x-Math.cos(a)*R;cs.dey=T.y-Math.sin(a)*R;cs.dt0=now;
           cs.poseImg=flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg;
           specialJaronaHit=true;hurt(T,5);specialJaronaHit=false;
           (cs.clones=cs.clones||[]);
-          for(let q=0;q<3;q++){const a2=Math.random()*6.283,R2=T.r+b.r+50+Math.random()*30;cs.clones.push({x0:T.x+Math.cos(a2)*R2,y0:T.y+Math.sin(a2)*R2,x1:T.x-Math.cos(a2)*R2,y1:T.y-Math.sin(a2)*R2,t0:now+q*70,dur:260,img:flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg,sc:1});}
+          for(let q=0;q<3;q++){const a2=Math.random()*6.283,R2=T.r+b.r+50+Math.random()*30;cs.clones.push({x0:T.x+Math.cos(a2)*R2,y0:T.y+Math.sin(a2)*R2,x1:T.x-Math.cos(a2)*R2,y1:T.y-Math.sin(a2)*R2,t0:now+q*55,dur:180,img:flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg,sc:1});}
           for(let q=0;q<3;q++){const n=cs.sTexts.length,col=n%5,row=Math.floor(n/5);const f={x:T.x-48+col*24+(Math.random()-.5)*8,y:T.y-T.r-6-row*11+((col%2)*5)+(Math.random()-.5)*4,life:99,t:'999',col:'#ffe34d',stay:true};fl.push(f);cs.sTexts.push(f);}
           burst(T.x,T.y,'#5fc8ff',10,220);if(cs.hits%3===1)playFlowerJarona(); // 원래 속도 목소리
         }
-        const u=Math.min(1,(now-(cs.dt0||now))/260);b.x=cs.dsx+(cs.dex-cs.dsx)*u;b.y=cs.dsy+(cs.dey-cs.dsy)*u;b.ghostT=.15;
+        for(const c of (cs.clones||[])){if(!c.voiced&&now>=c.t0){c.voiced=true;playFlowerJaronaVol(.45);}} // 파란 분신도 자로나 외침
+        const u=Math.min(1,(now-(cs.dt0||now))/180);b.x=cs.dsx+(cs.dex-cs.dsx)*u;b.y=cs.dsy+(cs.dey-cs.dsy)*u;b.ghostT=.15;
         (b.ftrail=b.ftrail||[]).push({x:b.x,y:b.y,t:now,img:cs.poseImg});
         if(cs.hits>=10&&el>=cs.nextHit+.15){
           for(const f of cs.sTexts)f.life=1.2; // 끝나고 잠시 더미로 남았다가 사라짐
