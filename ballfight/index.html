@@ -3733,14 +3733,48 @@ function rgSetForm(b,f){
   b.rgFlashT=.6;rgShockwave(b,170,8*rgMul(b),480,col);
 }
 function rgSkill(b){
-  if(b.rgBurst||b.rgDash||b.rgU1||b.rgU2||b.rgKick){b.g=.9;return;}
+  if(b.rgBurst||b.rgDash||b.rgU1||b.rgU2||b.rgKick||b.rgShieldT>0){b.g=.9;return;}
   { const T=rgNearest(b);b.rgKickN=(b.rgKickN||0)+1;
     if(T&&(b.rgKickN%4===0||T.hp<=(T.maxHp||300)*.3)){b.rgKick={phase:'rise',t:0,o:T};b.cnt=(b.cnt||0)+1;if(b.cnt%RG_ULT_USES===0)b.rgUltReady=true;return;} }
   b.rgSk=(b.rgSk||0)+1;
-  if(b.rgSk%2===1){b.rgShieldT=3.5;b.rgAbsorb=0;burst(b.x,b.y,'#fff3d6',16,220);}
-  else{const T=rgNearest(b);if(!T){b.rgShieldT=2.5;}else{const a=Math.atan2(T.y-b.y,T.x-b.x);b.rgDash={ang:a,t:.42,hit:{}};}}
+  const T=rgNearest(b);
+  if(b.rgSk%2===1&&!b.rgDisc){b.rgShieldT=2;b.rgAbsorb=0;burst(b.x,b.y,'#fff3d6',16,220);} // 라면실드: 2초 동안 모든 공격 튕김 → 던지기
+  else if(T){const a=Math.atan2(T.y-b.y,T.x-b.x);b.rgDash={ang:a,t:.42,hit:{}};}
+  else b.rgShieldT=2;
   b.cnt=(b.cnt||0)+1;
   if(b.cnt%RG_ULT_USES===0)b.rgUltReady=true;
+}
+function rgDiscStep(b,dt){
+  const D=b.rgDisc;if(!D)return;
+  if(!b.alive){b.rgDisc=null;return;}
+  D.t+=dt;D.rot+=dt*(18+D.rally*3);
+  D.trail.push([D.x,D.y]);if(D.trail.length>6+D.rally*2)D.trail.shift();
+  const steer=(tx,ty,k)=>{const a=Math.atan2(ty-D.y,tx-D.x),cur=Math.atan2(D.vy,D.vx);let da=((a-cur+Math.PI*3)%(Math.PI*2))-Math.PI;const na=cur+Math.max(-k*dt,Math.min(k*dt,da));D.vx=Math.cos(na)*D.spd;D.vy=Math.sin(na)*D.spd;};
+  if(D.state==='out'){
+    const T=rgFoes(b).filter(o=>!(D.hit[o.id]>D.t)).sort((p,q)=>Math.hypot(p.x-D.x,p.y-D.y)-Math.hypot(q.x-D.x,q.y-D.y))[0];
+    if(T)steer(T.x,T.y,5);
+    if(D.t>1.4)D.state='back';
+  }else steer(b.x,b.y,14);
+  D.x+=D.vx*dt;D.y+=D.vy*dt;
+  if(D.x<14){D.x=14;D.vx=Math.abs(D.vx);}if(D.x>W-14){D.x=W-14;D.vx=-Math.abs(D.vx);}
+  if(D.y<14){D.y=14;D.vy=Math.abs(D.vy);}if(D.y>H-14){D.y=H-14;D.vy=-Math.abs(D.vy);}
+  for(const o of rgFoes(b)){
+    if(D.hit[o.id]>D.t)continue;
+    if(Math.hypot(o.x-D.x,o.y-D.y)<o.r+18){
+      D.hit[o.id]=D.t+.4;hurt(o,D.dmg);const sp=Math.hypot(D.vx,D.vy)||1;o.vx+=D.vx/sp*(260+D.rally*60);o.vy+=D.vy/sp*(260+D.rally*60);
+      burst(D.x,D.y,'#fff3d6',10+D.rally*2,240);burst(D.x,D.y,D.rally>=3?'#ffd84a':'#ff6a3a',8+D.rally*2,260);impactRing(o.x,o.y,'#ffffff',o.r*.3,o.r*2,.22);sfx('hit');shk=Math.max(shk,.12+D.rally*.03);
+      D.state='back';
+    }
+  }
+  // 라면가이더에게 돌아오면 검으로 받아쳐 더 빠르고 세게 (핑퐁)
+  if(D.state==='back'&&Math.hypot(b.x-D.x,b.y-D.y)<b.r+22){
+    const T=rgNearest(b);
+    if(!T||D.rally>=7||b.rgBurst||b.rgU1||b.rgU2||b.rgKick){b.rgDisc=null;burst(b.x,b.y,'#fff3d6',10,160);return;}
+    D.rally++;D.spd=Math.min(1500,D.spd*1.22);D.dmg=Math.min(40,D.dmg*1.25);
+    const a=Math.atan2(T.y-b.y,T.x-b.x);D.vx=Math.cos(a)*D.spd;D.vy=Math.sin(a)*D.spd;D.state='out';D.t=0;D.hit={};
+    b.rgSlash={ang:a,t:0,dur:.18,spin:false,dir:(b.rgSlashDir=-(b.rgSlashDir||1))};b.rgSwordCd=Math.max(b.rgSwordCd||0,.3);
+    impactRing(D.x,D.y,D.rally>=3?'#ffd84a':'#ff8a3a',6,50+D.rally*8,.2);burst(D.x,D.y,'#ffffff',12,300);sfx('hit');
+  }
 }
 function rgUltPct(b){return b.rgBurst||b.rgU1||b.rgU2||b.rgUltReady?100:Math.min(100,((b.cnt||0)%RG_ULT_USES)/RG_ULT_USES*100);}
 function rgGlobalStep(dt){
@@ -3781,6 +3815,7 @@ function ramenStep(b,dt){
   if(!b.rgForm&&b.hp<=mh*.6)rgSetForm(b,1);
   if((b.rgForm||0)<2&&b.hp<=mh*.3)rgSetForm(b,2);
   if(b.rgBlockFx>0)b.rgBlockFx-=dt;
+  rgDiscStep(b,dt);
   if(b.rgShieldT>0){
     b.rgShieldT-=dt;
     b.stun=0;b.slowT=0;if(b.nmFrozenT>0)b.nmFrozenT=0; // 방패 들고 있는 동안 기절·둔화·빙결 무시
@@ -3793,8 +3828,10 @@ function ramenStep(b,dt){
     // 방패 밀치기: 붙어있는 적을 밀어내며 피해
     b.rgBashT=(b.rgBashT||0)-dt;
     if(b.rgBashT<=0){for(const o of rgFoes(b)){const d=Math.hypot(o.x-b.x,o.y-b.y)||1;if(d<b.r+o.r+26){b.rgBashT=.4;hurt(o,4*M);o.vx=(o.x-b.x)/d*420;o.vy=(o.y-b.y)/d*420;burst(o.x,o.y,'#fff3d6',10,220);sfx('hit');}}}
-    if(b.rgShieldT<=0){ // 방패 반격: 막은 피해의 60%를 충격파로 돌려줌
-      const dmg=Math.max(6,(b.rgAbsorb||0)*.6);b.rgAbsorb=0;rgShockwave(b,150,dmg,460,'#fff3d6');
+    if(b.rgShieldT<=0){ // 2초 막고 나면 방패 던지기 (막은 피해만큼 첫 타 강화)
+      const T=rgNearest(b),a=T?Math.atan2(T.y-b.y,T.x-b.x):(b.rgFace||0);
+      b.rgDisc={x:b.x+Math.cos(a)*(b.r+20),y:b.y+Math.sin(a)*(b.r+20),vx:Math.cos(a)*560,vy:Math.sin(a)*560,spd:560,dmg:6*M+(b.rgAbsorb||0)*.3,state:'out',t:0,hit:{},rally:0,rot:0,trail:[]};
+      b.rgAbsorb=0;sfx('skill');burst(b.x,b.y,'#fff3d6',12,220);
     }
   }
   if(b.stun>0&&!b.rgU1&&!b.rgU2){b.rgBurst=null;b.rgDash=null;return;}
@@ -3944,7 +3981,19 @@ function rgNoodleCage(x,y,r,col,a,now,seed){
   }
   ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.stroke();ctx.restore();
 }
+function rgDrawDisc(b,now){
+  const D=b.rgDisc;if(!D)return;const im=rgWpn.bshield,hot=Math.min(1,D.rally/5);
+  const col=D.rally>=3?'255,210,70':'255,120,40';
+  ctx.save();ctx.lineCap='round';
+  for(let i=1;i<D.trail.length;i++){const u=i/D.trail.length;ctx.globalAlpha=u*.6;ctx.strokeStyle='rgba('+col+','+(.4+hot*.5)+')';ctx.lineWidth=8+hot*14*u;ctx.beginPath();ctx.moveTo(D.trail[i-1][0],D.trail[i-1][1]);ctx.lineTo(D.trail[i][0],D.trail[i][1]);ctx.stroke();}
+  ctx.restore();
+  ctx.save();ctx.translate(D.x,D.y);ctx.rotate(D.rot);
+  if(D.rally){ctx.shadowColor='rgb('+col+')';ctx.shadowBlur=10+hot*24;}
+  if(im.complete&&im.naturalWidth){const hh=38,ww=hh*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,-ww/2,-hh/2,ww,hh);}
+  ctx.restore();
+}
 function rgDrawUlts(b,now){
+  rgDrawDisc(b,now);
   if(b.rgU1){
     const U=b.rgU1;
     for(const g of U.tg){
