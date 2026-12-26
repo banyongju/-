@@ -3792,7 +3792,7 @@ function rgGlobalStep(dt){
 }
 function ramenStep(b,dt){
   if(!b.alive)return;
-  if(!b.rgInit){b.rgInit=1;if(!b.dummy){b.maxHp=Math.round((b.maxHp||300)*340/300);b.hp=b.maxHp;}b.rgHenshinT=.9;b.rgHenshinMax=.9;}
+  if(!b.rgInit){b.rgInit=1;if(!b.dummy){b.maxHp=Math.round((b.maxHp||300)*340/300);b.hp=b.maxHp;}b.rgHenshinT=0;b.rgHenshinMax=.9;} // 시작 등장 모션 없음
   if(b.rgHenshinT>0){ // 전투 시작 변신: 김 기둥 → 황금 링 폭발
     b.rgHenshinT-=dt;b.vx=0;b.vy=0;
     if(Math.random()<dt*60)parts.push({x:b.x+(Math.random()-.5)*b.r*1.6,y:b.y+b.r*.6,vx:(Math.random()-.5)*30,vy:-160-Math.random()*120,life:.5,col:Math.random()<.5?'rgba(255,255,255,.85)':'#ffcf4d'});
