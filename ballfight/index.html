@@ -8280,16 +8280,18 @@ function flowerStep(b,dt){
           const a=Math.random()*6.283,R=T.r+b.r+40;
           cs.dsx=T.x+Math.cos(a)*R;cs.dsy=T.y+Math.sin(a)*R;cs.dex=T.x-Math.cos(a)*R;cs.dey=T.y-Math.sin(a)*R;cs.dt0=now;
           cs.poseImg=flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg;
-          specialJaronaHit=true;hurt(T,10);specialJaronaHit=false; // 실제 피해 10, 화면엔 999만
           (cs.clones=cs.clones||[]);
-          for(let q=0;q<3;q++){const a2=Math.random()*6.283,R2=T.r+b.r+50+Math.random()*30;cs.clones.push({x0:T.x+Math.cos(a2)*R2,y0:T.y+Math.sin(a2)*R2,x1:T.x-Math.cos(a2)*R2,y1:T.y-Math.sin(a2)*R2,t0:now+q*30,dur:110,img:flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg,sc:1});}
-          for(let q=0;q<3;q++){const n=cs.sTexts.length,col=n%5,row=Math.floor(n/5);const f={x:T.x-48+col*24+(Math.random()-.5)*8,y:T.y-T.r-6-row*11+((col%2)*5)+(Math.random()-.5)*4,life:99,t:'999',col:'#ffe34d',stay:true};fl.push(f);cs.sTexts.push(f);}
+          // 실제 피해 10을 분신 3명이 적을 관통하는 순간마다 3·3·4로 나눠서 깎음(화면엔 999)
+          for(let q=0;q<3;q++){const a2=Math.random()*6.283,R2=T.r+b.r+50+Math.random()*30;cs.clones.push({x0:T.x+Math.cos(a2)*R2,y0:T.y+Math.sin(a2)*R2,x1:T.x-Math.cos(a2)*R2,y1:T.y-Math.sin(a2)*R2,t0:now+q*30,dur:110,img:flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg,sc:1,dmg:q===2?4:3});}
           burst(T.x,T.y,'#5fc8ff',10,220);if(cs.hits%3===1)playFlowerJarona(); // 원래 속도 목소리
         }
-        for(const c of (cs.clones||[])){if(!c.voiced&&now>=c.t0){c.voiced=true;playFlowerJaronaVol(.45);}} // 파란 분신도 자로나 외침
+        for(const c of (cs.clones||[])){if(!c.voiced&&now>=c.t0){c.voiced=true;playFlowerJaronaVol(.45);}
+          if(c.dmg&&!c.hitDone&&now>=c.t0+c.dur*.5){c.hitDone=true;specialJaronaHit=true;hurt(T,c.dmg);specialJaronaHit=false;
+            const n=cs.sTexts.length,col=n%5,row=Math.floor(n/5);const f={x:T.x-48+col*24+(Math.random()-.5)*8,y:T.y-T.r-6-row*11+((col%2)*5)+(Math.random()-.5)*4,life:99,t:'999',col:'#ffe34d',stay:true};fl.push(f);cs.sTexts.push(f);
+            burst(T.x,T.y,'#5fc8ff',5,200);if(!T.alive)break;}}
         const u=Math.min(1,(now-(cs.dt0||now))/95);b.x=cs.dsx+(cs.dex-cs.dsx)*u;b.y=cs.dsy+(cs.dey-cs.dsy)*u;b.ghostT=.15;
         (b.ftrail=b.ftrail||[]).push({x:b.x,y:b.y,t:now,img:cs.poseImg});
-        if(cs.hits>=10&&el>=cs.nextHit+.08){
+        if(cs.hits>=10&&el>=cs.nextHit+.08&&(cs.clones||[]).every(c=>!c.dmg||c.hitDone)){
           for(const f of cs.sTexts)f.life=1.2; // 끝나고 잠시 더미로 남았다가 사라짐
           const d2=Math.hypot(T.x-b.x,T.y-b.y)||1;T.vx=(T.x-b.x)/d2*520;T.vy=(T.y-b.y)/d2*520;
           b.x=Math.max(b.r,Math.min(W-b.r,b.x));b.y=Math.max(b.r,Math.min(H-b.r,b.y));
