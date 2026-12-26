@@ -150,19 +150,25 @@ button:active{transform:scale(.96)}
     // 캔버스는 배경이 투명이라 녹화용 캔버스에 배경색을 깔고 매 프레임 게임 화면을 겹쳐 그림
     let rc=document.getElementById('recCv');if(!rc){rc=document.createElement('canvas');rc.id='recCv';rc.style.cssText='position:fixed;left:-10000px;top:0;width:10px;height:10px;pointer-events:none';document.body.appendChild(rc);}rc.width=cvs.width;rc.height=cvs.height;const rx=rc.getContext('2d');
     const bg=getComputedStyle(cvs).backgroundColor||'#fff';
-    const draw=()=>{if(!rec)return;if(rc.width!==cvs.width||rc.height!==cvs.height){rc.width=cvs.width;rc.height=cvs.height;}rx.fillStyle=(bg&&bg!=='rgba(0, 0, 0, 0)')?bg:'#fffdf8';rx.fillRect(0,0,rc.width,rc.height);rx.drawImage(cvs,0,0);requestAnimationFrame(draw);};
-    const st=rc.captureStream(60);
-    try{if(typeof AC!=='undefined'&&AC){if(!AC.__tap)AC.__tap=AC.createGain();dest=AC.createMediaStreamDestination();AC.__tap.connect(dest);for(const tr of dest.stream.getAudioTracks())st.addTrack(tr);}}catch(e){}
+    try{if(typeof AC!=='undefined'&&AC&&AC.state!=='running')AC.resume();}catch(e){}
+    const paint=()=>{if(rc.width!==cvs.width||rc.height!==cvs.height){rc.width=cvs.width;rc.height=cvs.height;}rx.fillStyle=(bg&&bg!=='rgba(0, 0, 0, 0)')?bg:'#fffdf8';rx.fillRect(0,0,rc.width,rc.height);rx.drawImage(cvs,0,0);};
+    paint();
+    // 프레임을 직접 찍어 보냄(30fps): 재생 속도가 실제 시간과 맞고 시작 화면도 바로 들어감
+    let st=rc.captureStream(0),vt=st.getVideoTracks()[0];const manual=!!(vt&&vt.requestFrame);
+    if(!manual){st=rc.captureStream(30);vt=st.getVideoTracks()[0];}
+    let lastP=0;
+    const draw=ts=>{if(!rec)return;if(!lastP||ts-lastP>=31){lastP=ts;paint();if(manual)vt.requestFrame();}requestAnimationFrame(draw);};
+    try{if(typeof AC!=='undefined'&&AC){if(!AC.__tap)AC.__tap=AC.createGain();dest=AC.createMediaStreamDestination();AC.__tap.connect(dest);try{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=30;g.gain.value=.0005;o.connect(g);g.connect(dest);o.start();dest.__keep=o;}catch(e){}for(const tr of dest.stream.getAudioTracks())st.addTrack(tr);}}catch(e){}
     const type=pickType();chunks=[];
-    try{rec=new MediaRecorder(st,type?{mimeType:type,videoBitsPerSecond:6e6}:{videoBitsPerSecond:6e6});}catch(e){rec=new MediaRecorder(st);}
+    try{rec=new MediaRecorder(st,type?{mimeType:type,videoBitsPerSecond:4e6,audioBitsPerSecond:128e3}:{videoBitsPerSecond:4e6});}catch(e){rec=new MediaRecorder(st);}
     rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-    rec.onstop=finish;rec.onerror=ev=>{alert('녹화 중 오류가 났어요: '+((ev&&ev.error&&ev.error.name)||''));stop();};try{rec.start(500);}catch(err){alert('녹화를 시작할 수 없어요: '+err.name);rec=null;return;}requestAnimationFrame(draw);t0=performance.now();
+    rec.onstop=finish;rec.onerror=ev=>{alert('녹화 중 오류가 났어요: '+((ev&&ev.error&&ev.error.name)||''));stop();};try{rec.start(1000);}catch(err){alert('녹화를 시작할 수 없어요: '+err.name);rec=null;return;}if(manual)vt.requestFrame();requestAnimationFrame(draw);t0=performance.now();
     const b=btn();b.classList.add('on');
     tick=setInterval(()=>{const s2=Math.floor((performance.now()-t0)/1000);b.textContent='■ 정지 '+Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0');},250);
   }
   function stop(){if(rec&&rec.state!=='inactive')rec.stop();clearInterval(tick);const b=btn();b.classList.remove('on');b.textContent='● 녹화';}
   function finish(){
-    try{if(dest&&AC.__tap)AC.__tap.disconnect(dest);}catch(e){}dest=null;
+    try{if(dest&&AC.__tap)AC.__tap.disconnect(dest);if(dest&&dest.__keep)dest.__keep.stop();}catch(e){}dest=null;
     const type=(rec&&rec.mimeType)||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
     if(!chunks.length){alert('녹화된 영상이 비었어요. 조금 더 길게 녹화해 주세요');rec=null;return;}
     const blob=new Blob(chunks,{type});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
