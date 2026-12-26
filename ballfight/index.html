@@ -1626,6 +1626,12 @@ var flameSprites=(()=>{
     smoke:mk([[0,'rgba(70,60,60,.35)'],[.6,'rgba(50,45,45,.15)'],[1,'rgba(40,40,40,0)']])
   };
 })();
+const RUA_Q=['큭크...이런 건 안 아프다고...애송이','후훗...고작 그게 전력인가?','크윽...봉인된 오른팔이 날뛰려 해...!','이 정도로는 내 칠흑의 결계를 뚫을 수 없다','큭...방금 건 일부러 맞아준 거다','애송이...너는 아직 진정한 어둠을 모르지','후...내 안의 또 다른 내가 웃고 있군','크큭...간지럽군','멈춰라...이 이상 내 마안을 깨우지 마라...!','그 공격, 이미 3000년 전에 봤다','큭...붕대가 풀리면 위험하다고 했을 텐데','흥, 상처? 이건 계약의 증표다','너 같은 녀석에게 진심을 낼 필요는 없지','크윽...왼쪽 눈이 쑤신다...','후후...운명의 톱니바퀴가 돌기 시작했군','애송이...그 정도로 칠흑의 군주를 쓰러뜨릴 생각인가'];
+const RUA_REV=['크하하하! 죽음조차 나를 거부한다!','부활했다...칠흑의 날개로!','큭크...이 몸은 불멸이다, 애송이','후...저승에서 쫓겨났군'];
+function ruaQuote(b,dead){const now=performance.now();if(!dead&&b.ruaT&&now-b.ruaT<1500)return;b.ruaT=now;
+  const L=dead?RUA_REV:RUA_Q;let i=Math.floor(Math.random()*L.length);if(!dead&&i===b.ruaLast)i=(i+1)%L.length;if(!dead)b.ruaLast=i;
+  for(const f of fl)if(f.rua)f.life=Math.min(f.life,.15);
+  fl.push({x:b.x,y:b.y-b.r-26,life:1.6,t:L[i],col:'#c9a0ff',rua:true,fs:'700 14px'});}
 function hurt(b,d){
   d*=DMGX;
   if(b.skill==='kay'){dpsRecord(b,10);b.hp=Math.max(1,b.hp-10);b.flash=.15;fl.push({x:b.x,y:b.y-b.r,life:.8,t:'-10',col:'#ff5a4a'});burst(b.x,b.y,b.c,8,170);sfx('hit');return;} // 케이는 무적 대신 모든 피해를 무조건 고정 10으로만 받는다(원래 들어오던 피해량 무시, 직접 공격으로는 죽지 않고 1까지만 깎임 - 사망은 펫 전멸 룰로만)
@@ -1666,6 +1672,7 @@ function hurt(b,d){
     }
   }
   dpsRecord(b,d);b.hp-=d;b.flash=.15;
+  if(b.dummy&&b.name==='루아녹스')ruaQuote(b,b.hp<=0);
   const grabbedBySp=balls.some(f=>f.skill==='flower'&&f.fcs&&(f.fcs.phase==='sapp'||f.fcs.phase==='sbar')&&f.fcs.sT===b);
   if(!specialJaronaHit){ const fw=(grabbedBySp||(typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk!==b))&&!greenHitNow; // 플라워리 공격은 숫자만 999로 표시(실제 피해는 그대로)
     const om=fw&&typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk.omega;
@@ -9200,8 +9207,9 @@ function draw(){
   for(const f of fl){
     if(f.born===undefined)f.born=performance.now(); // 생성 시각을 지연 기록해서, 기존 fl.push 호출부를 하나도 안 건드리고도 등장 팝 애니메이션을 추가
     const fage=(performance.now()-f.born)/1000,fpop=fage<0.14?1+0.55*(1-fage/0.14):1; // 떠오르는 숫자/대사가 팡! 하고 커졌다가 안착
-    ctx.globalAlpha=Math.min(1,f.life*2);ctx.font=(f.big?'900 34px':f.o?'700 22px':'700 18px')+' system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.save();ctx.translate(f.x,f.y);ctx.scale(fpop,fpop);
+    ctx.globalAlpha=Math.min(1,f.life*2);ctx.font=(f.fs?f.fs:f.big?'900 34px':f.o?'700 22px':'700 18px')+' system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    let fx=f.x;if(f.rua){const hw=ctx.measureText(f.t).width/2+6;fx=Math.max(hw,Math.min(W-hw,fx));}
+    ctx.save();ctx.translate(fx,f.y);ctx.scale(fpop,fpop);
     ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(f.t,0,0);
     if(f.grad){const tw=ctx.measureText(f.t).width||40,off=((performance.now()/1000)*.8%1)*tw*2;const lg=ctx.createLinearGradient(-tw-off,-12,tw*1.5-off,12);for(let i=0;i<=6;i++)lg.addColorStop(i/6,i%2?'#ffa0f0':'#b4dcff');ctx.fillStyle=lg;}else ctx.fillStyle=f.col;
     ctx.fillText(f.t,0,0);
