@@ -1513,7 +1513,7 @@ function reset(){
     if(practice&&!raidMode&&slot===1){b.dummy=true;b.skill=null;b.name='루아녹스';b.img=ruaImg;b.x=430;b.y=300;b.vx=b.vy=0;}
     if(c===25&&!b.dummy&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
     return b});
-  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];omShuri=[];omSprouts=[];omSmoke=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
+  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
   bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;buildUI();
   try{fuSrc&&fuSrc.stop()}catch(e){}fuSrc=null;
   dkT0=performance.now();
@@ -4553,7 +4553,7 @@ function drawRamenFx(){
 }
 // ===== 오마에 벼벼벼 (닌자) =====
 const OM_ULT_USES=4,OM_POKE_R=230,OM_POKE_CD=1.1;
-var omShuri=[],omSprouts=[],omSmoke=[];
+var omShuri=[],omSprouts=[],omSmoke=[],omRiceThrows=[];
 function omFoes(b){return balls.filter(o=>o.alive&&o!==b&&o.team!==b.team&&!air(o));}
 function omNearest(b){let T=null,m=1e9;for(const o of omFoes(b)){const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<m){m=d;T=o;}}return T;}
 function omPuff(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,sp=40+Math.random()*120;omSmoke.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-20,r:8+Math.random()*12,t:0,life:.55+Math.random()*.35});}}
@@ -4577,21 +4577,32 @@ const OM_LEG_L=58,OM_WHIP_R=270,OM_WHIP_CD=1.7;
 function omLegPts(b,k,now){ // 다리 관절 좌표: 평소엔 몸 주위를 빙빙, 채찍질 땐 쭉 뻗어 휘어짐
   const N=12,pts=[];const W2=b.omWhip&&b.omWhip.k===k?b.omWhip:null;
   let A,L,amp,ph;
-  if(W2){const u=Math.min(1,W2.t/W2.dur),e=Math.sin(u*Math.PI);A=W2.A;L=OM_LEG_L+W2.reach*e;amp=.9*(1-e*.85);ph=u*9;}
+  const PL=k===0&&b.omPluck?b.omPluck:null;
+  if(PL){const u=Math.min(1,PL.t/PL.dur);A=PL.A;L=OM_LEG_L*(.7+.5*Math.sin(u*Math.PI));amp=.35;ph=u*5;}
+  else if(W2){const u=Math.min(1,W2.t/W2.dur),e=Math.sin(u*Math.PI);A=W2.A;L=OM_LEG_L+W2.reach*e;amp=.9*(1-e*.85);ph=u*9;}
   else{A=(b.omLegAng||0)+k*2.0944;L=OM_LEG_L;amp=.55;ph=now*6+k;}
   let x=b.x+Math.cos(A)*b.r*.7,y=b.y+Math.sin(A)*b.r*.7;pts.push([x,y]);
-  for(let i=1;i<=N;i++){const f=i/N,th=A+(W2?amp*Math.sin(f*Math.PI*1.4-ph)*f:-amp*f*f);x+=Math.cos(th)*L/N;y+=Math.sin(th)*L/N;pts.push([x,y]);}
+  for(let i=1;i<=N;i++){const f=i/N,th=A+((W2||PL)?amp*Math.sin(f*Math.PI*1.4-ph)*f:-amp*f*f);x+=Math.cos(th)*L/N;y+=Math.sin(th)*L/N;pts.push([x,y]);}
   return pts;
 }
 function omaeStep(b,dt){
   if(!b.alive)return;
   {const now=performance.now()/1000;b.omLegAng=(b.omLegAng||0)+dt*5.5;b.omLegHit=b.omLegHit||{};for(const k in b.omLegHit)b.omLegHit[k]-=dt;
    // 발로 주변을 빙빙 돌며 스치는 적 공격
-   for(let k=0;k<3;k++){if(b.omWhip&&b.omWhip.k===k)continue;const P=omLegPts(b,k,now),f=P[P.length-1];
+   for(let k=0;k<3;k++){if(b.omWhip&&b.omWhip.k===k)continue;if(k===0&&b.omPluck)continue;const P=omLegPts(b,k,now),f=P[P.length-1];
      for(const o of omFoes(b)){const key=o.id+'_'+k;if((b.omLegHit[key]||0)>0)continue;if(Math.hypot(o.x-f[0],o.y-f[1])<o.r+9){b.omLegHit[key]=.6;
        if(k===0){hurt(o,3);o.slowT=Math.max(o.slowT||0,.6);burst(f[0],f[1],'#f2d36b',5,160);}
        else if(k===1){hurt(o,2);b.hp=Math.min(b.maxHp||300,b.hp+1);burst(f[0],f[1],'#6b3fa0',5,160);}
        else{hurt(o,3);const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;o.vx+=dx/d*160;o.vy+=dy/d*160;burst(f[0],f[1],'#dfe8ee',5,200);}}}}
+   if((b.omFollowCd||0)>0)b.omFollowCd-=dt;
+   // 벼 다리: 땅에서 벼를 뽑아 던짐
+   if(b.omPluck){const PL=b.omPluck;PL.t+=dt;
+     if(PL.t>=PL.dur*.55&&!PL.thrown){PL.thrown=true;const P=omLegPts(b,0,now),f=P[P.length-1],T=PL.T&&PL.T.alive?PL.T:omNearest(b);
+       if(T){const a=Math.atan2(T.y-f[1],T.x-f[0]);omRiceThrows.push({x:f[0],y:f[1],vx:Math.cos(a)*520,vy:Math.sin(a)*520,team:b.team,src:b,life:1.3,rot:0});}
+       for(let i=0;i<8;i++){const a=Math.random()*6.283;parts.push({x:f[0],y:f[1],vx:Math.cos(a)*90,vy:Math.sin(a)*90-40,life:.5,col:i%2?'#6b4a2a':'#8a6a44'});}}
+     if(PL.t>=PL.dur)b.omPluck=null;}
+   else{b.omRiceCd=(b.omRiceCd===undefined?1.2:b.omRiceCd)-dt;
+     if(b.omRiceCd<=0&&!(b.stun>0)&&!b.omUlt){const T=omNearest(b);if(T&&Math.hypot(T.x-b.x,T.y-b.y)<b.r+T.r+340){b.omRiceCd=2.6;b.omPluck={t:0,dur:.55,T,A:Math.atan2(T.y-b.y,T.x-b.x)+Math.PI*.75,thrown:false};}}}
    // 채찍 발차기
    if(b.omWhip){const Wp=b.omWhip;Wp.t+=dt;const u=Wp.t/Wp.dur;
      if(u>=.5&&!Wp.hit){Wp.hit=true;const P=omLegPts(b,Wp.k,now),f=P[P.length-1];impactRing(f[0],f[1],'#ffffff',4,34,.25);burst(f[0],f[1],'#e9eef2',10,260);shk=Math.max(shk,.18);
@@ -4600,15 +4611,17 @@ function omaeStep(b,dt){
            for(let i=0;i<6;i++){const a=i*1.047+Math.random()*.4,r=o.r+4+Math.random()*10;omSprouts.push({x:o.x+Math.cos(a)*r,y:o.y+Math.sin(a)*r,a:-Math.PI/2+(Math.random()-.5)*.7,h:16+Math.random()*14,t:0,life:1.3,d:Math.random()*.1});}}
          else if(Wp.k===1){hurt(o,8);const hl=6;b.hp=Math.min(b.maxHp||300,b.hp+hl);fl.push({x:b.x,y:b.y-b.r-10,life:.8,t:'+'+hl,col:'#4ade80'});
            for(let i=0;i<8;i++)omSmoke.push({x:o.x,y:o.y,vx:(b.x-o.x)*1.6+(Math.random()-.5)*80,vy:(b.y-o.y)*1.6+(Math.random()-.5)*80,r:5+Math.random()*6,t:0,life:.5,dark:1});}
-         else{hurt(o,11);o.vx+=dx/d*520;o.vy+=dy/d*520;o.kbT=.9;o.kbWb=o.wb||0;impactRing(o.x,o.y,'#e6f2f8',o.r*.5,o.r*3,.3);
+         else{hurt(o,7);o.vx+=dx/d*420;o.vy+=dy/d*420;o.kbT=.7;o.kbWb=o.wb||0;impactRing(o.x,o.y,'#e6f2f8',o.r*.5,o.r*3,.3);
            for(let i=-1;i<=1;i++){const a=Math.atan2(dy,dx)+i*.25;parts.push({x:o.x,y:o.y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,life:.35,col:'#ffffff'});}}}}}
      if(u>=1)b.omWhip=null;}
    else{b.omWhipCd=(b.omWhipCd||1)-dt;
      if(b.omWhipCd<=0&&!(b.stun>0)&&!b.omUlt){const T=omNearest(b);if(T){const d=Math.hypot(T.x-b.x,T.y-b.y);
-       if(d<b.r+T.r+OM_WHIP_R){b.omWhipCd=OM_WHIP_CD;b.omWhipN=(b.omWhipN||0)+1;b.omWhip={t:0,dur:.42,k:b.omWhipN%3,A:Math.atan2(T.y-b.y,T.x-b.x),reach:Math.max(0,d-OM_LEG_L-b.r*.7),hit:false};}}}}}
+       if(d<b.r+T.r+OM_WHIP_R){b.omWhipCd=OM_WHIP_CD;b.omWhip={t:0,dur:.42,k:1,A:Math.atan2(T.y-b.y,T.x-b.x),reach:Math.max(0,d-OM_LEG_L-b.r*.7),hit:false};}}}}}
   // 긴 팔 찌르기 진행
   if(b.omArms){for(const a of b.omArms){a.t+=dt;if(!a.hit&&a.t>=a.dur*.5&&a.T&&a.T.alive){a.hit=true;
-        if(Math.hypot(a.T.x-b.x,a.T.y-b.y)<b.r+a.T.r+(a.reach||OM_POKE_R)+40){hurt(a.T,a.dmg);if(a.stun)a.T.stun=Math.max(a.T.stun||0,a.stun);burst(a.T.x,a.T.y,'#e9dcc8',6,200);
+        if(Math.hypot(a.T.x-b.x,a.T.y-b.y)<b.r+a.T.r+(a.reach||OM_POKE_R)+40){hurt(a.T,a.dmg);
+          // 주먹이 맞으면 채찍 다리가 곧바로 추가타
+          if(!b.omUlt&&!b.omWhip&&!((b.omFollowCd||0)>0)&&a.T.alive){const dd=Math.hypot(a.T.x-b.x,a.T.y-b.y);b.omFollowCd=.5;b.omWhip={t:0,dur:.32,k:2,A:Math.atan2(a.T.y-b.y,a.T.x-b.x),reach:Math.max(0,dd-OM_LEG_L-b.r*.7),hit:false};}if(a.stun)a.T.stun=Math.max(a.T.stun||0,a.stun);burst(a.T.x,a.T.y,'#e9dcc8',6,200);
           if(a.kb){const dx=a.T.x-b.x,dy=a.T.y-b.y,d=Math.hypot(dx,dy)||1;a.T.vx+=dx/d*a.kb;a.T.vy+=dy/d*a.kb;}}}}
     b.omArms=b.omArms.filter(a=>a.t<a.dur);}
   if(b.omUlt){
@@ -4641,6 +4654,11 @@ function omaeGlobalStep(dt){
   omShuri=omShuri.filter(q=>q.life>0);
   for(const p of omSmoke){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;}omSmoke=omSmoke.filter(p=>p.t<p.life);
   for(const s of omSprouts)s.t+=dt;omSprouts=omSprouts.filter(s=>s.t<s.life);
+  for(const q of omRiceThrows){q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=dt*14;q.life-=dt;if(q.x<0||q.x>W||q.y<0||q.y>H)q.life=0;
+    for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+11){const prev=curAtk;curAtk=q.src||curAtk;hurt(o,6);curAtk=prev;q.life=0;
+      o.omBind=1.2;o.stun=Math.max(o.stun||0,1.2);o.vx=o.vy=0;burst(o.x,o.y,'#f2d36b',12,220);impactRing(o.x,o.y,'#f2d36b',o.r*.5,o.r*2,.3);break;}}}
+  omRiceThrows=omRiceThrows.filter(q=>q.life>0);
+  for(const o of balls){if(o.omBind>0){o.omBind-=dt;if(o.alive){o.vx=0;o.vy=0;}}}
 }
 function omRiceEar(x,y,a,len,sc){ // 벼 이삭: 줄기 + 늘어진 낟알
   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle='#6f8f3a';ctx.lineWidth=1.6*sc;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(len*.6,0,len,len*.25);ctx.stroke();
@@ -4697,6 +4715,17 @@ function drawOmaeFx(){
       if(wh){const u=b.omWhip.t/b.omWhip.dur;if(u>.4&&u<.65){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(10,j*5);ctx.lineTo(22,j*9);ctx.stroke();}}}
       ctx.restore();}}
     for(const a of (b.omArms||[]))omDrawArm(b,a);}
+  for(const b of balls){if(b.skill!=='omae'||!b.omPluck||!b.alive)continue;const PL=b.omPluck;if(PL.thrown)continue;const P=omLegPts(b,0,now),f=P[P.length-1],gr=Math.min(1,PL.t/(PL.dur*.5));
+    ctx.save();ctx.fillStyle='rgba(90,60,30,.45)';ctx.beginPath();ctx.ellipse(f[0],f[1]+4,10,4,0,0,6.283);ctx.fill();ctx.strokeStyle='#7fae3e';ctx.lineWidth=2;ctx.lineCap='round';
+    for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(f[0]+j*3,f[1]);ctx.lineTo(f[0]+j*5,f[1]-16*gr);ctx.stroke();}omRiceEar(f[0]+5,f[1]-16*gr,-.8,10,.7);ctx.restore();}
+  for(const q of omRiceThrows){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);
+    ctx.strokeStyle='#7fae3e';ctx.lineWidth=2.2;ctx.lineCap='round';for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(-12,j*1.5);ctx.lineTo(10,j*3);ctx.stroke();}
+    ctx.fillStyle='rgba(110,80,45,.9)';ctx.beginPath();ctx.ellipse(-12,0,4.5,3.5,0,0,6.283);ctx.fill();
+    omRiceEar(8,-2,-.3,12,.8);omRiceEar(8,2,.3,12,.8);ctx.restore();}
+  for(const o of balls){if(!(o.omBind>0)||!o.alive)continue;const al=Math.min(1,o.omBind/.3);ctx.save();ctx.globalAlpha=al;ctx.strokeStyle='#e8c15a';ctx.lineWidth=2.4;ctx.lineCap='round';
+    for(let j=0;j<4;j++){const a=j*.8+.3;ctx.beginPath();ctx.moveTo(o.x+Math.cos(a)*o.r*1.15,o.y+Math.sin(a)*o.r*1.15);ctx.lineTo(o.x-Math.cos(a)*o.r*1.15,o.y-Math.sin(a)*o.r*1.15);ctx.stroke();}
+    ctx.strokeStyle='#7fae3e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(o.x,o.y,o.r+3,0,6.283);ctx.stroke();
+    for(let j=0;j<5;j++){const a=j*1.256+now;omRiceEar(o.x+Math.cos(a)*(o.r+3),o.y+Math.sin(a)*(o.r+3),a+1.2,9,.6);}ctx.restore();}
   for(const q of omShuri){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);
     for(let k=0;k<4;k++){ctx.save();ctx.rotate(k*Math.PI/2);omRiceEar(0,0,0,13,.8);ctx.restore();}
     ctx.fillStyle='#3a4a22';ctx.beginPath();ctx.arc(0,0,2.5,0,6.283);ctx.fill();ctx.restore();}
