@@ -146,14 +146,54 @@ button:active{transform:scale(.96)}
   // 전투 화면에서만 녹화 버튼 보이기, 전투를 벗어나면 자동 정지
   setInterval(()=>{let f=false;try{f=(mode==='fight');}catch(e){}const b=btn();if(!b)return;b.style.display=(f||rec)?'block':'none';if(!f&&rec)stop();},200);
   const btn=()=>document.getElementById('recBtn');
+  // 녹화 화면 위쪽에 체력바·게이지 카드를 화면 UI 그대로 읽어서 그림
+  function lastCol(str,def){const m=(str||'').match(/#[0-9a-f]{6}|#[0-9a-f]{3}\b|rgba?\([^)]*\)/gi);if(!m)return def;const c=m.filter(x=>!/rgba?\(\s*255\s*,\s*255\s*,\s*255\s*,\s*0?\.?\d*\)/.test(x)&&!/rgba\([^)]*,\s*0\)/.test(x));return c.length?c[c.length-1]:def;}
+  function rr(x,X,Y,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h);}
+  function hudLayout(Wd){const ui=document.getElementById('ui');const cards=ui?[...ui.children].filter(c=>c.classList.contains('card')):[];const n=cards.length;if(!n)return {h:0,cards,cols:1,ch:0};
+    const cols=Math.min(n,n<=2?2:n<=4?4:n<=6?3:4),rows=Math.ceil(n/cols);
+    let maxG=0;for(const c of cards)maxG=Math.max(maxG,c.querySelectorAll('.gb').length);
+    const ch=34+maxG*14;return {h:rows*(ch+6)+6,cards,cols,ch};}
+  function drawHud(x,L,Wd,cs){
+    const css=getComputedStyle(document.documentElement);const cardBg=(css.getPropertyValue('--card')||'#fffdf8').trim(),line=(css.getPropertyValue('--line')||'#d8d3c6').trim(),pg=(css.getPropertyValue('--bg')||'#f4f2ec').trim(),fg=getComputedStyle(document.body).color||'#222';
+    x.fillStyle=pg;x.fillRect(0,0,Wd,L.h);
+    const gap=6,cw=(Wd-gap*(L.cols+1))/L.cols;
+    L.cards.forEach((c,i)=>{const X=gap+(i%L.cols)*(cw+gap),Y=gap+Math.floor(i/L.cols)*(L.ch+gap);
+      x.save();if(c.classList.contains('dead'))x.globalAlpha=.4;
+      x.fillStyle=cardBg;rr(x,X,Y,cw,L.ch,9);x.fill();x.strokeStyle=line;x.lineWidth=1.2;x.stroke();
+      const dot=c.querySelector('.top i'),pp=c.querySelector('u.pp'),nm=c.querySelector('.bname');
+      let tx=X+8;const ty=Y+12;
+      if(dot){x.fillStyle=lastCol(dot.style.background,'#888');x.beginPath();x.arc(tx+4,ty,4,0,6.283);x.fill();tx+=12;}
+      if(pp){const t=pp.textContent;x.font='800 10px system-ui,sans-serif';const w=x.measureText(t).width+8;x.fillStyle=lastCol(getComputedStyle(pp).backgroundColor,'#2e86e4');rr(x,tx,ty-7,w,14,4);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.fillText(t,tx+4,ty+.5);tx+=w+5;}
+      if(nm){x.font='700 12px system-ui,sans-serif';x.fillStyle=fg;x.textBaseline='middle';let t=nm.textContent;while(t.length>1&&x.measureText(t).width>X+cw-8-tx)t=t.slice(0,-1);x.fillText(t,tx,ty+.5);}
+      let y=Y+21;
+      const hb=c.querySelector('.hpb:not(.sb)');
+      if(hb){const f=hb.querySelector('.hpf'),em=hb.querySelector('em'),bw=cw-16,p=Math.max(0,Math.min(100,parseFloat(f.style.width)||0))/100;
+        x.fillStyle='rgba(128,128,128,.25)';rr(x,X+8,y,bw,11,5.5);x.fill();
+        x.fillStyle=lastCol(f.style.background,'#3fb950');x.save();rr(x,X+8,y,bw,11,5.5);x.clip();x.fillRect(X+8,y,bw*p,11);
+        const sb=c.querySelector('.sb');if(sb&&sb.style.visibility==='visible'){const sp=Math.min(100,parseFloat(sb.querySelector('.sf').style.width)||0)/100;x.fillStyle='rgba(255,143,216,.85)';x.fillRect(X+8,y,bw*sp,4);}
+        x.restore();
+        if(em){x.font='800 9px system-ui,sans-serif';x.textAlign='center';x.lineWidth=2.5;x.strokeStyle='rgba(0,0,0,.55)';x.strokeText(em.textContent,X+8+bw/2,y+6);x.fillStyle='#fff';x.fillText(em.textContent,X+8+bw/2,y+6);x.textAlign='left';}
+        y+=15;}
+      for(const gb of c.querySelectorAll('.gb')){const f=gb.querySelector('.gf'),lb=gb.previousElementSibling,bw=cw-16;
+        let lx=X+8;if(lb&&lb.classList.contains('ul')){x.font='600 8px system-ui,sans-serif';x.fillStyle=fg;x.globalAlpha*=.75;x.textBaseline='middle';x.fillText(lb.textContent,lx,y+3);x.globalAlpha/=.75;lx+=x.measureText(lb.textContent).width+5;}
+        const w=X+8+bw-lx,p=Math.max(0,Math.min(100,parseFloat(f.style.width)||0))/100,gs=getComputedStyle(f);
+        x.fillStyle='rgba(128,128,128,.25)';rr(x,lx,y,w,6,3);x.fill();
+        x.fillStyle=lastCol(gs.backgroundImage,lastCol(gs.backgroundColor,'#ffd84a'));x.save();rr(x,lx,y,w,6,3);x.clip();x.fillRect(lx,y,w*p,6);x.restore();
+        y+=14;}
+      x.restore();});
+  }
   function pickType(){const L=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];for(const t of L){try{if(MediaRecorder.isTypeSupported(t))return t;}catch(e){}}return '';}
   function start(){
     const cvs=document.getElementById('c');if(!cvs.captureStream||typeof MediaRecorder==='undefined'){alert('이 브라우저는 녹화를 지원하지 않아요');return;}
     // 캔버스는 배경이 투명이라 녹화용 캔버스에 배경색을 깔고 매 프레임 게임 화면을 겹쳐 그림
-    let rc=document.getElementById('recCv');if(!rc){rc=document.createElement('canvas');rc.id='recCv';rc.style.cssText='position:fixed;left:-10000px;top:0;width:10px;height:10px;pointer-events:none';document.body.appendChild(rc);}rc.width=cvs.width;rc.height=cvs.height;const rx=rc.getContext('2d');
+    let rc=document.getElementById('recCv');if(!rc){rc=document.createElement('canvas');rc.id='recCv';rc.style.cssText='position:fixed;left:-10000px;top:0;width:10px;height:10px;pointer-events:none';document.body.appendChild(rc);}const rx=rc.getContext('2d');
     const bg=getComputedStyle(cvs).backgroundColor||'#fff';
     try{if(typeof AC!=='undefined'&&AC&&AC.state!=='running')AC.resume();}catch(e){}
-    const paint=()=>{if(rc.width!==cvs.width||rc.height!==cvs.height){rc.width=cvs.width;rc.height=cvs.height;}rx.fillStyle=(bg&&bg!=='rgba(0, 0, 0, 0)')?bg:'#fffdf8';rx.fillRect(0,0,rc.width,rc.height);rx.drawImage(cvs,0,0);};
+    // 녹화 화면 크기는 시작할 때 고정(위: 체력 카드 / 아래: 경기 화면)
+    let HL=hudLayout(cvs.width);const HUDH=Math.ceil(HL.h/2)*2,GW=cvs.width,GH=cvs.height;rc.width=GW;rc.height=GH+HUDH;let hudT=0;
+    const paint=()=>{const nw=performance.now();if(nw-hudT>500){hudT=nw;const L2=hudLayout(GW);L2.h=HUDH;HL=L2;}
+      if(HUDH)drawHud(rx,HL,GW);
+      rx.fillStyle=(bg&&bg!=='rgba(0, 0, 0, 0)')?bg:'#fffdf8';rx.fillRect(0,HUDH,GW,GH);rx.drawImage(cvs,0,HUDH,GW,GH);};
     paint();
     // 프레임을 직접 찍어 보냄(30fps): 재생 속도가 실제 시간과 맞고 시작 화면도 바로 들어감
     let st=rc.captureStream(0),vt=st.getVideoTracks()[0];const manual=!!(vt&&vt.requestFrame);
