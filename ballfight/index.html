@@ -8490,8 +8490,8 @@ function stepGreenThrows(b,dt){
       if(u>=1){
         t.done=true;t.removeAt=now+150;
         if(t.kind==='egg'){
-          b.hp=b.maxHp||300; // 그린 회복: 체력을 최대치까지
-          fl.push({x:b.x,y:b.y-b.r-10,life:.8,t:'최대',col:'#4ade80'});
+          b.hp=Math.min(b.maxHp||300,b.hp+30); // 그린 회복 30
+          fl.push({x:b.x,y:b.y-b.r-10,life:.8,t:'+30',col:'#4ade80'});
           burst(b.x,b.y,'#9ef08a',10,160);
         }else{
           for(const o of balls){
