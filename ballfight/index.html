@@ -4588,7 +4588,7 @@ function omLegPts(b,k,now){ // 다리 관절 좌표: 평소엔 몸 주위를 빙
   const PL=k===0&&b.omPluck?b.omPluck:null;
   if(PL){const u=Math.min(1,PL.t/PL.dur);A=PL.A;L=OM_LEG_L*(.7+.5*Math.sin(u*Math.PI));amp=.35;ph=u*5;}
   else if(W2){const u=Math.min(1,W2.t/W2.dur),e=Math.sin(u*Math.PI);A=W2.A;L=OM_LEG_L+W2.reach*e;amp=.9*(1-e*.85);ph=u*9;}
-  else{const g=(b.omLegs&&b.omLegs[k])||{a:k*2.0944,f:5+k,p:k*2,s:1};A=g.a;L=OM_LEG_L*(.82+.22*Math.sin(now*g.f*.37+g.p));amp=.6;ph=now*g.f+g.p;}
+  else{const g=(b.omLegs&&b.omLegs[k])||{a:k*2.0944,f:5+k,p:k*2,s:1};A=g.a;L=OM_LEG_L*(.95+.05*Math.sin(now*.8+g.p));amp=.16;ph=now*1.2+g.p;}
   let x=b.x+Math.cos(A)*b.r*.7,y=b.y+Math.sin(A)*b.r*.7;pts.push([x,y]);
   for(let i=1;i<=N;i++){const f=i/N,th=A+((W2||PL)?amp*Math.sin(f*Math.PI*1.4-ph)*f:amp*Math.sin(f*Math.PI*1.6-ph)*f);x+=Math.cos(th)*L/N;y+=Math.sin(th)*L/N;pts.push([x,y]);}
   return pts;
@@ -4597,10 +4597,10 @@ function omaeStep(b,dt){
   if(!b.alive)return;
   {const now=performance.now()/1000;
    if(!b.omLegs)b.omLegs=[0,1,2].map(k=>({a:k*2.0944+Math.random()*.5,v:(Math.random()-.5)*4,tg:k*2.0944,tt:0,f:4+Math.random()*3,p:Math.random()*6}));
-   for(let k=0;k<3;k++){const g=b.omLegs[k];g.tt-=dt;if(g.tt<=0){g.tt=.5+Math.random()*1.3;g.tg=g.a+(Math.random()-.5)*4.5;g.f=3.5+Math.random()*4;}
-     let d=g.tg-g.a;g.v+=d*dt*6-g.v*dt*2.2+(Math.random()-.5)*dt*14;
+   for(let k=0;k<3;k++){const g=b.omLegs[k];g.tt-=dt;if(g.tt<=0){g.tt=1+Math.random()*1.5;g.tg=g.a+(Math.random()-.5)*3;g.f=3.5+Math.random()*4;}
+     let d=g.tg-g.a;g.v+=d*dt*4-g.v*dt*3;
      for(let j=0;j<3;j++){if(j===k)continue;let q=b.omLegs[j].a-g.a;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)<1.3)g.v-=Math.sign(q||1)*(1.3-Math.abs(q))*dt*14;}
-     g.v=Math.max(-6,Math.min(6,g.v));g.a+=g.v*dt;}
+     g.v=Math.max(-4,Math.min(4,g.v));g.a+=g.v*dt;}
    b.omLegAng=b.omLegs[0].a;b.omLegHit=b.omLegHit||{};for(const k in b.omLegHit)b.omLegHit[k]-=dt;
    // 발로 주변을 빙빙 돌며 스치는 적 공격
    for(let k=0;k<3;k++){if(b.omWhip&&b.omWhip.k===k)continue;if(k===0&&b.omPluck)continue;const P=omLegPts(b,k,now),f=P[P.length-1];
