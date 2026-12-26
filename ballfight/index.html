@@ -8172,10 +8172,11 @@ function flowerStep(b,dt){
       }
     }else if(cs.phase==='sapp'||cs.phase==='sbar'){
       const T=cs.sT;b.vx=0;b.vy=0;
-      if(!T||!T.alive){for(const f of cs.sTexts)f.life=Math.min(f.life,.6);b.fcs=null;b.ft=FLOWER_CD;}
+      if(!T||!T.alive){for(const f of (cs.sTexts||[]))f.life=Math.min(f.life,1.2);b.fcs=null;b.ft=FLOWER_CD;}
       else if(cs.phase==='sapp'){
         const u=Math.min(1,(now-cs.t1)/180);b.x=cs.sx+(cs.ex-cs.sx)*u;b.y=cs.sy+(cs.ey-cs.sy)*u;b.ghostT=.15;
         (b.ftrail=b.ftrail||[]).push({x:b.x,y:b.y,t:now,img:cs.poseImg});
+        (cs.clones=cs.clones||[]);if(!cs.lastClone||now-cs.lastClone>60){cs.lastClone=now;cs.clones.push({x0:b.x,y0:b.y,x1:b.x,y1:b.y,t0:now,dur:350,img:cs.poseImg,sc:1.15});}
         if(u>=1){cs.phase='sbar';cs.t1=now;cs.gx=T.x;cs.gy=T.y;cs.nextHit=0;}
       }else{
         // 붙잡은 적을 제자리에 묶어두고 사방에서 자로나를 퍼부음
@@ -8187,13 +8188,15 @@ function flowerStep(b,dt){
           cs.dsx=T.x+Math.cos(a)*R;cs.dsy=T.y+Math.sin(a)*R;cs.dex=T.x-Math.cos(a)*R;cs.dey=T.y-Math.sin(a)*R;cs.dt0=now;
           cs.poseImg=flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg;
           specialJaronaHit=true;hurt(T,5);specialJaronaHit=false;
-          const f={x:T.x+(Math.random()-.5)*70,y:T.y-T.r-10+(Math.random()-.5)*50,life:99,t:'999',col:'#ffe34d'};fl.push(f);cs.sTexts.push(f);
+          (cs.clones=cs.clones||[]);
+          for(let q=0;q<3;q++){const a2=Math.random()*6.283,R2=T.r+b.r+50+Math.random()*30;cs.clones.push({x0:T.x+Math.cos(a2)*R2,y0:T.y+Math.sin(a2)*R2,x1:T.x-Math.cos(a2)*R2,y1:T.y-Math.sin(a2)*R2,t0:now+q*30,dur:150,img:flowerDashPoseForCombo(flowerPickCombo())||cs.poseImg,sc:1});}
+          for(let q=0;q<3;q++){const n=cs.sTexts.length,col=n%5,row=Math.floor(n/5);const f={x:T.x-48+col*24+(Math.random()-.5)*8,y:T.y-T.r-6-row*11+((col%2)*5)+(Math.random()-.5)*4,life:99,t:'999',col:'#ffe34d',stay:true};fl.push(f);cs.sTexts.push(f);}
           burst(T.x,T.y,'#5fc8ff',10,220);playFlowerJaronaRate(1.3+Math.random()*.4);
         }
         const u=Math.min(1,(now-(cs.dt0||now))/100);b.x=cs.dsx+(cs.dex-cs.dsx)*u;b.y=cs.dsy+(cs.dey-cs.dsy)*u;b.ghostT=.15;
         (b.ftrail=b.ftrail||[]).push({x:b.x,y:b.y,t:now,img:cs.poseImg});
         if(cs.hits>=10&&el>=cs.nextHit+.15){
-          for(const f of cs.sTexts)f.life=.6; // 끝나면 그제야 999들이 사라짐
+          for(const f of cs.sTexts)f.life=1.2; // 끝나고 잠시 더미로 남았다가 사라짐
           const d2=Math.hypot(T.x-b.x,T.y-b.y)||1;T.vx=(T.x-b.x)/d2*520;T.vy=(T.y-b.y)/d2*520;
           b.x=Math.max(b.r,Math.min(W-b.r,b.x));b.y=Math.max(b.r,Math.min(H-b.r,b.y));
           b.fcs=null;b.ft=FLOWER_CD;const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;
@@ -8949,7 +8952,17 @@ function draw(){
         ctx.imageSmoothingEnabled=false;ctx.shadowColor='#ffffff';ctx.shadowBlur=14+p*20;
         const jit=p*2.5;ctx.drawImage(fr,b.x-dw/2+(Math.random()-.5)*jit,b.y-dh/2+(Math.random()-.5)*jit,dw,dh);ctx.restore();
       }
+      if(b.fcs&&b.fcs.clones&&b.fcs.clones.length){
+        const nowC=performance.now();b.fcs.clones=b.fcs.clones.filter(c=>nowC-c.t0<c.dur+120);
+        for(const c of b.fcs.clones){if(nowC<c.t0||!c.img)continue;const u=Math.min(1,(nowC-c.t0)/c.dur),x=c.x0+(c.x1-c.x0)*u,y=c.y0+(c.y1-c.y0)*u,a=u<1?.85:Math.max(0,1-(nowC-c.t0-c.dur)/120);
+          const img=blueTintOf(c.img),iw=(c.img.naturalWidth||58)*(b.r*4.2)/114*c.sc,ih=(c.img.naturalHeight||96)*(b.r*4.2)/114*c.sc;
+          ctx.save();ctx.globalAlpha=a;ctx.imageSmoothingEnabled=false;if(c.x1<c.x0){ctx.translate(x,0);ctx.scale(-1,1);ctx.translate(-x,0);}ctx.drawImage(img,x-iw/2,y-ih/2,iw,ih);ctx.restore();}
+      }
       if(b.fcs&&b.fcs.special&&b.fcs.phase==='wind'){
+        { // 기 모으는 동안 몸 뒤로 파란 실루엣이 일렁임
+          const img0=(b.animFrames&&b.animFrames[0])||b.img,img=blueTintOf(img0),iw=(img0.naturalWidth||58)*(b.r*4.2)/114,ih=(img0.naturalHeight||96)*(b.r*4.2)/114;
+          for(let k=0;k<3;k++){ctx.save();ctx.globalAlpha=.35+.25*Math.sin(performance.now()/60+k*2);ctx.imageSmoothingEnabled=false;ctx.drawImage(img,b.x-iw/2*1.08+(Math.random()-.5)*10,b.y-ih/2*1.08+(Math.random()-.5)*10,iw*1.08,ih*1.08);ctx.restore();}
+        }
         const p=Math.min(1,(performance.now()-b.fcs.t0)/1000),tt=performance.now()/1000;ctx.save();
         const R=b.r*(3.4-p*1.6),gr=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,R);gr.addColorStop(0,'rgba(200,235,255,'+(.3+p*.4)+')');gr.addColorStop(.5,'rgba(60,150,255,'+(.25+p*.3)+')');gr.addColorStop(1,'rgba(60,150,255,0)');
         ctx.fillStyle=gr;ctx.beginPath();ctx.arc(b.x,b.y,R,0,6.283);ctx.fill();
