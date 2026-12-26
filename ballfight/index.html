@@ -1654,7 +1654,7 @@ function hurt(b,d){
   }
   dpsRecord(b,d);b.hp-=d;b.flash=.15;
   { const fw=typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk!==b; // 플라워리 공격은 숫자만 999로 표시(실제 피해는 그대로)
-    fl.push({x:b.x,y:b.y-b.r,life:.8,t:fw?'-999':'-'+(+d.toFixed(1)),col:'#ff5a4a'}); }
+    fl.push({x:b.x,y:b.y-b.r,life:.8,t:fw?'999':'-'+(+d.toFixed(1)),col:fw?'#ffe34d':'#ff5a4a'}); }
   { // 색종이(파티클) 튀는 양/속도를 대미지에 비례하게: 약공격은 적게 조용히, 강공격(필살기급)은 크고 화려하게
     const bn=Math.max(1,Math.min(9,Math.round(d*.18))),bsp=Math.max(70,Math.min(170,60+d*2));
     burst(b.x,b.y,b.c,bn,bsp);
