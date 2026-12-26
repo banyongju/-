@@ -345,7 +345,7 @@ function omegaBombStep(dt){
       k.boom=true;const prev=curAtk;curAtk=k.src||curAtk;
       for(const o of balls){if(!o.alive||o.team===k.team||air(o))continue;const d=Math.hypot(o.x-k.x,o.y-k.y)||1;if(d<k.r+o.r){hurt(o,5);o.vx+=(o.x-k.x)/d*220;o.vy+=(o.y-k.y)/d*220;}}
       curAtk=prev;shk=Math.max(shk,.14);
-      for(let i=0;i<10;i++){const a=Math.random()*6.283,sp2=120+Math.random()*260;parts.push({x:k.x,y:k.y,vx:Math.cos(a)*sp2,vy:Math.sin(a)*sp2,life:.4,col:i%3===0?'#ffffff':(i%2?'#ffa0f0':'#b4dcff')});}
+      for(let i=0;i<10;i++){const a=Math.random()*6.283,sp2=120+Math.random()*260;parts.push({x:k.x,y:k.y,vx:Math.cos(a)*sp2,vy:Math.sin(a)*sp2,life:.4,col:i%3===0?'#ffffff':'hsl('+(((k.hue||0)+i*40)%360)+',100%,65%)'});}
     }
   }
   omegaBombs=omegaBombs.filter(k=>k.t<.45);
@@ -354,13 +354,13 @@ function drawOmegaBombs(){
   for(const k of omegaBombs){
     ctx.save();
     if(k.t<0){ // 터지기 전: 깜빡이는 작은 빛 구슬
-      const bl=.5+.5*Math.sin(k.t*60);ctx.globalAlpha=.6+bl*.4;ctx.fillStyle=bl>.5?'#ffffff':'#ffa0f0';ctx.beginPath();ctx.arc(k.x,k.y,5+bl*3,0,6.283);ctx.fill();
+      const bl=.5+.5*Math.sin(k.t*60),hu=k.hue||0;ctx.globalAlpha=.6+bl*.4;ctx.fillStyle=bl>.5?'#ffffff':'hsl('+hu+',100%,70%)';ctx.beginPath();ctx.arc(k.x,k.y,5+bl*3,0,6.283);ctx.fill();
     }else{
-      const u=k.t/.45,R=k.r*(.35+u*.9);
+      const u=k.t/.45,R=k.r*(.35+u*.9),hu=k.hue||0,c1='hsl('+hu+',100%,62%)',c2='hsl('+((hu+140)%360)+',100%,60%)',c3='hsl('+((hu+60)%360)+',100%,85%)';
       ctx.globalAlpha=1-u;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(k.x,k.y,R*(1-u*.6),0,6.283);ctx.fill();
-      ctx.lineWidth=6*(1-u)+2;ctx.strokeStyle='#ff5ad8';ctx.beginPath();ctx.arc(k.x,k.y,R*1.15,0,6.283);ctx.stroke();
-      ctx.lineWidth=4*(1-u)+1.5;ctx.strokeStyle='#5a6bff';ctx.beginPath();ctx.ellipse(k.x,k.y,R*1.4,R*.55,k.seed,0,6.283);ctx.stroke();
-      ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.5;for(let i=0;i<14;i++){const a=i/14*6.283+k.seed,r0=R*1.05,r1=R*(1.3+((i*37)%10)/20);ctx.beginPath();ctx.moveTo(k.x+Math.cos(a)*r0,k.y+Math.sin(a)*r0);ctx.lineTo(k.x+Math.cos(a)*r1,k.y+Math.sin(a)*r1);ctx.stroke();}
+      ctx.lineWidth=6*(1-u)+2;ctx.strokeStyle=c1;ctx.beginPath();ctx.arc(k.x,k.y,R*1.15,0,6.283);ctx.stroke();
+      ctx.lineWidth=4*(1-u)+1.5;ctx.strokeStyle=c2;ctx.beginPath();ctx.ellipse(k.x,k.y,R*1.4,R*.55,k.seed,0,6.283);ctx.stroke();
+      ctx.strokeStyle=c3;ctx.lineWidth=1.5;for(let i=0;i<14;i++){const a=i/14*6.283+k.seed,r0=R*1.05,r1=R*(1.3+((i*37)%10)/20);ctx.beginPath();ctx.moveTo(k.x+Math.cos(a)*r0,k.y+Math.sin(a)*r0);ctx.lineTo(k.x+Math.cos(a)*r1,k.y+Math.sin(a)*r1);ctx.stroke();}
     }
     ctx.restore();
   }
@@ -8159,10 +8159,9 @@ function flowerStep(b,dt){
       b.x=cs.rx;b.y=cs.ry;
       const onScreen=cs.rx>-40&&cs.rx<W+40;
       // 뒤에 폭탄을 깔아서 퍼퍼퍼펑 연달아 터지게
-      // 달리는 동안 맵 전체 곳곳에 빛 구슬이 깔리고 퍼퍼퍼펑 연달아 터짐
-      if(!cs.bombsLaid){cs.bombsLaid=true;
-        const n=26;for(let i=0;i<n;i++){const gx=(i%6+.5)/6,gy=(Math.floor(i/6)+.5)/Math.ceil(n/6);
-          omegaBombs.push({x:Math.max(20,Math.min(W-20,gx*W+(Math.random()-.5)*W/6)),y:Math.max(20,Math.min(H-20,gy*H+(Math.random()-.5)*H/5)),t:-(.35+i/n*1.1+Math.random()*.12),team:b.team,src:b,r:40+Math.random()*22,seed:Math.random()*9});}}
+      // 지나간 길을 따라 여러 색 폭탄이 퍼퍼퍼펑 연달아 터짐
+      cs.bombD+=step;
+      while(cs.bombD>=55){cs.bombD-=55;if(onScreen)omegaBombs.push({x:cs.rx-cs.dir*20,y:cs.ry+(Math.random()-.5)*40,t:-(.18+Math.random()*.08),team:b.team,src:b,r:38+Math.random()*18,seed:Math.random()*9,hue:Math.floor(Math.random()*360)});}
       if(onScreen){
         (b.ftrail=b.ftrail||[]).push({x:cs.rx,y:cs.ry,t:now,img:null,om:true,ang:cs.dir>0?0:Math.PI});
         for(const o of balls){if(!o.alive||o.team===b.team||cs.hit[o.id])continue;if(Math.hypot(o.x-cs.rx,o.y-cs.ry)<b.r*.8+o.r){cs.hit[o.id]=1;hurt(o,10);o.vx+=cs.dir*380;o.vy+=(Math.random()-.5)*200;o.stun=Math.max(o.stun||0,.3);burst(o.x,o.y,'#ffa0f0',14,240);}}
