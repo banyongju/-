@@ -116,7 +116,7 @@ button:active{transform:scale(.96)}
 <button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
-#recBtn{position:fixed;top:10px;right:10px;z-index:9999;padding:6px 12px;border-radius:999px;border:0;background:#222;color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer;opacity:.85}
+#recBtn{display:none;position:fixed;top:10px;right:10px;z-index:9999;padding:6px 12px;border-radius:999px;border:0;background:#222;color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer;opacity:.85}
 #recBtn.on{background:#e02424;animation:recP 1s infinite}
 @keyframes recP{50%{opacity:.55}}
 #recBox{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
@@ -143,6 +143,8 @@ button:active{transform:scale(.96)}
   let rec=null,chunks=[],dest=null,url=null,t0=0,tick=null,DL,dlP=null;
   function getDL(){if(!dlP)dlP=(async()=>{try{if(window.claude&&window.claude.use){DL=await window.claude.use('downloads');}else DL=null;}catch(e){DL=null;}return DL;})();return dlP;}
   setTimeout(getDL,50);
+  // 전투 화면에서만 녹화 버튼 보이기, 전투를 벗어나면 자동 정지
+  setInterval(()=>{let f=false;try{f=(mode==='fight');}catch(e){}const b=btn();if(!b)return;b.style.display=(f||rec)?'block':'none';if(!f&&rec)stop();},200);
   const btn=()=>document.getElementById('recBtn');
   function pickType(){const L=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];for(const t of L){try{if(MediaRecorder.isTypeSupported(t))return t;}catch(e){}}return '';}
   function start(){
@@ -180,7 +182,7 @@ button:active{transform:scale(.96)}
   }
   window.addEventListener('DOMContentLoaded',()=>{});
   document.addEventListener('click',e=>{
-    if(e.target&&e.target.id==='recBtn'){if(rec)stop();else start();}
+    if(e.target&&e.target.id==='recBtn'){let f=false;try{f=(mode==='fight');}catch(e2){}if(rec)stop();else if(f)start();}
     else if(e.target&&e.target.id==='recClose'){const v=document.getElementById('recVid');v.pause();document.getElementById('recBox').style.display='none';}
     else if(e.target&&e.target.id==='recSave'&&url){
       e.preventDefault();const a=e.target,note=document.getElementById('recNote');
