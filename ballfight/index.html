@@ -724,16 +724,28 @@ function drawYellowMarks(){
     if(b.skill!=='flower'||!b.alive||!b.yellows||!b.yellows.length)continue;
     for(const y of b.yellows){
       if(y.sx==null)continue;
-      if(y.phase==='mark'&&y.target){
-        const T=y.target;
-        ctx.save();
-        if(T.alive&&yellowTargetImg&&yellowTargetImg.complete){
-          const tt=(now-y.t0)/1000,pulse=1+.12*Math.sin(tt*14);
-          const s=1.6*pulse,iw=yellowTargetImg.naturalWidth*s,ih=yellowTargetImg.naturalHeight*s;
-          ctx.shadowColor='#ffe34d';ctx.shadowBlur=10;
-          ctx.drawImage(yellowTargetImg,T.x-iw/2,T.y-ih/2,iw,ih);
-        }
+      if((y.phase==='mark'||y.phase==='fire')&&y.target&&y.cx!=null){
+        const tt=(now-y.t0)/1000,lock=Math.min(1,tt/1.1),R=48-lock*24,fire=y.phase==='fire';
+        ctx.save();ctx.translate(y.cx,y.cy);ctx.shadowColor='#ffe34d';ctx.shadowBlur=10;
+        ctx.strokeStyle=fire?'#ff5a3a':'rgba(255,227,77,'+(.6+lock*.4)+')';ctx.lineWidth=2.5+lock*1.5;
+        ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.stroke();
+        ctx.save();ctx.rotate(tt*3*(1-lock)+.785);
+        for(let i=0;i<4;i++){ctx.rotate(1.5708);ctx.beginPath();ctx.moveTo(R-8,0);ctx.lineTo(R+10,0);ctx.stroke();}
         ctx.restore();
+        ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,R*.45,0,6.283);ctx.stroke();
+        ctx.fillStyle=fire?'#ff5a3a':'#ffe34d';ctx.beginPath();ctx.arc(0,0,3,0,6.283);ctx.fill();
+        // 남은 발사 수 표시(점 3개)
+        if(fire){for(let i=0;i<3;i++){ctx.globalAlpha=i<y.shots?.25:1;ctx.beginPath();ctx.arc(-10+i*10,R+12,3,0,6.283);ctx.fill();}}
+        ctx.restore();
+        // 옐로우와 조준점을 잇는 가는 조준선
+        ctx.save();ctx.globalAlpha=.35+lock*.3;ctx.strokeStyle='#ffe34d';ctx.lineWidth=1;ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(y.sx,y.sy);ctx.lineTo(y.cx,y.cy);ctx.stroke();ctx.restore();
+      }
+      if(y.shotFx&&y.shotFx.length){
+        y.shotFx=y.shotFx.filter(f=>now-f.t0<220);
+        for(const f of y.shotFx){const a=1-(now-f.t0)/220;ctx.save();ctx.lineCap='round';ctx.shadowColor='#ffe34d';ctx.shadowBlur=14;
+          ctx.strokeStyle='rgba(255,227,77,'+a+')';ctx.lineWidth=(f.big?12:6)*a+1;ctx.beginPath();ctx.moveTo(y.sx,y.sy);ctx.lineTo(f.x,f.y);ctx.stroke();
+          ctx.strokeStyle='rgba(255,255,255,'+a+')';ctx.lineWidth=(f.big?4:2)*a+.5;ctx.beginPath();ctx.moveTo(y.sx,y.sy);ctx.lineTo(f.x,f.y);ctx.stroke();
+          ctx.globalAlpha=a;ctx.fillStyle='#fff6b0';ctx.beginPath();ctx.arc(f.x,f.y,(f.big?30:16)*(1.2-a),0,6.283);ctx.fill();ctx.restore();}
       }
       if(y.phase==='mark'&&y.flowerChain&&y.flowerChain.length){
         const tt=(now-y.t0)/1000,pulse=1+.12*Math.sin(tt*14);
@@ -896,15 +908,28 @@ function drawBlueFlowersAndChain(){
         ctx.restore();
       }
     }
+    if(b.bluePetals&&b.bluePetals.length){for(const p of b.bluePetals){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.shadowColor='#9a8ef0';ctx.shadowBlur=8;ctx.fillStyle='#b9b0ff';ctx.beginPath();ctx.ellipse(0,0,7,3.5,0,0,6.283);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(2,0,2.5,1.2,0,0,6.283);ctx.fill();ctx.restore();}}
     if(!b.blueFlowers||!b.blueFlowers.length)continue;
     for(const f of b.blueFlowers){
       if(!f.alive)continue;
+      if(f.phase==='seed'){ // 포물선으로 날아가는 씨앗
+        const u=Math.min(1,(now-f.t0)/450),x=f.sx+(f.x-f.sx)*u,y=f.sy+(f.y-f.sy)*u-Math.sin(u*Math.PI)*60;
+        ctx.save();ctx.fillStyle='#6a5acd';ctx.strokeStyle='#cfe6ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y,5,7,u*6,0,6.283);ctx.fill();ctx.stroke();ctx.restore();continue;
+      }
+      if(f.phase==='trap'){ // 덩굴 고리 + 남은 시간
+        const tt=(now-f.tt0)/1000,left=Math.max(0,1-tt/4);
+        ctx.save();ctx.strokeStyle='rgba(90,170,80,.75)';ctx.lineWidth=3;ctx.lineCap='round';
+        for(let k=0;k<6;k++){const a0=k/6*6.283+tt*.6;ctx.beginPath();for(let j=0;j<=10;j++){const u=j/10,a=a0+u*1.2,rr=62+Math.sin(u*9+tt*4+k)*5;const x=f.x+Math.cos(a)*rr,y=f.y+Math.sin(a)*rr;j?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
+        ctx.fillStyle='rgba(120,200,110,.12)';ctx.beginPath();ctx.arc(f.x,f.y,62,0,6.283);ctx.fill();
+        ctx.strokeStyle='rgba(185,176,255,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,24,-1.5708,-1.5708+left*6.283);ctx.stroke();
+        ctx.restore();
+      }
       const pts=f.split?f.frags.filter(fr=>fr.alive):[{x:f.x,y:f.y}];
       for(const p of pts){
         ctx.save();
         const pulse=1+.06*Math.sin(now/180+p.x);
         if(blueFlowerImg&&blueFlowerImg.complete){
-          const s=(f.split?.46:.75)*pulse,iw=blueFlowerImg.naturalWidth*s,ih=blueFlowerImg.naturalHeight*s;
+          const grow=f.phase==='bloom'?Math.min(1,(now-f.bt0)/450):1;const s=(f.split?.46:.75)*pulse*(.2+.8*grow),iw=blueFlowerImg.naturalWidth*s,ih=blueFlowerImg.naturalHeight*s;
           ctx.drawImage(blueFlowerImg,p.x-iw/2,p.y-ih/2,iw,ih);
         }else{
           ctx.fillStyle='#8aa8b8';ctx.beginPath();ctx.arc(p.x,p.y,f.split?10:18,0,6.283);ctx.fill();
@@ -8109,9 +8134,27 @@ function flowerStep(b,dt){
             y.phase='mark';y.target=null;y.flowerChain=buildFlowerChain(y.sx,y.sy,flowers);y.t0=now;
           }else{
             const T=nearest(b);
-            if(T){y.phase='mark';y.target=T;y.flowerChain=null;y.t0=now;}
+            if(T){y.phase='mark';y.target=T;y.flowerChain=null;y.t0=now;y.cx=T.x+(Math.random()-.5)*120;y.cy=T.y+(Math.random()-.5)*120;y.shots=0;}
             else y.cd=.3;
           }
+        }
+      }else if(y.phase==='mark'&&!y.flowerChain){
+        // 조준점이 목표를 살짝 늦게 따라감(빨리 움직이면 피할 수 있음)
+        const T=(y.target&&y.target.alive)?y.target:nearest(b);
+        if(T){y.target=T;const k=Math.min(1,dt*(2.2+((now-y.t0)/1000)*2));y.cx+=(T.x-y.cx)*k;y.cy+=(T.y-y.cy)*k;}
+        if((now-y.t0)/1000>=1.1){y.phase='fire';y.shots=0;y.fireT=0;}
+      }else if(y.phase==='fire'){
+        y.fireT-=dt;
+        const T=(y.target&&y.target.alive)?y.target:null;
+        if(T){const k=Math.min(1,dt*1.5);y.cx+=(T.x-y.cx)*k;y.cy+=(T.y-y.cy)*k;}
+        if(y.fireT<=0){
+          y.fireT=.17;const big=y.shots===2,R=big?34:22;
+          for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;if(Math.hypot(o.x-y.cx,o.y-y.cy)<o.r+R){hurt(o,big?12:6);burst(o.x,o.y,'#ffe34d',big?16:8,big?260:180);}}
+          for(const f of (b.blueFlowers||[])){if(f.alive&&f.phase==='trap'&&Math.hypot(f.x-y.cx,f.y-y.cy)<R+30)blueFlowerBurst(b,f,true);}
+          (y.shotFx=y.shotFx||[]).push({x:y.cx,y:y.cy,t0:now,big});
+          burst(y.cx,y.cy,'#fff6b0',big?14:6,big?220:140);if(big)shk=Math.max(shk,.15);sfx('hit');
+          y.shots++;
+          if(y.shots>=3){y.phase='flash';y.flashT0=now;y.beamEx=null;}
         }
       }else if(y.phase==='mark'){
         if((now-y.t0)/1000>=1.2){
@@ -8136,7 +8179,7 @@ function flowerStep(b,dt){
         if(now-y.chainT0>=90){
           const cur=y.flowerChain[y.chainIdx];
           if(cur){
-            popBlueFlowerTarget(cur);
+            popBlueFlowerTarget(cur,b);
             burst(cur.x,cur.y,'#ffe34d',10,170);
             burst8(cur.x,cur.y,'#9a8ef0',230);
             (b.flowerPopFx=b.flowerPopFx||[]).push({x:cur.x,y:cur.y,t0:now});
@@ -8148,7 +8191,7 @@ function flowerStep(b,dt){
           if(y.chainIdx>=y.flowerChain.length){y.phase='flash';y.flashT0=now;y.flowerChain=null;}
         }
       }else if(y.phase==='flash'){
-        if(now-y.flashT0>180){y.phase='idle';y.cd=y.wasFlowerChain?(5.5+Math.random()*2.5):(2.6+Math.random()*.6);y.wasFlowerChain=false;y.target=null;}
+        if(now-y.flashT0>180){y.phase='idle';y.cd=y.wasFlowerChain?(4.5+Math.random()*2):(2.4+Math.random()*.6);y.wasFlowerChain=false;y.target=null;}
       }
     }
   }
@@ -8189,13 +8232,15 @@ function flowerStep(b,dt){
       bl.flip=bl.bx<W/2;
       bl.spawnT=(bl.spawnT||0)-dt;
       if(bl.spawnT<=0){
-        bl.spawnT=1.6+Math.random()*1.0;
-        const ang0=Math.random()*6.283,dist0=70+Math.random()*50;
-        const fx=Math.max(30,Math.min(W-30,b.x+Math.cos(ang0)*dist0));
-        const fy=Math.max(30,Math.min(H-30,b.y+Math.sin(ang0)*dist0));
+        bl.spawnT=2.2+Math.random()*.8;
         (b.blueFlowers=b.blueFlowers||[]);
-        b.blueFlowers.push({x:fx,y:fy,t0:now,split:false,alive:true,frags:null});
-        0;
+        if(b.blueFlowers.filter(f=>f.alive).length<4){
+          const T=nearest(b);
+          // 적이 움직이는 방향을 살짝 앞질러 씨앗을 던짐
+          const tx=T?T.x+(T.vx||0)*.35+(Math.random()-.5)*50:b.x+(Math.random()-.5)*200,ty=T?T.y+(T.vy||0)*.35+(Math.random()-.5)*50:b.y+(Math.random()-.5)*200;
+          const fx=Math.max(30,Math.min(W-30,tx)),fy=Math.max(30,Math.min(H-30,ty));
+          b.blueFlowers.push({x:fx,y:fy,sx:bl.bx,sy:bl.by,t0:now,phase:'seed',split:false,alive:true,frags:null,team:b.team,tick:0,rooted:{}});
+        }
       }
     }
   }
@@ -8216,7 +8261,7 @@ function flowerStep(b,dt){
 function collectBlueFlowerTargets(b){
   const out=[];
   for(const f of (b.blueFlowers||[])){
-    if(!f.alive||f.split)continue; // only the original big flower, before it splits -- never the flown-out small fragments
+    if(!f.alive||f.split||f.phase!=='trap')continue; // only the original big flower, before it splits -- never the flown-out small fragments
     out.push({x:f.x,y:f.y,ref:f,frag:null});
   }
   return out;
@@ -8232,38 +8277,48 @@ function buildFlowerChain(sx,sy,flowers){
   }
   return chain;
 }
-function popBlueFlowerTarget(t){
+function popBlueFlowerTarget(t,b){
   if(t.frag){t.frag.alive=false;}
-  else if(t.ref){t.ref.alive=false;}
+  else if(t.ref){const ow=b||balls.find(x=>x.blueFlowers&&x.blueFlowers.includes(t.ref));if(ow)blueFlowerBurst(ow,t.ref,true);else t.ref.alive=false;}
+}
+function blueFlowerBurst(b,f,big){ // 꽃이 터지며 꽃잎 유도탄 발사
+  if(!f.alive)return;f.alive=false;
+  const n=big?8:6;(b.bluePetals=b.bluePetals||[]);
+  for(let k=0;k<n;k++){const a=k/n*6.283;b.bluePetals.push({x:f.x,y:f.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,t:0,team:b.team,dmg:big?4:3,rot:a});}
+  for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;if(Math.hypot(o.x-f.x,o.y-f.y)<(big?85:60)+o.r){hurt(o,big?8:4);burst(o.x,o.y,'#9a8ef0',8,180);}}
+  burst(f.x,f.y,'#9a8ef0',big?26:16,big?320:240);burst(f.x,f.y,'#cfe6ff',10,200);impactRing(f.x,f.y,'#b9b0ff',8,big?90:65,.3);
 }
 function stepBlueFlowers(b,dt){
-  if(!b.blueFlowers||!b.blueFlowers.length)return;
   const now=performance.now();
+  if(b.bluePetals&&b.bluePetals.length){
+    for(const p of b.bluePetals){
+      p.t+=dt;
+      let T=null,md=1e9;for(const o of balls){if(!o.alive||o.team===p.team||air(o))continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<md){md=d;T=o;}}
+      if(T&&p.t>.15){const a=Math.atan2(T.y-p.y,T.x-p.x),sp=Math.min(520,260+p.t*400);p.vx+=(Math.cos(a)*sp-p.vx)*Math.min(1,dt*5);p.vy+=(Math.sin(a)*sp-p.vy)*Math.min(1,dt*5);}
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=dt*9;
+      if(T&&Math.hypot(T.x-p.x,T.y-p.y)<T.r+6){hurt(T,p.dmg);burst(p.x,p.y,'#b9b0ff',6,150);p.dead=true;}
+      if(p.t>2.2||p.x<-20||p.x>W+20||p.y<-20||p.y>H+20)p.dead=true;
+    }
+    b.bluePetals=b.bluePetals.filter(p=>!p.dead);
+  }
+  if(!b.blueFlowers||!b.blueFlowers.length)return;
   for(let i=b.blueFlowers.length-1;i>=0;i--){
     const f=b.blueFlowers[i];
     if(!f.alive){b.blueFlowers.splice(i,1);continue;}
     const age=(now-f.t0)/1000;
-    if(!f.split&&age>=5){
-      f.split=true;f.frags=[];
-      for(let k=0;k<8;k++){
-        const a=k/8*6.283;
-        const fx1=Math.max(20,Math.min(W-20,f.x+Math.cos(a)*150));
-        const fy1=Math.max(20,Math.min(H-20,f.y+Math.sin(a)*150));
-        f.frags.push({x:f.x,y:f.y,x0:f.x,y0:f.y,x1:fx1,y1:fy1,ft0:now,fdur:480,alive:true,settled:false});
-      }
-      burst(f.x,f.y,'#9a8ef0',20,260);
+    if(f.phase==='seed'){if(age>=.45){f.phase='bloom';f.bt0=now;burst(f.x,f.y,'#8fd18a',8,140);}continue;}
+    if(f.phase==='bloom'){if((now-f.bt0)/1000>=.45){f.phase='trap';f.tt0=now;}continue;}
+    // 덩굴 함정: 들어온 적을 한 번 묶고, 머무는 동안 피해+둔화
+    f.tick-=dt;
+    for(const o of balls){
+      if(!o.alive||o.team===b.team||air(o))continue;
+      const d=Math.hypot(o.x-f.x,o.y-f.y);if(d>62+o.r*.5)continue;
+      if(!f.rooted[o.id]){f.rooted[o.id]=1;o.stun=Math.max(o.stun||0,.7);o.vx=0;o.vy=0;burst(o.x,o.y,'#6fc46a',10,160);sfx('hit');}
+      o.slowT=Math.max(o.slowT||0,.3);
+      if(f.tick<=0)hurt(o,2);
     }
-    if(f.split){
-      for(const fr of f.frags){
-        if(!fr.alive||fr.settled)continue;
-        const u=Math.min(1,(now-fr.ft0)/fr.fdur);
-        const eu=1-Math.pow(1-u,3);
-        fr.x=fr.x0+(fr.x1-fr.x0)*eu;
-        fr.y=fr.y0+(fr.y1-fr.y0)*eu;
-        if(u>=1){fr.x=fr.x1;fr.y=fr.y1;fr.settled=true;}
-      }
-      if(!f.frags.some(fr=>fr.alive)||age>20)f.alive=false;
-    }else if(age>20)f.alive=false;
+    if(f.tick<=0)f.tick=.4;
+    if((now-f.tt0)/1000>=4)blueFlowerBurst(b,f,false);
   }
 }
 function stepGreenThrows(b,dt){
