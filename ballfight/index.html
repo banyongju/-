@@ -505,7 +505,8 @@ function flowerAllSix(b){return ['aquas','seths','yellows','greens','blues','ora
 function omegaSeqStep(b,dt){
   const S=b.omegaSeq;S.t+=dt;b.vx=0;b.vy=0;b.fcs=null;
   // 경기장 가운데로 천천히 이동해서 섬
-  b.x=S.sx;b.y=S.sy; // 각성이 끝날 때까지 그 자리에서 가만히 기를 모음
+  // 경기장 가운데로 0.6초 동안 부드럽게 이동한 뒤 각성이 끝날 때까지 가만히 기를 모음
+  {const k=Math.min(1,S.t/.6),e=1-Math.pow(1-k,3);b.x=S.sx+(W/2-S.sx)*e;b.y=S.sy+(H/2-S.sy)*e;}
   if(!S.done){
     // 여섯 꽃이 점점 빠르게 돌면서 플라워리에게 빨려 들어감
     const p=Math.min(1,S.t/OMEGA_HIT),w=1.6+p*p*26,R=200*(1-Math.pow(p,1.6));
@@ -1753,6 +1754,7 @@ function ruaQuote(b,dead){const now=performance.now();if(!dead&&b.ruaT&&now-b.ru
   const L=dead?RUA_REV:RUA_Q;let i=Math.floor(Math.random()*L.length);if(!dead&&i===b.ruaLast)i=(i+1)%L.length;if(!dead)b.ruaLast=i;
   for(const f of fl)if(f.rua)f.life=Math.min(f.life,.15);
   fl.push({x:b.x,y:b.y-b.r-26,life:1.6,t:L[i],col:'#c9a0ff',rua:true,fs:'700 14px'});}
+var flSelfHit=false;
 function hurt(b,d){
   d*=DMGX;
   if(b.skill==='kay'){dpsRecord(b,10);b.hp=Math.max(1,b.hp-10);b.flash=.15;fl.push({x:b.x,y:b.y-b.r,life:.8,t:'-10',col:'#ff5a4a'});burst(b.x,b.y,b.c,8,170);sfx('hit');return;} // 케이는 무적 대신 모든 피해를 무조건 고정 10으로만 받는다(원래 들어오던 피해량 무시, 직접 공격으로는 죽지 않고 1까지만 깎임 - 사망은 펫 전멸 룰로만)
@@ -1797,8 +1799,11 @@ function hurt(b,d){
   dpsRecord(b,d);b.hp-=d;b.flash=.15;
   if(b.dummy&&b.name==='루아녹스')ruaQuote(b,b.hp<=0);
   const grabbedBySp=balls.some(f=>f.skill==='flower'&&f.fcs&&(f.fcs.phase==='sapp'||f.fcs.phase==='sbar')&&f.fcs.sT===b);
-  if(!specialJaronaHit){ const fw=(grabbedBySp||(typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk!==b))&&!greenHitNow; // 플라워리 공격은 숫자만 999로 표시(실제 피해는 그대로)
-    const om=fw&&typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk.omega;
+  if(!specialJaronaHit){
+    // 999 표시는 플라워리 본인 공격(자로나·몸통)만, 여섯 꽃 공격은 실제 숫자
+    const isFl=typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='flower'&&curAtk!==b;
+    const om=isFl&&curAtk.omega;
+    const fw=!om&&(grabbedBySp||(isFl&&flSelfHit))&&!greenHitNow;
     fl.push({x:b.x,y:b.y-b.r,life:.8,t:(fw&&!om)?'999':'-'+(+d.toFixed(1)),col:(fw&&!om)?'#ffe34d':'#ff5a4a',grad:om}); } // 오메가 상태: 실제 피해 숫자를 하늘색·분홍 그라데이션으로
   { // 색종이(파티클) 튀는 양/속도를 대미지에 비례하게: 약공격은 적게 조용히, 강공격(필살기급)은 크고 화려하게
     const bn=Math.max(1,Math.min(9,Math.round(d*.18))),bsp=Math.max(70,Math.min(170,60+d*2));
@@ -2236,7 +2241,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
       else if(isD(b)&&!isD(a)){a.vx=b.vx*.8;a.vy=b.vy*.8;}
       else{a.vx+=dv*nx;a.vy+=dv*ny;b.vx-=dv*nx;b.vy-=dv*ny;}
       const key=a.id+'-'+b.id;
-      if(!cd[key]){cd[key]=.3;if(!b.dummy){curAtk=b.skill==='flower'?b:null;hurt(a,dd(b)*(b.clone?.75:1)*(a.skill==='cuku'?.5:1));}if(!a.dummy){curAtk=a.skill==='flower'?a:null;hurt(b,dd(a)*(a.clone?.75:1)*(b.skill==='cuku'?.5:1));}curAtk=null;}
+      if(!cd[key]){cd[key]=.3;if(!b.dummy){curAtk=b.skill==='flower'?b:null;flSelfHit=!!curAtk;hurt(a,dd(b)*(b.clone?.75:1)*(a.skill==='cuku'?.5:1));}if(!a.dummy){curAtk=a.skill==='flower'?a:null;flSelfHit=!!curAtk;hurt(b,dd(a)*(a.clone?.75:1)*(b.skill==='cuku'?.5:1));}curAtk=null;flSelfHit=false;}
     }
   }
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}
@@ -8349,7 +8354,7 @@ function flowerStep(b,dt){
       for(const o of balls){
         if(!o.alive||o.team===b.team||o.skill==='kay'||cs.hit[o.id])continue; // 케이는 무적이라 체인 타겟에서 제외(안 그러면 영원히 안 끝나는 연쇄로 이어짐)
         if(Math.hypot(o.x-b.x,o.y-b.y)<b.r*.75+o.r){
-          cs.hit[o.id]=1;hurt(o,10);
+          cs.hit[o.id]=1;flSelfHit=true;hurt(o,10);flSelfHit=false;
           if(!o.alive)cs.killed=true; // 이 타격으로 적을 실제로 죽였으면 체인을 끝낼 신호
           const d2=Math.hypot(o.x-b.x,o.y-b.y)||1;
           o.vx+=(o.x-b.x)/d2*420;o.vy+=(o.y-b.y)/d2*420;o.stun=Math.max(o.stun||0,.3);
