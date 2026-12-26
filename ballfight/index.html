@@ -173,8 +173,15 @@ button:active{transform:scale(.96)}
   document.addEventListener('click',e=>{
     if(e.target&&e.target.id==='recBtn'){if(rec)stop();else start();}
     else if(e.target&&e.target.id==='recClose'){const v=document.getElementById('recVid');v.pause();document.getElementById('recBox').style.display='none';}
-    else if(e.target&&e.target.id==='recSave'&&window.showSaveFilePicker&&url){
-      e.preventDefault();const a=e.target;(async()=>{try{const blob=await (await fetch(url)).blob();const h=await showSaveFilePicker({suggestedName:a.download});const w=await h.createWritable();await w.write(blob);await w.close();document.getElementById('recNote').textContent='저장 완료: '+h.name;}catch(err){if(err&&err.name==='AbortError')return;const t=document.createElement('a');t.href=url;t.download=a.download;document.body.appendChild(t);t.click();t.remove();}})();}
+    else if(e.target&&e.target.id==='recSave'&&url){
+      e.preventDefault();const a=e.target,note=document.getElementById('recNote');
+      (async()=>{const blob=await (await fetch(url)).blob();
+        // 클로드 아티팩트 안: 플랫폼 저장 기능 사용
+        let dl=null;try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads');}catch(err){}
+        if(dl){try{await dl.save({filename:a.download,data:blob});note.textContent='저장 완료: '+a.download;}catch(err){const c=err&&err.code;note.textContent=c==='declined'?'저장을 취소했어요':c==='rate_limited'?'잠시 후 다시 눌러주세요':'여기서는 저장할 수 없어요 (브라우저에서 열어 저장해 주세요)';}return;}
+        // 일반 브라우저(깃허브 등): 저장 위치 고르기 → 안 되면 바로 다운로드
+        if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:a.download});const w=await h.createWritable();await w.write(blob);await w.close();note.textContent='저장 완료: '+h.name;return;}catch(err){if(err&&err.name==='AbortError')return;}}
+        const t=document.createElement('a');t.href=url;t.download=a.download;document.body.appendChild(t);t.click();t.remove();note.textContent='다운로드 폴더에 저장: '+a.download;})();}
   });
 })();
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W=600,H=600; // 무한모드에서는 맵 크기를 키울 수 있어서 let
