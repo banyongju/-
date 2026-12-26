@@ -1672,6 +1672,7 @@ function hurt(b,d){
       return;
     }
   }
+  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='flower')d=Math.max(1,Math.ceil(d-.5));
   dpsRecord(b,d);b.hp-=d;b.flash=.15;
   if(b.dummy&&b.name==='루아녹스')ruaQuote(b,b.hp<=0);
   const grabbedBySp=balls.some(f=>f.skill==='flower'&&f.fcs&&(f.fcs.phase==='sapp'||f.fcs.phase==='sbar')&&f.fcs.sT===b);
@@ -2114,7 +2115,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
       else if(isD(b)&&!isD(a)){a.vx=b.vx*.8;a.vy=b.vy*.8;}
       else{a.vx+=dv*nx;a.vy+=dv*ny;b.vx-=dv*nx;b.vy-=dv*ny;}
       const key=a.id+'-'+b.id;
-      if(!cd[key]){cd[key]=.3;if(!b.dummy)hurt(a,dd(b)*(b.skill==='flower'&&!b.omega?.95:1)*(b.clone?.75:1)*(a.skill==='cuku'?.5:1));if(!a.dummy)hurt(b,dd(a)*(a.skill==='flower'&&!a.omega?.95:1)*(a.clone?.75:1)*(b.skill==='cuku'?.5:1));}
+      if(!cd[key]){cd[key]=.3;if(!b.dummy){curAtk=b.skill==='flower'?b:null;hurt(a,dd(b)*(b.clone?.75:1)*(a.skill==='cuku'?.5:1));}if(!a.dummy){curAtk=a.skill==='flower'?a:null;hurt(b,dd(a)*(a.clone?.75:1)*(b.skill==='cuku'?.5:1));}curAtk=null;}
     }
   }
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}
