@@ -3915,7 +3915,8 @@ function rgGlobalStep(dt){
 }
 function ramenStep(b,dt){
   if(!b.alive)return;
-  if(!b.rgInit){b.rgInit=1;if(!b.dummy){b.maxHp=Math.round((b.maxHp||300)*340/300);b.hp=b.maxHp;}b.rgHenshinT=0;b.rgHenshinMax=.9;} // 시작 등장 모션 없음
+  if(!b.rgInit){b.rgInit=1;b.rgHenshinT=0; // 체력은 다른 캐릭터처럼 300
+    b.rgHenshinMax=.9;} // 시작 등장 모션 없음
   if(b.rgHenshinT>0){ // 전투 시작 변신: 김 기둥 → 황금 링 폭발
     b.rgHenshinT-=dt;b.vx=0;b.vy=0;
     if(Math.random()<dt*60)parts.push({x:b.x+(Math.random()-.5)*b.r*1.6,y:b.y+b.r*.6,vx:(Math.random()-.5)*30,vy:-160-Math.random()*120,life:.5,col:Math.random()<.5?'rgba(255,255,255,.85)':'#ffcf4d'});
@@ -8013,8 +8014,8 @@ function flowerStep(b,dt){
   if(!b.flHpInit){b.flHpInit=1;if(!b.dummy){b.maxHp=999;b.hp=999;}}
   const now=performance.now();
   // 오렌지까지 여섯 꽃을 모은 순간 딱 한 번 75% 확률로 오메가 각성
-  if(!b.omega&&!b.omegaRolled&&flowerAllSix(b)){b.omegaRolled=true;b.omegaPending=Math.random()<.75;}
-  if(b.omegaPending&&!b.omegaSeq&&!b.fcs){b.omegaPending=false;b.omegaSeq={t:0,sx:b.x,sy:b.y};playOmegaMusic();}
+  if(!b.omega&&!b.omegaRolled&&flowerAllSix(b)){b.omegaRolled=true;b.omegaPending=Math.random()<.75;b.omegaAtCnt=(b.cnt||0)+2;} // 여섯 꽃을 모은 뒤 자로나 2번을 더 쓰고 나서 발동
+  if(b.omegaPending&&!b.omegaSeq&&!b.fcs&&(b.cnt||0)>=(b.omegaAtCnt||0)){b.omegaPending=false;b.omegaSeq={t:0,sx:b.x,sy:b.y};playOmegaMusic();}
   if(b.omegaSeq){omegaSeqStep(b,dt);return;}
   if(b.omega&&Math.random()<dt*14)parts.push({x:b.x+(Math.random()-.5)*b.r*2.4,y:b.y+(Math.random()-.5)*b.r*3,vx:0,vy:-30-Math.random()*40,life:.6,col:Math.random()<.5?'#ffa0f0':'#b4dcff'});
   if(b.ftrail)b.ftrail=b.ftrail.filter(g=>now-g.t<260);
@@ -8437,9 +8438,8 @@ function stepGreenThrows(b,dt){
       if(u>=1){
         t.done=true;t.removeAt=now+150;
         if(t.kind==='egg'){
-          const heal=20;
-          b.hp=Math.min(b.maxHp||300,b.hp+heal);
-          fl.push({x:b.x,y:b.y-b.r-10,life:.6,t:'+'+heal,col:'#4ade80'});
+          b.hp=b.maxHp||300; // 그린 회복: 체력을 최대치까지
+          fl.push({x:b.x,y:b.y-b.r-10,life:.8,t:'최대',col:'#4ade80'});
           burst(b.x,b.y,'#9ef08a',10,160);
         }else{
           for(const o of balls){
