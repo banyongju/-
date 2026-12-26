@@ -2786,8 +2786,20 @@ function wonkaStep(b,dt){
   const foes=balls.filter(o=>o.alive&&o.team!==b.team&&!air(o));
   const wk0=b.wk;
   if(b.wk){
-    const w=b.wk,D=WDEF[w.i],ct=(now-w.t0)/1000;
-    if(D.t==='smash'){
+    const w=b.wk,D=WDEF[w.i];
+    // 근접 기술(대검·메이스·망치·검류)은 먼저 적에게 돌진한 뒤 공격
+    if((D.t==='smash'||D.t==='upper'||D.t==='moon3'||D.t==='swing')&&!w.dsh){
+      const T=nearest(b);if(!w.dsT)w.dsT=now;w.dashing=false;
+      if(T&&!(b.stun>0)){const dx=T.x-b.x,dy=T.y-b.y,dd=Math.hypot(dx,dy)||1;
+        const want=D.t==='smash'?b.r+D.dist:b.r+T.r+(D.r||100)*.5;
+        if(dd>want+4&&now-w.dsT<450){const st=Math.min(1150*dt,dd-want),ox=b.x,oy=b.y;b.x+=dx/dd*st;b.y+=dy/dd*st;b.vx=b.vy=0;wclamp(b);b.ghostT=.25;
+          w.A=Math.atan2(dy,dx);w.ang=w.A;w.dashing=true;
+          w.dacc=(w.dacc||0)+st;if(w.dacc>=30){w.dacc=0;wfx.push({type:'ghost',x:ox,y:oy,r:b.r,t0:now,life:300});wfx.push({type:'lstreak',x0:ox,y0:oy,x1:b.x,y1:b.y,t0:now,life:260});}}}
+      if(!w.dashing){w.dsh=1;w.t0=now;if(T)w.A=Math.atan2(T.y-b.y,T.x-b.x);}
+    }
+    const ct=(now-w.t0)/1000;
+    if(w.dashing){}
+    else if(D.t==='smash'){
       const u=Math.min(1,ct/D.imp);w.ang=w.A-2.4+2.55*(u*u);
       if(ct>=D.imp&&!w.done){w.done=1;const px=b.x+Math.cos(w.A)*(b.r+D.dist),py=b.y+Math.sin(w.A)*(b.r+D.dist);
         wfx.push({x:px,y:py,R:D.R,t0:now});shk=D.R>80?.6:.4;burst(px,py,'#6b3515',D.R>80?36:24,400);
