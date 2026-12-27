@@ -1524,7 +1524,7 @@ function reset(){
     if(practice&&!raidMode&&slot===1){b.dummy=true;b.skill=null;b.name='루아녹스';b.img=ruaImg;b.x=430;b.y=300;b.vx=b.vy=0;}
     if(c===25&&!b.dummy&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
     return b});
-  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];rnFx=[];rnWaves=[];rnSnots=[];rnKisses=[];rnStamps=[];rnTears=[];rnHairs=[];rnBoogers=[];fpClouds=[];fpFx=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omSlashes=[];omPlants=[];omSeeds=[];omGrains=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
+  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];rnFx=[];rnWaves=[];rnSnots=[];rnKisses=[];rnStamps=[];rnTears=[];rnHairs=[];rnBoogers=[];hbsLeapFx=[];fpClouds=[];fpFx=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omSlashes=[];omPlants=[];omSeeds=[];omGrains=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
   bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;buildUI();
   try{fuSrc&&fuSrc.stop()}catch(e){}fuSrc=null;
   dkT0=performance.now();
@@ -1663,7 +1663,7 @@ function seg(b){
 }
 
 const DMGX=1;
-function air(x){return !!((x.show&&(x.show.kind==='sky'&&x.show.air))||x.neraJump||x.mintJump||x.dsLifted||x.stanleyJump==='rise'||x.stanleyJumpT>0||x.stanleyUltT>0)}
+function air(x){return !!((x.show&&(x.show.kind==='sky'&&x.show.air))||x.neraJump||x.mintJump||x.dsLifted||x.stanleyJump==='rise'||x.stanleyJumpT>0||x.stanleyUltT>0||x.hbsWifeHide)}
 function isApo(x){return !!x.apo}
 function isD(x){return !!(x.show&&x.show.kind==='jam'&&x.show.go&&x.boost>0)}
 function dd(x){if(x.skill==='kay')return 0;if(x.skill==='cuku')return 10;const m=(x.skill==='seq'?1.35:1)*(x.kfieldBuff?1.25:1);return (x.dmgMul||1)*m*(x.boost>0?(x.dbn===undefined?10:5+2.5*x.dbn)*(x.buffT>0?1.5:1):5)}
@@ -1905,7 +1905,7 @@ function useSkill(b){
     // 대미지는 그 상대에게 박혀있던 못 개수에 비례해 강해지고(많이 쌓아둘수록 강력), 주변(원호) 범위에도 충격파로 피해를 준다. 못이 2개 미만이면 그냥 평소처럼 못을 박는다.
     let hbsUltTarget=null,hbsUltMax=0;
     for(const o of balls){if(o===b||o.team===b.team||!o.alive)continue;if((o.hbsStack||0)>hbsUltMax){hbsUltMax=o.hbsStack;hbsUltTarget=o;}}
-    if(hbsUltTarget&&hbsUltMax>=2){
+    if(hbsUltTarget&&hbsUltMax>=HBS_ULT_NEED&&!(b.hbsWife&&b.hbsWife.alive)){
       hwangboStartUlt(b,hbsUltTarget);
       return;
     }
@@ -1943,7 +1943,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
   proj=proj.filter(q=>q.life>0&&q.x>-20&&q.x<W+20&&q.y>-20&&q.y<H+20);
   for(const gf of gfields){gf.life-=dt;for(const o of balls){if(!o.alive||o.team===gf.team||air(o))continue;if(Math.hypot(o.x-gf.x,o.y-gf.y)<gf.r+o.r)o.slowT=Math.max(o.slowT||0,.25);}}
   gfields=gfields.filter(gf=>gf.life>0);
-  wpStep(dt);camFxStep(dt);biaFxStep(dt);fireFbStep(dt);bpelStep(dt);ppeunProjStep(dt);itemsStep(dt);banyongThrowsStep(dt);banyongPetsStep(dt);banyongBulletsStep(dt);kingcarCombsStep(dt);kingcarMirrorsStep(dt);stanleyFiresStep(dt);naengGlobalStep(dt);omaeGlobalStep(dt);rangoGlobalStep(dt);fartGlobalStep(dt);rgGlobalStep(dt);wonkaFxStep(dt);omegaBombStep(dt);jamesThrowsStep(dt);kwaveStep(dt);giftStep(dt);treeStep(dt);kfieldStep(dt);
+  wpStep(dt);camFxStep(dt);biaFxStep(dt);fireFbStep(dt);bpelStep(dt);ppeunProjStep(dt);itemsStep(dt);banyongThrowsStep(dt);banyongPetsStep(dt);banyongBulletsStep(dt);kingcarCombsStep(dt);kingcarMirrorsStep(dt);stanleyFiresStep(dt);naengGlobalStep(dt);omaeGlobalStep(dt);rangoGlobalStep(dt);fartGlobalStep(dt);hbsWifeStep(dt);rgGlobalStep(dt);wonkaFxStep(dt);omegaBombStep(dt);jamesThrowsStep(dt);kwaveStep(dt);giftStep(dt);treeStep(dt);kfieldStep(dt);
   for(const k in cd){cd[k]-=dt;if(cd[k]<=0)delete cd[k];}
   for(const b of balls){
     if(!b.alive)continue;
@@ -6242,15 +6242,38 @@ function hwangboComboStep(b,dt){
 function hwangboUltGaugePct(b){ // 황보승 필살기(망치) 게이지: 상대에게 박힌 못이 많을수록(2개면 발동) 차오르는 걸로 표시
   let mx=0;
   for(const o of balls){if(o===b||o.team===b.team||!o.alive)continue;if((o.hbsStack||0)>mx)mx=o.hbsStack;}
-  return Math.min(100,mx/2*100);
+  return Math.min(100,mx/HBS_ULT_NEED*100);
 }
+const HBS_ULT_NEED=4;
+function hbsSpawnWife(b,x,y){ // 필살기로 내려온 아내가 망치를 내려찍은 뒤 소환수로 남음 (이미 있으면 찍은 자리에 착지)
+  const old=b.hbsWife;
+  if(old&&old.alive){old.hbsWifeHide=false;old.x=Math.max(40,Math.min(W-40,x));old.y=Math.max(40,Math.min(H-40,y-40));old.vx=(Math.random()-.5)*200;old.vy=-120;old.wCd=2.5;burst(old.x,old.y,'#ffe08a',20,260);return;}
+  const c={id:61+b.team*10,x:Math.max(40,Math.min(W-40,x)),y:Math.max(40,Math.min(H-40,y-40)),vx:(Math.random()-.5)*300,vy:-200,r:30,hp:120,maxHp:120,c:'#ffd54f',t:0,len:0,dmg:0,cap:0,spin:0,ang:0,flash:0,alive:true,name:'',skill:null,g:0,boost:0,img:hbsWifeImg,treasure:false,show:null,seq:null,si:0,ult:999,p:b.p,team:b.team,clone:true,ally:true,own:b,hbsWifeBall:true,wCd:2.5};
+  b.hbsWife=c;balls.push(c);burst(c.x,c.y,'#ffe08a',30,300);impactRing(c.x,c.y,'#ffd54f',c.r*.5,c.r*3,.4);
+}
+var hbsLeapFx=[];
+function hbsWifeStep(dt){ // 아내: 주변을 어슬렁거리다가 못 3개 이상 박힌 적이 있으면 높이 점프해 내려찍음
+  for(const f of hbsLeapFx)f.t+=dt;hbsLeapFx=hbsLeapFx.filter(f=>f.t<f.life);
+  for(const w of balls){if(!w.hbsWifeBall||!w.alive)continue;const own=w.own;w.th=99;
+    if(!own||!own.alive){w.alive=false;burst(w.x,w.y,'#ffe08a',24,260);continue;}
+    if(w.hbsWifeHide){if(!(own.hbsUltPhase)&&!(own.hbsHammerT>0)&&w.leapT<=0){w.hbsWifeHide=false;}continue;}
+    if(w.leapT>0){w.leapT-=dt;w.vx=w.vy=0;if(w.leapT<=0){w.hbsWifeHide=true;const T=w.leapTarget;if(T&&T.alive){hwangboStartUlt(own,T);}}continue;}
+    // 방황
+    w.wanderT=(w.wanderT||0)-dt;if(w.wanderT<=0){w.wanderT=.8+Math.random()*1.2;const a=Math.random()*6.283;w.wtx=Math.cos(a)*150;w.wty=Math.sin(a)*150;}
+    const k=Math.min(1,dt*2);w.vx+=((w.wtx||0)-w.vx)*k;w.vy+=((w.wty||0)-w.vy)*k;
+    w.wCd=(w.wCd||0)-dt;
+    if(w.wCd<=0&&!own.hbsUltPhase&&!(own.hbsHammerT>0)){let T=null,mx=2;for(const o of balls){if(o.team===own.team||!o.alive||o.dummy===undefined&&false)continue;if((o.hbsStack||0)>mx){mx=o.hbsStack;T=o;}}
+      if(T){w.leapT=.45;w.leapTarget=T;hbsLeapFx.push({x:w.x,y:w.y,t:0,life:.45});burst(w.x,w.y,'#d8c8a0',16,220);shk=Math.max(shk,.15);}}}
+}
+function drawHbsLeapFx(){for(const f of hbsLeapFx){const u=f.t/f.life;ctx.save();ctx.globalAlpha=.35*(1-u);ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(f.x,f.y+26,26*(1-u*.6),8*(1-u*.6),0,0,6.283);ctx.fill();ctx.restore();
+  drawHbsGuardianBody(f.x,f.y-u*u*260,1-u*.5);}}
+
 function hwangboStartUlt(b,target){ // 필살기("보정의 망치!") 시작: 보승이는 그 자리에 가만히 있고, 못이 가장 많이 박힌 상대 위로 오리지널 디자인의 망치 소환수가 나타나 경고 링과 함께 내려찍을 준비를 함
   b.vx=0;b.vy=0;b.hbsComboStage=0; // 혹시 진행 중이던 일반 콤보는 취소하고 필살기를 우선
   b.hbsUltPhase='jump';b.hbsUltT=HBS_ULT_JUMP;b.hbsUltDur=HBS_ULT_JUMP;
-  {const nw=performance.now();if(!(b.hbsSaidAt&&nw-b.hbsSaidAt<2500)){b.hbsSaidAt=nw;fl.push({x:b.x,y:b.y-b.r-22,o:b,life:1.6,t:'내 아내임',col:'#ffd54f'});}}
+  {const nw=performance.now();if(!(b.hbsWife&&b.hbsWife.alive)&&!(b.hbsSaidAt&&nw-b.hbsSaidAt<2500)){b.hbsSaidAt=nw;fl.push({x:b.x,y:b.y-b.r-22,o:b,life:1.6,t:'내 아내임',col:'#ffd54f'});}}
   b.hbsUltTarget=target;b.hbsUltTx=target.x;b.hbsUltTy=target.y;b.hbsUltStack=target.hbsStack||0;
   burst(b.x,b.y,'#ffd56b',26,260);burst(b.x,b.y,'#2a2a33',16,200);
-  fl.push({x:b.x,y:b.y-b.r-12,life:.7,t:'내 아내임',col:'#ffd56b'}); // 필살기(망치) 소환 대사
 }
 function hwangboUltStep(b,dt){
   if(!b.hbsUltPhase)return;
@@ -6273,7 +6296,7 @@ function hwangboUltStep(b,dt){
       impactRing(tx,ty,'#ffd56b',20,HBS_ULT_RADIUS*1.1,.42);impactRing(tx,ty,'#fff',10,HBS_ULT_RADIUS*.6,.3);
       shk=Math.max(shk,.8);sfx('ult');
       hbsComboPopup({x:tx,y:ty,r:0},'쾅! (못 '+stack+'개분)','#ffd56b');
-      b.hbsHammerT=.3;b.hbsWifeT=1;b.hbsHammerX=tx;b.hbsHammerY=ty;
+      b.hbsHammerT=.3;b.hbsWifeT=0;b.hbsHammerX=tx;b.hbsHammerY=ty;hbsSpawnWife(b,tx,ty);
       b.hbsUltPhase=null;b.hbsUltT=0;
       hwangboFinishCombo(b,stillThere?t:null);
     }
@@ -9898,6 +9921,7 @@ function draw(){
   const drawOrder=balls.some(x=>x.ally===true)?balls.slice().sort((a,b2)=>(a.ally===true?0:1)-(b2.ally===true?0:1)):balls;
   for(const b of drawOrder){
     if(!b.alive)continue;
+    if(b.hbsWifeHide)continue;
     if(b.stanleyJumpT>0)continue; // 스탠리 스킬: 높이 점프해 화면에서 완전히 사라진 동안은 본체도 그리지 않음
     // 황보승 필살기: 보승이 본인은 화면에 그대로 남아있고(사라지지 않음), 대신 오리지널 디자인의 소환수가 나와서 망치를 내려찍음(drawHbsUltFx/drawHbsHammerFx)
     const z=b.z||0;
@@ -10106,7 +10130,7 @@ function draw(){
     ctx.fillStyle='#fff';ctx.fillText(Math.ceil(b.hp),b.x,ny);
     if(z>0)ctx.restore();
   }
-  drawShows();drawClaws();drawCukuFx();drawGrab();drawWonka();drawWonkaFx();drawCam();drawBia();drawBiaApo();drawFireFx();drawFireTrail();drawFireballs();drawNeraFx();drawNeraReinc();drawMintFx();drawDaeseokFx();drawBarrelFx();drawBarrelUltFx();drawBpel();drawPpeunBuffFx();drawPpeunProj();drawPpeunFx();drawBoseungFx();drawBoseungUltFx();drawBakeFx();drawKayGunFx();drawHbsDropFx();drawHbsPinFx();drawHbsPullFx();drawHbsUltFx();drawBakeUlt2();drawSong();drawItems();drawBanyongThrows();drawBanyongPets();drawBanyongBullets();drawKingcarIdle();drawKingcarCombs();drawKingcarMirrors();drawKingcarCharge();drawStanleyFires();drawStanleyFx();drawStanleyFistFx();drawStanleyMarks();drawNaengFx();drawOmaeFx();drawRangoFx();drawFartFx();drawRamenFx();drawOmegaBombs();drawInfRings();drawRage();drawJamesThrows();drawJamesLanded();drawJamesForming();drawKwaves();drawGifts();drawTrees();drawMoneyThrows();drawMegaAura();drawTears();drawShrooms();drawFinalText();drawShatterFx();drawYellowMarks();drawGreenThrows();drawBlueFlowersAndChain();drawOrangeAttack();
+  drawShows();drawClaws();drawCukuFx();drawGrab();drawWonka();drawWonkaFx();drawCam();drawBia();drawBiaApo();drawFireFx();drawFireTrail();drawFireballs();drawNeraFx();drawNeraReinc();drawMintFx();drawDaeseokFx();drawBarrelFx();drawBarrelUltFx();drawBpel();drawPpeunBuffFx();drawPpeunProj();drawPpeunFx();drawBoseungFx();drawBoseungUltFx();drawBakeFx();drawKayGunFx();drawHbsDropFx();drawHbsPinFx();drawHbsPullFx();drawHbsUltFx();drawBakeUlt2();drawSong();drawItems();drawBanyongThrows();drawBanyongPets();drawBanyongBullets();drawKingcarIdle();drawKingcarCombs();drawKingcarMirrors();drawKingcarCharge();drawStanleyFires();drawStanleyFx();drawStanleyFistFx();drawStanleyMarks();drawNaengFx();drawOmaeFx();drawRangoFx();drawFartFx();drawHbsLeapFx();drawRamenFx();drawOmegaBombs();drawInfRings();drawRage();drawJamesThrows();drawJamesLanded();drawJamesForming();drawKwaves();drawGifts();drawTrees();drawMoneyThrows();drawMegaAura();drawTears();drawShrooms();drawFinalText();drawShatterFx();drawYellowMarks();drawGreenThrows();drawBlueFlowersAndChain();drawOrangeAttack();
   for(const q of proj){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);if(q.heart){ctx.fillStyle=q.col||'#ff6fa8';ctx.shadowColor='#ff9fc2';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(0,7);ctx.bezierCurveTo(-13,-6,-13,-16,0,-9);ctx.bezierCurveTo(13,-16,13,-6,0,7);ctx.closePath();ctx.fill();ctx.restore();continue;}if(q.cookie){ctx.fillStyle='#d9a356';ctx.beginPath();ctx.arc(0,0,8,0,6.283);ctx.fill();ctx.strokeStyle='#8a5a28';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#5a3418';for(const[cx,cy]of[[-3,-2],[3,-1],[0,3],[-2,2.5],[3,2]]){ctx.beginPath();ctx.arc(cx,cy,1.1,0,6.283);ctx.fill();}ctx.restore();continue;}if(q.spark){ctx.shadowColor=q.col;ctx.shadowBlur=12;ctx.fillStyle=q.col;star(0,0,8);ctx.fillStyle='#fff';star(0,0,3.5);ctx.restore();continue;}if(q.fire){const fk=.85+.15*Math.sin(performance.now()/40+q.x);ctx.shadowColor='#ff6a00';ctx.shadowBlur=22;ctx.globalAlpha=.6;ctx.fillStyle='#ff6a00';ctx.beginPath();ctx.arc(0,0,13*fk,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#ffcf4d';ctx.beginPath();ctx.arc(0,0,8*fk,0,6.283);ctx.fill();ctx.restore();continue;}if(q.soundwave){const u=1-Math.max(0,Math.min(1,q.life/2));ctx.rotate(-q.rot);for(let k=0;k<3;k++){const rr=6+((u+k*.33)%1)*22,al=1-((u+k*.33)%1);ctx.globalAlpha=al*.8;ctx.strokeStyle='#ffb14a';ctx.lineWidth=2.4;ctx.shadowColor='#ffb14a';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.stroke();}ctx.restore();continue;}if(q.glove){ctx.shadowColor='#ff8a3a';ctx.shadowBlur=10;ctx.fillStyle='#ff8a3a';ctx.beginPath();ctx.arc(0,0,9,0,6.283);ctx.fill();ctx.fillStyle='#ffd0a8';ctx.beginPath();ctx.arc(3,0,4,0,6.283);ctx.fill();ctx.restore();continue;}if(q.knife){if(aquaKnifeImg&&aquaKnifeImg.complete){const s=.72,iw=aquaKnifeImg.naturalWidth*s,ih=aquaKnifeImg.naturalHeight*s;const tg=ctx.createLinearGradient(-iw*1.4,0,-iw*.3,0);tg.addColorStop(0,'rgba(140,230,255,0)');tg.addColorStop(1,'rgba(140,230,255,.55)');ctx.fillStyle=tg;ctx.fillRect(-iw*1.4,-ih*.18,iw*1.1,ih*.36);ctx.imageSmoothingEnabled=false;ctx.shadowColor='#8ce6ff';ctx.shadowBlur=6;ctx.drawImage(aquaKnifeImg,-iw/2,-ih/2,iw,ih);}else{ctx.fillStyle='#e0f4ff';ctx.fillRect(-9,-2,18,4);}ctx.restore();continue;}if(q.pinkLaser){ctx.fillStyle='#ff2fb0';ctx.shadowColor='#ff8fd6';ctx.shadowBlur=14;ctx.beginPath();ctx.ellipse(0,0,13,3.2,0,0,6.283);ctx.fill();ctx.globalAlpha=.6;ctx.fillStyle='#ffe3f4';ctx.beginPath();ctx.ellipse(0,0,7,1.6,0,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.restore();continue;}if(q.nailBleed){ctx.scale(1.35,1.35);ctx.fillStyle='#9aa0ab';ctx.strokeStyle='#3d4147';ctx.lineWidth=.8;ctx.fillRect(-11,-3.2,2.6,6.4);ctx.strokeRect(-11,-3.2,2.6,6.4);ctx.beginPath();ctx.moveTo(-8.4,-1);ctx.lineTo(8,-1);ctx.lineTo(8,1);ctx.lineTo(-8.4,1);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#eef0f3';ctx.fillRect(-8,-0.35,15,0.45);ctx.beginPath();ctx.moveTo(8,-2.1);ctx.lineTo(8,2.1);ctx.lineTo(13.5,0);ctx.closePath();ctx.fillStyle='#c7ccd6';ctx.fill();ctx.stroke();ctx.restore();continue;}if(q.word){ctx.rotate(-q.rot);ctx.font='700 14px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.fillStyle='#c9a8ff';const chs=[...q.txt],lh=17,oy=-((chs.length-1)*lh)/2;for(let ci=0;ci<chs.length;ci++){if(q.vertical){const cy=oy+ci*lh;ctx.strokeText(chs[ci],0,cy);ctx.fillText(chs[ci],0,cy);}else{const cx=oy+ci*lh;ctx.strokeText(chs[ci],cx,0);ctx.fillText(chs[ci],cx,0);}}ctx.restore();continue;}ctx.scale(1.7,1.7);ctx.fillStyle='#fff';ctx.strokeStyle='#222';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(9,7);ctx.lineTo(-9,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#1d3b2a';ctx.fillRect(-9,3,18,4);ctx.restore();}
   for(const p of parts){
     ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.col;ctx.shadowColor=p.col;ctx.shadowBlur=2;
