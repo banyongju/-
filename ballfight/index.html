@@ -4883,7 +4883,7 @@ function rangoSkill(b){
 }
 function rnStartCounter(b,T){
   if(!T||!T.alive)T=rnNearest(b);if(!T)return;
-  const dmg=Math.max(4,Math.round((b.rnStore||0)*1.4));b.rnStore=0;
+  const dmg=Math.max(4,Math.round((b.rnStore||0)*1.2));b.rnStore=0;
   b.rnCounter={T,t:0,dmg,sx:b.x,sy:b.y,hit:false};b.rnGuard=0;b.vx=b.vy=0;
 }
 const RN_FACE={w:420,h:490,eyes:[[135,223],[250,221]],nose:[[185,297],[209,297]],mouth:[198,347]};
