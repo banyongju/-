@@ -4966,7 +4966,7 @@ function rnFacePt(p){const sc=rnFaceSc();return [W/2+(p[0]-RN_FACE.w/2)*sc,H/2+(
 function rnStartUlt(b){b.rnUlt={t:0,store:Math.max(20,b.rnStore||0),tick:0,snot:0,kiss:0,healed:false};playRangoMusic();if(rangoSrc)b.rnMusicDone=1;b.rnStore=0;b.rnGuard=0;b.vx=b.vy=0;shk=Math.max(shk,.25);}
 // 얼굴 공격: 눈(레이저·눈물) / 코(콧물) / 입(빨아들이기·딥키스·입술 날리기) — 같은 부위 연속 안 나옴
 const RN_NOSE_C=[197,280],RN_NH=5;
-const RN_PARTS={eye:['laser','tears','glare'],nose:['snot','noseboom','nosehair'],mouth:['suck','smooch','kiss']};
+const RN_PARTS={eye:['laser','tears','glare','eyeball'],nose:['snot','noseboom','nosehair'],mouth:['suck','smooch','kiss']};
 function rnPickFaceAtk(b){const K=Object.keys(RN_PARTS);let k=K[Math.floor(Math.random()*K.length)];if(k===b.rnLastPart)k=K[(K.indexOf(k)+1+Math.floor(Math.random()*2))%K.length];
   b.rnLastPart=k;const L=RN_PARTS[k];const ty=L[Math.floor(Math.random()*L.length)];b.rnLastAtk=ty;return ty;}
 function rangoStep(b,dt){
@@ -4983,6 +4983,19 @@ function rangoStep(b,dt){
         F.tick=(F.tick||0)+dt;const doHit=F.tick>=.15;if(doHit)F.tick=0;
         for(const e0 of RN_FACE.eyes){const e=rnFacePt(e0);for(const o of foes){if(o.y>e[1]&&Math.abs(o.x-e[0])<cw/2+o.r){o.vy+=900*dt;o.vx*=Math.pow(.2,dt);o.slowT=Math.max(o.slowT||0,1.5);if(doHit){hurt(o,2);burst(o.x,o.y-o.r,'#bfe6ff',4,160);}}}}
         if(F.t>=2.2)b.rnFaceAtk=null;}
+      else if(F.type==='eyeball'){ // 눈알 튀어나오기: 두 눈알이 신경줄에 매달린 채 튀어나와 경기장을 튕겨 다니다 쏙 돌아감
+        if(!F.eb){F.eb=RN_FACE.eyes.map((e,i)=>{const p=rnFacePt(e);return {x:p[0],y:p[1],vx:0,vy:0,r:22,hcd:new Map(),i};});}
+        for(const E of F.eb){const p=rnFacePt(RN_FACE.eyes[E.i]);E.sx=p[0];E.sy=p[1];
+          if(F.t<.25){E.x=E.sx+(Math.random()-.5)*4;E.y=E.sy+(Math.random()-.5)*4;}
+          else if(F.t<2.5){if(!E.out){E.out=1;const T=foes.length?foes[E.i%foes.length]:null;const a=T?Math.atan2(T.y-E.y,T.x-E.x)+(E.i?.25:-.25):Math.PI/2;E.vx=Math.cos(a)*620;E.vy=Math.sin(a)*620;shk=Math.max(shk,.25);sfx('click');}
+            E.x+=E.vx*dt;E.y+=E.vy*dt;E.vy+=120*dt;
+            if(E.x<E.r||E.x>W-E.r){E.vx*=-1;E.x=Math.max(E.r,Math.min(W-E.r,E.x));}
+            if(E.y<E.r||E.y>H-E.r){E.vy*=-1;E.y=Math.max(E.r,Math.min(H-E.r,E.y));}
+            const v=Math.hypot(E.vx,E.vy);if(v<450){E.vx*=450/v;E.vy*=450/v;}}
+          else{const k=Math.min(1,dt*9);E.x+=(E.sx-E.x)*k;E.y+=(E.sy-E.y)*k;}
+          if(F.t>=.25&&F.t<2.9)for(const o of foes){const cd=E.hcd.get(o)||0;if(cd>0){E.hcd.set(o,cd-dt);continue;}const dx=o.x-E.x,dy=o.y-E.y,d=Math.hypot(dx,dy)||1;
+            if(d<o.r+E.r){E.hcd.set(o,.4);const prev=curAtk;curAtk=b;hurt(o,6);curAtk=prev;o.vx+=dx/d*360;o.vy+=dy/d*360;if(F.t<2.5){E.vx=-dx/d*Math.hypot(E.vx,E.vy);E.vy=-dy/d*Math.hypot(E.vx,E.vy);}burst(o.x,o.y,'#ffffff',10,260);burst(o.x,o.y,'#c0202a',8,220);}}}
+        if(F.t>=3)b.rnFaceAtk=null;}
       else if(F.type==='glare'){ // 째려보기: 두 눈이 적을 조준 → 눈 깜빡하는 순간 그 자리 폭발
         if(!F.ret){F.ret=RN_FACE.eyes.map((e,i)=>{const T=foes.length?foes[i%foes.length]:null;const p=rnFacePt(e);return {x:p[0],y:p[1],T};});}
         for(const r of F.ret){if(F.t<1.3&&r.T&&r.T.alive){const k=Math.min(1,dt*(F.t<.4?6:3.2));r.x+=(r.T.x-r.x)*k;r.y+=(r.T.y-r.y)*k;}}
@@ -5156,6 +5169,20 @@ function drawRangoUlt(){
       if(laserOn)for(const o of foes){if(typeof drawLaserBeam==='function')drawLaserBeam(p[0],p[1],o.x,o.y,'#ff2a3a','#ff5a6a',U?13:7,1);if(U){ctx.save();ctx.globalAlpha=.6+.4*Math.sin(now*40);const g2=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*1.6);g2.addColorStop(0,'#fff');g2.addColorStop(.4,'#ff3b4a');g2.addColorStop(1,'rgba(255,0,20,0)');ctx.fillStyle=g2;ctx.beginPath();ctx.arc(o.x,o.y,o.r*1.6,0,6.283);ctx.fill();ctx.restore();}}}
     if(snotOn){for(const n of RN_FACE.nose){const p=rnFacePt(n);ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#8fd24a';ctx.beginPath();ctx.ellipse(p[0],p[1]+6+Math.sin(now*8)*3,5,9+Math.sin(now*8)*3,0,0,6.283);ctx.fill();ctx.restore();}}
     if(kissOn){const m=rnFacePt(RN_FACE.mouth);rnMouthPatch();rnRealLips(m[0],m[1],1+.05*Math.sin(now*20),0);}
+    if(F&&F.type==='eyeball'&&F.eb){ctx.save();
+      for(const E of F.eb){ // 빈 눈구멍
+        ctx.fillStyle='rgba(20,5,5,.92)';ctx.beginPath();ctx.ellipse(E.sx,E.sy,24,14,0,0,6.283);ctx.fill();
+        // 신경줄
+        const mx=(E.sx+E.x)/2,my=(E.sy+E.y)/2+Math.min(60,Math.hypot(E.x-E.sx,E.y-E.sy)*.15);
+        for(const [lw,col] of [[7,'rgba(90,0,10,.5)'],[4,'#c0303a'],[1.2,'rgba(255,170,170,.8)']]){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(E.sx,E.sy);ctx.quadraticCurveTo(mx,my,E.x,E.y);ctx.stroke();}
+        // 눈알
+        const g=ctx.createRadialGradient(E.x-E.r*.35,E.y-E.r*.35,2,E.x,E.y,E.r);g.addColorStop(0,'#ffffff');g.addColorStop(.8,'#f1e6e0');g.addColorStop(1,'#d8b8b0');
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(E.x,E.y,E.r,0,6.283);ctx.fill();
+        ctx.strokeStyle='rgba(200,30,40,.6)';ctx.lineWidth=1;for(let k=0;k<6;k++){const a=k*1.05+E.i;ctx.beginPath();ctx.moveTo(E.x+Math.cos(a)*E.r*.95,E.y+Math.sin(a)*E.r*.95);ctx.quadraticCurveTo(E.x+Math.cos(a+.3)*E.r*.7,E.y+Math.sin(a+.3)*E.r*.7,E.x+Math.cos(a)*E.r*.5,E.y+Math.sin(a)*E.r*.5);ctx.stroke();}
+        const va=Math.atan2(E.vy||1,E.vx||0),ix=E.x+Math.cos(va)*E.r*.35,iy=E.y+Math.sin(va)*E.r*.35;
+        ctx.fillStyle='#5a2a14';ctx.beginPath();ctx.arc(ix,iy,E.r*.48,0,6.283);ctx.fill();ctx.fillStyle='#b0101a';ctx.beginPath();ctx.arc(ix,iy,E.r*.3,0,6.283);ctx.fill();
+        ctx.fillStyle='#000';ctx.beginPath();ctx.arc(ix,iy,E.r*.16,0,6.283);ctx.fill();ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(ix-E.r*.15,iy-E.r*.15,E.r*.09,0,6.283);ctx.fill();}
+      ctx.restore();}
     if(F&&F.type==='glare'&&F.ret){const blink=F.t>=1.3&&F.t<1.5;
       for(const e of RN_FACE.eyes){const p=rnFacePt(e);ctx.save();const g=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],38);g.addColorStop(0,blink?'rgba(20,0,0,.9)':'rgba(255,60,60,.85)');g.addColorStop(1,'rgba(200,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],38,0,6.283);ctx.fill();ctx.restore();}
       if(!F.boom)for(const r of F.ret){const pu=.5+.5*Math.sin(now*14),q=Math.min(1,F.t/1.3);ctx.save();ctx.strokeStyle='rgba(255,30,50,'+(.5+.5*q)+')';ctx.lineWidth=2+2*q;
