@@ -4870,9 +4870,9 @@ function rnUltPct(b){return b.rnUlt?100:Math.min(100,((b.rnUses||0)%RN_ULT_USES)
 function rnTakeHit(b,d){ // hurt()에서 호출: 피해를 줄여 받고 그만큼 쌓아 둠
   const atk=(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.alive)?curAtk:null;
   if(atk)b.rnLast=atk;
-  if(b.rnGuard>0){b.rnStore=Math.min(RN_CAP,(b.rnStore||0)+d);if(atk&&!b.rnCounter&&!b.rnUlt){b.rnParry=atk;}
+  if(b.rnGuard>0){b.rnStore=Math.min(RN_CAP,(b.rnStore||0)+d*1.5);if(atk&&!b.rnCounter&&!b.rnUlt){b.rnParry=atk;}
     rnFx.push({type:'parry',x:b.x,y:b.y,t:0,life:.3,r:b.r});return d*.3;}
-  b.rnStore=Math.min(RN_CAP,(b.rnStore||0)+d);return d;
+  b.rnStore=Math.min(RN_CAP,(b.rnStore||0)+d*.9);return d;
 }
 function rangoSkill(b){
   if(b.rnUlt||b.rnCounter){b.g=.9;return;}
@@ -4883,7 +4883,7 @@ function rangoSkill(b){
 }
 function rnStartCounter(b,T){
   if(!T||!T.alive)T=rnNearest(b);if(!T)return;
-  const dmg=Math.max(4,Math.round((b.rnStore||0)*1.2));b.rnStore=0;
+  const dmg=Math.min(70,Math.round((b.rnStore||0)*.9)+6);b.rnStore=0;
   b.rnCounter={T,t:0,dmg,sx:b.x,sy:b.y,hit:false};b.rnGuard=0;b.vx=b.vy=0;
 }
 const RN_FACE={w:420,h:490,eyes:[[135,223],[250,221]],nose:[[185,297],[209,297]],mouth:[198,347]};
