@@ -5058,9 +5058,7 @@ function rangoStep(b,dt){
     if(!U.intro){U.intro=1;scrFlash=Math.max(scrFlash,.5);rnFx.push({type:'ultIntro',x:W/2,y:H/2,t:0,life:.7});sfx('skill');}
     if(U.t>=.35&&!U.eyeOpen){U.eyeOpen=1;scrFlash=Math.max(scrFlash,.35);for(const e of RN_FACE.eyes){const p=rnFacePt(e);rnFx.push({type:'eyeFlare',x:p[0],y:p[1],t:0,life:.6});}sfx('hit');}
     if(U.t>=.5&&!U.atk){U.atk=1;const ty=rnPickFaceAtk(b);b.rnFaceAtk={type:ty,t:0,acc:0};}
-    if(U.t>=2.7&&!U.finale){U.finale=1;const dmg=8+Math.round(U.store*.3);scrFlash=Math.max(scrFlash,.6);sfx('hit');
-      for(const o of foes){hurt(o,dmg);const dx=o.x-W/2,dy=o.y-H/2,d=Math.hypot(dx,dy)||1;o.vx+=dx/d*600;o.vy+=dy/d*600;o.kbT=1;o.kbWb=o.wb||0;burst(o.x,o.y,'#ff2a3a',22,420);burst(o.x,o.y,'#111',10,300);}
-      rnFx.push({type:'finale',x:W/2,y:H/2,t:0,life:.8});for(const e of RN_FACE.eyes){const p=rnFacePt(e);rnFx.push({type:'eyeFlare',x:p[0],y:p[1],t:0,life:.7});}
+    if(U.t>=2.7&&!U.finale){U.finale=1;
       const heal=Math.round(U.store*.2);if(heal>0){b.hp=Math.min(b.maxHp||300,b.hp+heal);fl.push({x:b.x,y:b.y-b.r-10,life:.9,t:'+'+heal,col:'#4ade80'});}}
     if(U.t>=3.1&&!b.rnFaceAtk){b.rnUlt=null;b.rnFaceOn=true;b.rnFaceCd=2;const a=Math.random()*6.283;b.vx=Math.cos(a)*235;b.vy=Math.sin(a)*235;}
     return;}
