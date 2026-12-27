@@ -1516,7 +1516,7 @@ function reset(){
     if(practice&&!raidMode&&slot===1){b.dummy=true;b.skill=null;b.name='루아녹스';b.img=ruaImg;b.x=430;b.y=300;b.vx=b.vy=0;}
     if(c===25&&!b.dummy&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
     return b});
-  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];rnFx=[];rnWaves=[];rnSnots=[];rnKisses=[];rnStamps=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omSlashes=[];omPlants=[];omSeeds=[];omGrains=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
+  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];rnFx=[];rnWaves=[];rnSnots=[];rnKisses=[];rnStamps=[];rnTears=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omSlashes=[];omPlants=[];omSeeds=[];omGrains=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
   bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;buildUI();
   try{fuSrc&&fuSrc.stop()}catch(e){}fuSrc=null;
   dkT0=performance.now();
@@ -4858,7 +4858,7 @@ function drawOmaeFx(){
 }
 // ===== 랑고: 받은 피해를 쌓아 두었다가 반격 =====
 const RN_ULT_USES=3,RN_AUTO=50,RN_CAP=90;
-var rnFx=[],rnWaves=[],rnSnots=[],rnKisses=[],rnStamps=[];
+var rnFx=[],rnWaves=[],rnSnots=[],rnKisses=[],rnStamps=[],rnTears=[];
 function rnFoes(b){return balls.filter(o=>o.alive&&o!==b&&o.team!==b.team&&!air(o));}
 function rnNearest(b){let T=null,m=1e9;for(const o of rnFoes(b)){const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<m){m=d;T=o;}}return T;}
 function rnUltPct(b){return b.rnUlt?100:Math.min(100,((b.rnUses||0)%RN_ULT_USES)/RN_ULT_USES*100);}
@@ -4888,10 +4888,24 @@ function rnStartUlt(b){b.rnUlt={t:0,store:Math.max(20,b.rnStore||0),tick:0,snot:
 function rangoStep(b,dt){
   if(!b.alive)return;
   if(b.rnFaceOn&&!b.rnUlt){
-    if(!b.rnFaceAtk){b.rnFaceCd-=dt;if(b.rnFaceCd<=0){const ty=['laser','snot','kiss'][Math.floor(Math.random()*3)];b.rnFaceAtk={type:ty,t:0,acc:0};b.rnFaceCd=4.5;}}
+    if(!b.rnFaceAtk){b.rnFaceCd-=dt;if(b.rnFaceCd<=0){const P=['laser','tears','snot','sneeze','kiss','suck'];let ty=P[Math.floor(Math.random()*P.length)];if(ty===b.rnLastAtk)ty=P[(P.indexOf(ty)+1)%P.length];b.rnLastAtk=ty;b.rnFaceAtk={type:ty,t:0,acc:0};b.rnFaceCd=7;}}
     else{const F=b.rnFaceAtk;F.t+=dt;F.acc+=dt;const foes=rnFoes(b);
       if(F.type==='laser'){if(F.t>=.3){while(F.acc>=.13){F.acc-=.13;for(const o of foes){hurt(o,2);if(Math.random()<.4)burst(o.x,o.y,'#ff2a3a',3,160);}}}else F.acc=0;if(F.t>=1.3)b.rnFaceAtk=null;}
       else if(F.type==='snot'){while(F.acc>=.16){F.acc-=.16;const o=foes[Math.floor(Math.random()*foes.length)];if(!o)break;const n=rnFacePt(RN_FACE.nose[Math.random()<.5?0:1]);rnSnots.push({x:n[0],y:n[1],tx:o,t:0,dur:.45+Math.random()*.15,sx:n[0],sy:n[1],src:b,team:b.team});}if(F.t>=.9)b.rnFaceAtk=null;}
+      else if(F.type==='tears'){ // 눈물: 양쪽 눈에서 굵은 눈물방울이 쏟아져 떨어짐
+        while(F.acc>=.07){F.acc-=.07;const e=rnFacePt(RN_FACE.eyes[Math.random()<.5?0:1]);rnTears.push({x:e[0]+(Math.random()-.5)*14,y:e[1]+8,vx:(Math.random()-.5)*140,vy:40+Math.random()*60,src:b,team:b.team,r:4+Math.random()*3});}
+        if(F.t>=1.5)b.rnFaceAtk=null;}
+      else if(F.type==='sneeze'){ // 재채기: 콧구멍이 벌렁이다 에취! 돌풍
+        if(F.t>=.6&&!F.done){F.done=true;const n=rnFacePt([(RN_FACE.nose[0][0]+RN_FACE.nose[1][0])/2,RN_FACE.nose[0][1]]);
+          for(const o of foes){const dx=o.x-n[0],dy=o.y-n[1],d=Math.hypot(dx,dy)||1;hurt(o,6);o.vx+=dx/d*720;o.vy+=dy/d*720;o.kbT=.8;o.kbWb=o.wb||0;}
+          for(let i=0;i<40;i++){const a=Math.random()*6.283,sp=200+Math.random()*500;parts.push({x:n[0],y:n[1],vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.6,col:Math.random()<.5?'#c8f08a':'#ffffff'});}
+          rnFx.push({type:'gust',x:n[0],y:n[1],t:0,life:.6});}
+        if(F.t>=1.1)b.rnFaceAtk=null;}
+      else if(F.type==='suck'){ // 흡입: 입을 쩍 벌려 빨아들이다가 앙!
+        const m=rnFacePt(RN_FACE.mouth);
+        if(F.t<1.2){for(const o of foes){const dx=m[0]-o.x,dy=m[1]-o.y,d=Math.hypot(dx,dy)||1;o.vx+=dx/d*900*dt;o.vy+=dy/d*900*dt;}}
+        else if(!F.done){F.done=true;for(const o of foes){const dx=o.x-m[0],dy=o.y-m[1],d=Math.hypot(dx,dy)||1;if(d<150){hurt(o,10);o.vx+=dx/d*500;o.vy+=dy/d*500;burst(o.x,o.y,'#d4202c',12,260);}}rnFx.push({type:'chomp',x:m[0],y:m[1],t:0,life:.35});}
+        if(F.t>=1.5)b.rnFaceAtk=null;}
       else{while(F.acc>=.2){F.acc-=.2;const o=foes[Math.floor(Math.random()*foes.length)];if(!o)break;const m=rnFacePt(RN_FACE.mouth);rnKisses.push({x:m[0],y:m[1],sx:m[0],sy:m[1],T:o,t:0,dur:.4,src:b,team:b.team,rot:(Math.random()-.5)*.8});}if(F.t>=1)b.rnFaceAtk=null;}}}
   if(b.rnGuard>0){b.rnGuard-=dt;b.vx*=Math.pow(.05,dt);b.vy*=Math.pow(.05,dt);if(b.rnGuard<=0){const a=Math.random()*6.283;b.vx=Math.cos(a)*235;b.vy=Math.sin(a)*235;}}
   if(b.rnParry&&!b.rnCounter&&!b.rnUlt){const T=b.rnParry;b.rnParry=null;rnStartCounter(b,T);}
@@ -4943,6 +4957,11 @@ function rangoGlobalStep(dt){for(const f of rnFx)f.t+=dt;rnFx=rnFx.filter(f=>f.t
   for(const q of rnKisses){q.t+=dt;const u=Math.min(1,q.t/q.dur),T=q.T;if(T&&T.alive){q.ex=T.x;q.ey=T.y;}const e=u*u;q.x=q.sx+((q.ex||q.sx)-q.sx)*e;q.y=q.sy+((q.ey||q.sy)-q.sy)*e;
     if(u>=1&&!q.done){q.done=true;if(T&&T.alive){const prev=curAtk;curAtk=q.src;hurt(T,4);curAtk=prev;impactRing(T.x,T.y,'#ff6fa8',T.r*.4,T.r*2,.25);rnStamps.push({o:T,ox:(Math.random()-.5)*T.r*1.2,oy:(Math.random()-.5)*T.r*1.2,rot:q.rot,t:0,life:3,k:'kiss'});}}}
   rnKisses=rnKisses.filter(q=>!q.done);
+  for(const q of rnTears){q.vy+=520*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
+    for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+q.r){q.dead=1;const prev=curAtk;curAtk=q.src;hurt(o,2);curAtk=prev;o.slowT=Math.max(o.slowT||0,.6);
+      for(let i=0;i<5;i++){const a=-Math.PI*Math.random();parts.push({x:q.x,y:q.y,vx:Math.cos(a)*120,vy:Math.sin(a)*120,life:.35,col:'#8fd3ff'});}break;}}
+    if(q.y>H+10)q.dead=1;}
+  rnTears=rnTears.filter(q=>!q.dead);
   for(const st of rnStamps)st.t+=dt;rnStamps=rnStamps.filter(st=>st.t<st.life&&st.o&&st.o.alive);}
 function rnDrawVeinShield(x,y,r,now,seed){ // 혈관이 덩굴처럼 엮인 동심원 + 가운데 투명한 막
   const pulse=1+.04*Math.sin(now*7);
@@ -5006,7 +5025,13 @@ function drawRangoUlt(){
       ctx.save();const g=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],26);g.addColorStop(0,'#ffffff');g.addColorStop(.3,'#ff3b4a');g.addColorStop(1,'rgba(255,0,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],26,0,6.283);ctx.fill();ctx.restore();
       if(laserOn)for(const o of foes){if(typeof drawLaserBeam==='function')drawLaserBeam(p[0],p[1],o.x,o.y,'#ff2a3a','#ff5a6a',7,1);}}
     if(snotOn){for(const n of RN_FACE.nose){const p=rnFacePt(n);ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#8fd24a';ctx.beginPath();ctx.ellipse(p[0],p[1]+6+Math.sin(now*8)*3,5,9+Math.sin(now*8)*3,0,0,6.283);ctx.fill();ctx.restore();}}
-    if(kissOn){const m=rnFacePt(RN_FACE.mouth);ctx.save();rnLips(m[0],m[1],1.6+.2*Math.sin(now*20),0);ctx.restore();}}
+    if(kissOn){const m=rnFacePt(RN_FACE.mouth);ctx.save();rnLips(m[0],m[1],1.6+.2*Math.sin(now*20),0);ctx.restore();}
+    if(F&&F.type==='tears'){for(const e of RN_FACE.eyes){const p=rnFacePt(e);ctx.save();ctx.strokeStyle='rgba(143,211,255,.75)';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p[0],p[1]+8);ctx.quadraticCurveTo(p[0]+Math.sin(now*6)*6,p[1]+50,p[0]-4,p[1]+95);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.stroke();ctx.restore();}}
+    if(F&&F.type==='sneeze'){const n0=rnFacePt(RN_FACE.nose[0]),n1=rnFacePt(RN_FACE.nose[1]),fl=F.t<.6?1+F.t*1.2:Math.max(1,1.7-(F.t-.6)*2);ctx.save();ctx.fillStyle='rgba(20,0,0,.55)';for(const n of[n0,n1]){ctx.beginPath();ctx.ellipse(n[0],n[1],6*fl,4*fl,0,0,6.283);ctx.fill();}ctx.restore();}
+    if(F&&F.type==='suck'){const m=rnFacePt(RN_FACE.mouth),op=F.t<1.2?Math.min(1,F.t/.3):Math.max(0,1-(F.t-1.2)/.1);ctx.save();ctx.fillStyle='#1a0204';ctx.beginPath();ctx.ellipse(m[0],m[1],38*op,28*op,0,0,6.283);ctx.fill();
+      ctx.fillStyle='#fff';for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(m[0]+k*12-5,m[1]-28*op+2);ctx.lineTo(m[0]+k*12+5,m[1]-28*op+2);ctx.lineTo(m[0]+k*12,m[1]-28*op+10*op);ctx.fill();}
+      if(F.t<1.2){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.5;for(let k=0;k<8;k++){const a=k*.785+now*4,r=60+((now*200+k*30)%120);ctx.beginPath();ctx.arc(m[0],m[1],r,a,a+.6);ctx.stroke();}}ctx.restore();}}
+  for(const q of rnTears){ctx.save();ctx.fillStyle='rgba(143,211,255,.9)';ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI);ctx.lineTo(q.x,q.y-q.r*2.2);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(q.x-q.r*.35,q.y-q.r*.2,q.r*.3,0,6.283);ctx.fill();ctx.restore();}
   for(const q of rnSnots){ctx.save();ctx.fillStyle='#8fd24a';ctx.strokeStyle='#4f8a1e';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(q.x,q.y,7,9,Math.atan2(q.y-q.sy,q.x-q.sx)+Math.PI/2,0,6.283);ctx.fill();ctx.stroke();
     ctx.fillStyle='rgba(230,255,200,.8)';ctx.beginPath();ctx.arc(q.x-2,q.y-3,2,0,6.283);ctx.fill();ctx.restore();}
   for(const q of rnKisses){ctx.save();rnLips(q.x,q.y,.9+.4*(1-q.t/q.dur),q.rot);ctx.restore();}
@@ -5048,6 +5073,8 @@ function drawRangoFx(){
   for(const f of rnFx){const u=f.t/f.life;ctx.save();
     if(f.type==='ghost'){ctx.globalAlpha=(1-u)*.5;ctx.fillStyle='#1a0508';ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();ctx.strokeStyle='#d4202c';ctx.lineWidth=2;ctx.stroke();}
     else if(f.type==='gather'){const e=u*u;const x=f.x+(f.tx-f.x)*e,y=f.y+(f.ty-f.y)*e;ctx.globalAlpha=.4+.6*u;ctx.strokeStyle='#ff2a3a';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(f.tx-f.x)*.12,y+(f.ty-f.y)*.12);ctx.stroke();ctx.fillStyle='#1a0206';ctx.beginPath();ctx.arc(x,y,2.5,0,6.283);ctx.fill();}
+    else if(f.type==='gust'){ctx.globalAlpha=1-u;ctx.strokeStyle='rgba(220,255,200,.9)';ctx.lineWidth=3;for(let k=0;k<16;k++){const a=k*.3927,r0=20+u*80,r1=60+u*260;ctx.beginPath();ctx.moveTo(f.x+Math.cos(a)*r0,f.y+Math.sin(a)*r0);ctx.lineTo(f.x+Math.cos(a)*r1,f.y+Math.sin(a)*r1);ctx.stroke();}}
+    else if(f.type==='chomp'){ctx.globalAlpha=1-u;ctx.fillStyle='#fff';for(const sg of[-1,1]){for(let k=-3;k<=3;k++){ctx.beginPath();ctx.moveTo(f.x+k*14-6,f.y+sg*30*(1-u));ctx.lineTo(f.x+k*14+6,f.y+sg*30*(1-u));ctx.lineTo(f.x+k*14,f.y+sg*(30*(1-u)-14));ctx.fill();}}}
     else if(f.type==='parry'){ctx.globalAlpha=1-u;ctx.strokeStyle='#fff';ctx.lineWidth=3*(1-u)+1;ctx.beginPath();ctx.arc(f.x,f.y,f.r+12+u*14,0,6.283);ctx.stroke();ctx.strokeStyle='#ff3b4a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x,f.y,f.r+8+u*20,0,6.283);ctx.stroke();}
     else if(f.type==='stance'){ctx.globalAlpha=1-u;ctx.strokeStyle='#111';ctx.lineWidth=4;ctx.beginPath();ctx.arc(f.x,f.y,f.r+30*(1-u)+12,0,6.283);ctx.stroke();}
     else if(f.type==='slash'){ctx.translate(f.x,f.y);ctx.rotate(f.a);const L=f.s*(.6+u*.5);ctx.globalAlpha=1-u;ctx.lineCap='round';
