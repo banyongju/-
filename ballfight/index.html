@@ -4868,7 +4868,7 @@ function drawOmaeFx(){
 }
 // ===== 뿡뿡이: 움직일 때마다 방귀 → 독가스 =====
 const FP_ULT_USES=3;
-var fpClouds=[],fpFx=[],fpCovT=0,fpCid=0;const FP_MAX_DOTS=4;
+var fpClouds=[],fpFx=[],fpCovT=0,fpCid=0;const FP_MAX_DOTS=3;
 function fpUltPct(b){return b.fpUlt?100:Math.min(100,((b.fpUses||0)%FP_ULT_USES)/FP_ULT_USES*100);}
 function fpFartSnd(big){try{AC.resume();const t=AC.currentTime,o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
   const f0=big?90:115+Math.random()*60,du=big?.65:.2;o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*.45,t+du);
@@ -4889,7 +4889,7 @@ function fartSkill(b){
   // 대형 방귀: 주변을 날려버리고 반동으로 튀어나감
   fpFartSnd(true);shk=Math.max(shk,.35);
   for(const o of balls){if(!o.alive||o.team===b.team||o===b)continue;const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;
-    if(d<120+o.r){hurt(o,10);o.vx+=dx/d*520;o.vy+=dy/d*520;o.kbT=.6;o.kbWb=o.wb||0;o.fpDots=o.fpDots||[];o.fpDots.push({cid:-(++fpCid),t:3,tick:0,dmg:2,src:b});}}
+    if(d<120+o.r){hurt(o,10);o.vx+=dx/d*520;o.vy+=dy/d*520;o.kbT=.6;o.kbWb=o.wb||0;o.fpDots=o.fpDots||[];o.fpDots.push({cid:-(++fpCid),t:3,tick:0,dmg:1,src:b});}}
   for(let i=0;i<7;i++){const a=i*6.283/7+Math.random()*.4,rr=30+Math.random()*50;fpPuff(b,b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr,46,11);}
   fpFx.push({type:'blast',x:b.x,y:b.y,t:0,life:.5});
   const a=Math.random()*6.283;b.vx=Math.cos(a)*620;b.vy=Math.sin(a)*620;
@@ -4931,7 +4931,7 @@ function fartGlobalStep(dt){
   // 방귀 구슬 하나에 닿을 때마다 도트뎀이 따로따로 걸림 (도트 도는 중에 다른 방귀 맞으면 새 도트가 하나 더 추가)
   for(const o of balls){if(!o.alive){o.fpDots=null;continue;}
     {for(const c of fpClouds){if(c.team===o.team)continue;const cr=c.r0+(c.r-c.r0)*Math.min(1,c.t/.5);
-      if(Math.hypot(o.x-c.x,o.y-c.y)<cr+o.r*.6){c.id=c.id||(++fpCid);o.fpDots=o.fpDots||[];if(o.fpDots.length<FP_MAX_DOTS&&!o.fpDots.some(d=>d.cid===c.id))o.fpDots.push({cid:c.id,t:2.5,tick:0,dmg:[0,2,3,5][c.lv||1],src:c.src});}}}
+      if(Math.hypot(o.x-c.x,o.y-c.y)<cr+o.r*.6){c.id=c.id||(++fpCid);o.fpDots=o.fpDots||[];if(o.fpDots.length<FP_MAX_DOTS&&!o.fpDots.some(d=>d.cid===c.id))o.fpDots.push({cid:c.id,t:2.5,tick:0,dmg:[0,1,1.5,2.5][c.lv||1],src:c.src});}}}
     if(o.fpDots&&o.fpDots.length){let mx=0;
       for(const d of o.fpDots){d.t-=dt;d.tick+=dt;const iv=.5/d.dmg;while(d.tick>=iv){d.tick-=iv;const prev=curAtk;curAtk=d.src||curAtk;hurt(o,1);curAtk=prev;parts.push({x:o.x+(Math.random()-.5)*o.r,y:o.y-o.r,vx:(Math.random()-.5)*40,vy:-60,life:.5,col:d.dmg>=3?'#b070e0':'#9bd24a'});}mx=Math.max(mx,d.t);}
       o.fpDots=o.fpDots.filter(d=>d.t>0);o.fpPoison=mx;}
