@@ -1525,7 +1525,7 @@ function reset(){
     if(practice&&!raidMode&&slot===1){b.dummy=true;b.skill=null;b.name='루아녹스';b.img=ruaImg;b.x=430;b.y=300;b.vx=b.vy=0;}
     if(c===25&&!b.dummy&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
     return b});
-  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];rnFx=[];rnWaves=[];rnSnots=[];rnKisses=[];rnStamps=[];rnTears=[];rnHairs=[];rnBoogers=[];hbsLeapFx=[];fpIgnQ=[];evHoles=[];evHearts=[];evFx=[];fpClouds=[];fpFx=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omSlashes=[];omPlants=[];omSeeds=[];omGrains=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
+  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];rnFx=[];rnWaves=[];rnSnots=[];rnKisses=[];rnStamps=[];rnTears=[];rnHairs=[];rnBoogers=[];hbsLeapFx=[];fpIgnQ=[];evHoles=[];evHearts=[];evFx=[];evBlood=[];evSplats=[];fpClouds=[];fpFx=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omSlashes=[];omPlants=[];omSeeds=[];omGrains=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
   bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;buildUI();
   try{fuSrc&&fuSrc.stop()}catch(e){}fuSrc=null;
   dkT0=performance.now();
@@ -4899,10 +4899,24 @@ function evoltoStep(b,dt){
   // 패시브: 부딪힌 여자 캐릭터의 심장을 뽑아냄 (폭주 중엔 쿨 짧음)
   if(b.evGrabCd<=0&&!(b.stun>0)){for(const o of balls){if(!o.alive||o===b||o.team===b.team||air(o)||!evIsFemale(o))continue;
     if(Math.hypot(o.x-b.x,o.y-b.y)<b.r+o.r+6){b.evGrabCd=b.evRage?.35:EV_GRAB_CD;const prev=curAtk;curAtk=b;hurt(o,b.evRage?4:8);curAtk=prev;o.evHeartless=4;o.stun=Math.max(o.stun||0,.35);
-      const a=Math.atan2(o.y-b.y,o.x-b.x);evFx.push({type:'grab',x:b.x,y:b.y,a,t:0,life:.2,o});
+      const a=Math.atan2(o.y-b.y,o.x-b.x);evFx.push({type:'grab',x:b.x,y:b.y,a,t:0,life:.2,o});evBleed(o,a);evRipSnd();
       {const ba=a+Math.PI+(Math.random()-.5)*1.1,sp=520+Math.random()*260;evHearts.push({x:o.x,y:o.y,t:0,life:1e9,src:b,from:o,thrown:true,vx:Math.cos(ba)*sp,vy:Math.sin(ba)*sp,rot:0,vr:(Math.random()-.5)*20});b.hp=Math.min(b.maxHp||300,b.hp+1);}burst(o.x,o.y,'#d0102a',18,280);sfx('hit');shk=Math.max(shk,.3);break;}}}
 }
+var evBlood=[],evSplats=[];
+function evBleed(o,a){ // 뽑힌 자리에서 피가 뿜어져 나와 바닥에 튐
+  for(let i=0;i<22;i++){const sp=160+Math.random()*420,aa=a+(Math.random()-.5)*1.4;evBlood.push({x:o.x+Math.cos(a)*o.r*.6,y:o.y+Math.sin(a)*o.r*.6,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,z:6+Math.random()*10,vz:60+Math.random()*160,r:1.5+Math.random()*2.5});}
+  evSplats.push({x:o.x,y:o.y,r:o.r*.7+Math.random()*6,rot:Math.random()*6.28,seed:Math.random()*99});
+  o.evBleedT=Math.max(o.evBleedT||0,1.2);}
+function evRipSnd(){try{AC.resume();const t=AC.currentTime,n=AC.sampleRate*.35|0,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++){const u=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-u,2.2)*(.6+.4*Math.sin(u*90+Math.sin(u*37)*4));}
+  const src=AC.createBufferSource();src.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(2400,t);f.frequency.exponentialRampToValueAtTime(380,t+.3);f.Q.value=5;
+  const g=AC.createGain();g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.34);src.connect(f);f.connect(g);g.connect(AC.destination);src.start(t);
+  const o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);og.gain.setValueAtTime(.5,t);og.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(og);og.connect(AC.destination);o.start(t);o.stop(t+.22);}catch(e){}}
 function evoltoGlobalStep(dt){
+  for(const p of evBlood){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vz-=900*dt;p.z+=p.vz*dt;p.vx*=Math.pow(.3,dt);p.vy*=Math.pow(.3,dt);
+    if(p.z<=0){p.dead=1;if(Math.random()<.55)evSplats.push({x:p.x,y:p.y,r:p.r*(1.2+Math.random()*1.6),rot:Math.random()*6.28,seed:Math.random()*99,drop:true});}}
+  evBlood=evBlood.filter(p=>!p.dead);if(evSplats.length>700)evSplats.splice(0,evSplats.length-700);
+  for(const o of balls){if(o.evBleedT>0){o.evBleedT-=dt;if(Math.random()<dt*14)evBlood.push({x:o.x+(Math.random()-.5)*o.r,y:o.y+(Math.random()-.5)*o.r,vx:-o.vx*.2+(Math.random()-.5)*60,vy:-o.vy*.2+(Math.random()-.5)*60,z:4,vz:20,r:1.2+Math.random()*1.6});}}
   for(const o of balls)if(o.evHeartless>0)o.evHeartless-=dt;
   // 블랙홀 탄
   for(const f of evFx){f.t+=dt;if(f.type==='orb'&&!f.done){f.x+=f.vx*dt;f.y+=f.vy*dt;
@@ -4941,6 +4955,9 @@ function evDrawOrganHeart(x,y,s,t){ // 실제 심장 모양(대동맥·혈관 �
   ctx.restore();}
 function evHeartPath(x,y,s){ctx.beginPath();ctx.moveTo(x,y+s*.35);ctx.bezierCurveTo(x-s*1.1,y-s*.35,x-s*.55,y-s*1.05,x,y-s*.45);ctx.bezierCurveTo(x+s*.55,y-s*1.05,x+s*1.1,y-s*.35,x,y+s*.35);ctx.closePath();}
 function drawEvoltoHoles(){const now=performance.now()/1000;
+  if(evSplats.length){ctx.save();for(const sp of evSplats){ctx.fillStyle=sp.drop?'rgba(110,0,12,.75)':'rgba(95,0,10,.7)';ctx.beginPath();
+    for(let i=0;i<=24;i++){const a=i/24*6.283+sp.rot,rr=sp.r*(.8+.18*Math.sin(a*3+sp.seed)+.1*Math.sin(a*7+sp.seed*2));i?ctx.lineTo(sp.x+Math.cos(a)*rr,sp.y+Math.sin(a)*rr):ctx.moveTo(sp.x+Math.cos(a)*rr,sp.y+Math.sin(a)*rr);}ctx.closePath();ctx.fill();
+    if(!sp.drop){ctx.fillStyle='rgba(150,10,25,.5)';ctx.beginPath();ctx.arc(sp.x-sp.r*.2,sp.y-sp.r*.2,sp.r*.35,0,6.283);ctx.fill();}}ctx.restore();}
   for(const h of evHoles){if(h.r<1)continue;ctx.save();
     const g=ctx.createRadialGradient(h.x,h.y,h.r*.6,h.x,h.y,h.r*2.6);g.addColorStop(0,'rgba(120,0,40,.55)');g.addColorStop(.5,'rgba(80,0,60,.25)');g.addColorStop(1,'rgba(40,0,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(h.x,h.y,h.r*2.6,0,6.283);ctx.fill();
     for(let k=0;k<3;k++){ctx.strokeStyle=['rgba(230,40,70,.75)','rgba(255,170,200,.5)','rgba(160,60,220,.6)'][k];ctx.lineWidth=h.big?5-k:3-k*.6;ctx.beginPath();
@@ -4956,6 +4973,7 @@ function drawEvoltoFx(){const now=performance.now()/1000;
     else if(f.type==='collapse'){const R=60+Math.hypot(W,H)*.7*u;ctx.globalAlpha=Math.max(0,1-u);const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.3,'rgba(255,60,100,.7)');g.addColorStop(.7,'rgba(120,20,160,.4)');g.addColorStop(1,'rgba(40,0,40,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
       ctx.strokeStyle='#fff';ctx.lineWidth=12*(1-u)+2;ctx.beginPath();ctx.arc(f.x,f.y,R*.85,0,6.283);ctx.stroke();}
     ctx.restore();}
+  if(evBlood.length){ctx.save();for(const p of evBlood){ctx.fillStyle='#8a0010';ctx.beginPath();ctx.ellipse(p.x,p.y-p.z,p.r,p.r*(1+Math.min(1.5,Math.abs(p.vz)/300)),0,0,6.283);ctx.fill();}ctx.restore();}
   for(const q of evHearts){const beat=1+.16*Math.max(0,Math.sin(q.t*14))**4,s=12*beat*(q.t<.25?q.t/.25:1)*(q.crush?Math.max(0,(q.life-q.t)/.3):1);if(s<.5)continue;if(q.thrown){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);evDrawOrganHeart(0,0,11,q.t);ctx.restore();continue;}evDrawOrganHeart(q.x,q.y,s,q.t);}
   for(const o of balls){if(!o.alive||o.skill!=='evolto'||!o.evRage)continue;ctx.save();const p=.5+.5*Math.sin(performance.now()/70);ctx.shadowColor='#ff1030';ctx.shadowBlur=18;ctx.strokeStyle='rgba(230,20,50,'+(.6+.4*p)+')';ctx.lineWidth=3+p*2;ctx.beginPath();ctx.arc(o.x,o.y,o.r+5+p*3,0,6.283);ctx.stroke();ctx.restore();}
   for(const o of balls){if(!o.alive||!(o.evHeartless>0))continue;ctx.save();ctx.globalAlpha=.55;ctx.strokeStyle='#5a0010';ctx.setLineDash([4,4]);ctx.lineWidth=2;evHeartPath(o.x,o.y-o.r-8,7);ctx.stroke();ctx.restore();}
