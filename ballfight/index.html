@@ -4975,7 +4975,7 @@ function evoltoGlobalStep(dt){
   for(const p of evPortals){p.t+=dt;p.r=p.R*Math.min(1,p.t/.3);if(p.flash>0)p.flash-=dt;}
   for(const l of evLasers)l.t+=dt;evLasers=evLasers.filter(l=>l.t<l.life);
   {const add=[];for(const k of evBlades){k.used=k.used||new Set();for(const p of evPortals){if(p.src!==k.src||k.used.has(p.id))continue;if(Math.hypot(k.x-p.x,k.y-p.y)<p.R){k.used.add(p.id);p.flash=.3;const T=evNearest({x:p.x,y:p.y,team:k.team});const a=T?Math.atan2(T.y-p.y,T.x-p.x):Math.atan2(k.vy,k.vx);
-      for(const off of [-.05,.05])add.push({x:p.x,y:p.y,vx:Math.cos(a+off)*760,vy:Math.sin(a+off)*760,rot:a,t:0,team:k.team,src:k.src,hit:new Set(),used:new Set([...k.used]),dmg:Math.round((k.dmg||7)*1.5),big:(k.big||1)*1.2,home:true});}}}evBlades.push(...add);}
+      for(const off of [-.05,.05])add.push({x:p.x,y:p.y,vx:Math.cos(a+off)*760,vy:Math.sin(a+off)*760,rot:a,t:0,team:k.team,src:k.src,hit:new Set(),used:new Set([...k.used]),dmg:Math.round((k.dmg||7)*1.5),big:(k.big||1)*1.2,home:evPortals.filter(q=>q.src===k.src).length>=2});}}}evBlades.push(...add);}
   for(const k of evBlades){
     if(k.home){let T=null,m=1e9;for(const o of balls){if(!o.alive||o.team===k.team||air(o)||k.hit.has(o))continue;const d=Math.hypot(o.x-k.x,o.y-k.y);if(d<m){m=d;T=o;}}
       if(T){const sp=Math.hypot(k.vx,k.vy)||1,cur=Math.atan2(k.vy,k.vx),want=Math.atan2(T.y-k.y,T.x-k.x);let da=Math.atan2(Math.sin(want-cur),Math.cos(want-cur));const mx=7*dt;da=Math.max(-mx,Math.min(mx,da));const na=cur+da;k.vx=Math.cos(na)*sp;k.vy=Math.sin(na)*sp;}}
