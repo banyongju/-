@@ -5061,7 +5061,7 @@ function drawEvoltoFx(){const now=performance.now()/1000;
 }
 // ===== 뿡뿡이: 움직일 때마다 방귀 → 독가스 =====
 const FP_ULT_USES=3;
-var fpClouds=[],fpFx=[],fpCovT=0,fpCid=0;const FP_MAX_DOTS=3,FP_MAX_STACK=10;
+var fpClouds=[],fpFx=[],fpCovT=0,fpCid=0;const FP_MAX_DOTS=3,FP_MAX_STACK=6;
 function fpUltPct(b){return b.fpUlt?100:Math.min(100,((b.fpUses||0)%FP_ULT_USES)/FP_ULT_USES*100);}
 function fpFartSnd(big){try{AC.resume();const t=AC.currentTime,o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
   const f0=big?90:115+Math.random()*60,du=big?.65:.2;o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*.45,t+du);
@@ -5082,7 +5082,7 @@ function fartSkill(b){
   // 대형 방귀: 주변을 날려버리고 반동으로 튀어나감
   fpFartSnd(true);shk=Math.max(shk,.35);
   for(const o of balls){if(!o.alive||o.team===b.team||o===b)continue;const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;
-    if(d<120+o.r){hurt(o,10);o.vx+=dx/d*520;o.vy+=dy/d*520;o.kbT=.6;o.kbWb=o.wb||0;o.fpStack=Math.min(FP_MAX_STACK,(o.fpStack||0)+1);o.fpPoisonT=2.5;o.fpSrc=b;}}
+    if(d<120+o.r){hurt(o,7);o.vx+=dx/d*520;o.vy+=dy/d*520;o.kbT=.6;o.kbWb=o.wb||0;o.fpStack=Math.min(FP_MAX_STACK,(o.fpStack||0)+1);o.fpPoisonT=2.5;o.fpSrc=b;}}
   for(let i=0;i<7;i++){const a=i*6.283/7+Math.random()*.4,rr=30+Math.random()*50;fpPuff(b,b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr,46,11);}
   fpFx.push({type:'blast',x:b.x,y:b.y,t:0,life:.5});
   const a=Math.random()*6.283;b.vx=Math.cos(a)*620;b.vy=Math.sin(a)*620;
@@ -5107,8 +5107,8 @@ function fartStep(b,dt){
       fpFx.push({type:'quake',x:cx,y:cy,t:0,life:.7,R:130+k*120});
       const rings=k===0?[0,110]:[R+110];
       for(const rr of rings){const n=rr===0?1:Math.ceil(6.283*rr/88);for(let i=0;i<n;i++){const a=i/n*6.283+k*.3,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;
-        if(x<-30||x>W+30||y<-30||y>H+30)continue;fpClouds.push({x,y,r0:20,r:40*(1+.4*(lv-1)),t:0,life:12,lv,team:b.team,src:b,seed:Math.random()*6.28,vx:Math.cos(a)*40,vy:Math.sin(a)*40});}}
-      for(const o of balls){if(!o.alive||o.team===b.team)continue;const dx=o.x-cx,dy=o.y-cy,d=Math.hypot(dx,dy)||1;if(d<130+k*120+o.r){const prev=curAtk;curAtk=b;hurt(o,4);curAtk=prev;o.vx+=dx/d*260;o.vy+=dy/d*260;}}}
+        if(x<-30||x>W+30||y<-30||y>H+30)continue;fpClouds.push({x,y,r0:20,r:40*(1+.4*(lv-1)),t:0,life:9,lv,team:b.team,src:b,seed:Math.random()*6.28,vx:Math.cos(a)*40,vy:Math.sin(a)*40});}}
+      for(const o of balls){if(!o.alive||o.team===b.team)continue;const dx=o.x-cx,dy=o.y-cy,d=Math.hypot(dx,dy)||1;if(d<130+k*120+o.r){const prev=curAtk;curAtk=b;hurt(o,3);curAtk=prev;o.vx+=dx/d*260;o.vy+=dy/d*260;}}}
     if(U.t>=3.0){b.fpUlt=null;b.fpHoldT=4;const a=Math.random()*6.283;b.vx=Math.cos(a)*235;b.vy=Math.sin(a)*235;}}
 }
 // 예저리 불꽃이 방귀 구슬에 닿으면 펑! (겹친 구슬로 연쇄 폭발)
@@ -5133,7 +5133,7 @@ function fpMegaBoom(b){ // 맵의 70%가 방귀로 차면 전부 불붙어 대�
   scrFlash=Math.max(scrFlash,.9);shk=Math.max(shk,1.2);fpFartSnd(true);sfx('ult');
   for(const c of fpClouds){if(c.team!==b.team)continue;fpFx.push({type:'ign',x:c.x,y:c.y,r:c.r*1.8,t:0,life:.7,d:Math.random()*.35});c.t=c.life;}
   fpFx.push({type:'mega',x:W/2,y:H/2,t:0,life:1.1});
-  for(const o of balls){if(!o.alive||o.team===b.team)continue;const prev=curAtk;curAtk=b;hurt(o,50);curAtk=prev;const dx=o.x-W/2,dy=o.y-H/2,d=Math.hypot(dx,dy)||1;o.vx+=dx/d*700;o.vy+=dy/d*700;o.kbT=.8;o.kbWb=o.wb||0;burst(o.x,o.y,'#ff9a2a',26,380);burst(o.x,o.y,'#ffe26a',14,300);}}
+  for(const o of balls){if(!o.alive||o.team===b.team)continue;const prev=curAtk;curAtk=b;hurt(o,35);curAtk=prev;const dx=o.x-W/2,dy=o.y-H/2,d=Math.hypot(dx,dy)||1;o.vx+=dx/d*700;o.vy+=dy/d*700;o.kbT=.8;o.kbWb=o.wb||0;burst(o.x,o.y,'#ff9a2a',26,380);burst(o.x,o.y,'#ffe26a',14,300);}}
 function fartGlobalStep(dt){
   fpIgnStep(dt);
   fpCovT=(typeof fpCovT==='number'?fpCovT:0)-dt;
@@ -5146,7 +5146,7 @@ function fartGlobalStep(dt){
     for(const c of fpClouds){if(c.team===o.team)continue;const cr=c.r0+(c.r-c.r0)*Math.min(1,c.t/.5);
       if(Math.hypot(o.x-c.x,o.y-c.y)<cr+o.r*.6){c.hitS=c.hitS||new Set();if(!c.hitS.has(o)){c.hitS.add(o);o.fpStack=Math.min(FP_MAX_STACK,(o.fpStack||0)+(c.lv||1));o.fpPoisonT=2.5;o.fpSrc=c.src;}}}
     if(o.fpStack>0){o.fpPoisonT-=dt;o.fpTick=(o.fpTick||0)+dt;
-      if(o.fpTick>=.5){o.fpTick-=.5;const prev=curAtk;curAtk=o.fpSrc||curAtk;hurt(o,o.fpStack);curAtk=prev;parts.push({x:o.x,y:o.y-o.r,vx:(Math.random()-.5)*40,vy:-60,life:.5,col:o.fpStack>=6?'#b070e0':'#9bd24a'});}
+      if(o.fpTick>=.6){o.fpTick-=.6;const prev=curAtk;curAtk=o.fpSrc||curAtk;hurt(o,o.fpStack);curAtk=prev;parts.push({x:o.x,y:o.y-o.r,vx:(Math.random()-.5)*40,vy:-60,life:.5,col:o.fpStack>=6?'#b070e0':'#9bd24a'});}
       if(o.fpPoisonT<=0){o.fpStack=0;o.fpTick=0;}}
     o.fpPoison=o.fpStack>0?o.fpPoisonT:0;}
 }
