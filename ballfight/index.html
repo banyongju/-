@@ -4892,9 +4892,13 @@ function evoltoStep(b,dt){
   if(!b.alive)return;
   b.evGrabCd=(b.evGrabCd||0)-dt;
   if(b.evUlt){b.evUlt.t+=dt;const k=Math.min(1,dt*1.5);b.vx*=1-k*.5;b.vy*=1-k*.5;if(b.evUlt.t>=4.4)b.evUlt=null;}
-  // 패시브: 부딪힌 적의 심장을 뽑아냄
-  if(b.evGrabCd<=0&&!(b.stun>0)){for(const o of balls){if(!o.alive||o===b||o.team===b.team||air(o)||o.evHeartless>0||!evIsFemale(o))continue;
-    if(Math.hypot(o.x-b.x,o.y-b.y)<b.r+o.r+6){b.evGrabCd=EV_GRAB_CD;const prev=curAtk;curAtk=b;hurt(o,10);curAtk=prev;o.evHeartless=4;o.stun=Math.max(o.stun||0,.35);
+  // 폭주: 여자 캐릭터가 보이면 그쪽으로 계속 돌진하며 심장을 여러 번 뽑음
+  let FT=null,fm=1e9;for(const o of balls){if(!o.alive||o.team===b.team||air(o)||!evIsFemale(o))continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<fm){fm=d;FT=o;}}
+  b.evRage=!!FT&&!b.evUlt;
+  if(b.evRage&&!(b.stun>0)){b.evDash=(b.evDash||0)-dt;if(b.evDash<=0){b.evDash=.85;const dx=FT.x-b.x,dy=FT.y-b.y,d=Math.hypot(dx,dy)||1;b.vx=dx/d*600;b.vy=dy/d*600;evFx.push({type:'dash',x:b.x,y:b.y,a:Math.atan2(dy,dx),t:0,life:.3});}}
+  // 패시브: 부딪힌 여자 캐릭터의 심장을 뽑아냄 (폭주 중엔 쿨 짧음)
+  if(b.evGrabCd<=0&&!(b.stun>0)){for(const o of balls){if(!o.alive||o===b||o.team===b.team||air(o)||!evIsFemale(o))continue;
+    if(Math.hypot(o.x-b.x,o.y-b.y)<b.r+o.r+6){b.evGrabCd=b.evRage?1.1:EV_GRAB_CD;const prev=curAtk;curAtk=b;hurt(o,8);curAtk=prev;o.evHeartless=4;o.stun=Math.max(o.stun||0,.35);
       const a=Math.atan2(o.y-b.y,o.x-b.x);evFx.push({type:'grab',x:b.x,y:b.y,a,t:0,life:.35,o});
       evHearts.push({x:o.x,y:o.y,t:0,life:4,src:b,from:o,beat:0});burst(o.x,o.y,'#d0102a',18,280);sfx('hit');shk=Math.max(shk,.3);break;}}}
 }
@@ -4932,12 +4936,14 @@ function drawEvoltoFx(){const now=performance.now()/1000;
     if(f.type==='orb'&&!f.done){ctx.fillStyle='#000';ctx.shadowColor='#e0204a';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(f.x,f.y,12,0,6.283);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(230,40,70,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x,f.y,15,now*8,now*8+4);ctx.stroke();}
     else if(f.type==='grab'){const o=f.o,len=(o?Math.hypot(o.x-f.x,o.y-f.y):40)*Math.sin(Math.min(1,u)*Math.PI);ctx.translate(f.x,f.y);ctx.rotate(f.a);ctx.strokeStyle='#e9e9f0';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(len,0);ctx.stroke();ctx.strokeStyle='#c8102e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(len,0);ctx.stroke();
       ctx.fillStyle='#e9e9f0';for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(len,k*5);ctx.lineTo(len+12,k*7);ctx.lineTo(len+2,k*5+2);ctx.fill();}}
+    else if(f.type==='dash'){ctx.translate(f.x,f.y);ctx.rotate(f.a+Math.PI);ctx.globalAlpha=Math.max(0,1-u);for(let k=0;k<4;k++){ctx.strokeStyle=k%2?'rgba(255,255,255,.8)':'rgba(220,20,50,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(10,(k-1.5)*9);ctx.lineTo(50+u*40,(k-1.5)*12);ctx.stroke();}}
     else if(f.type==='collapse'){const R=60+Math.hypot(W,H)*.7*u;ctx.globalAlpha=Math.max(0,1-u);const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.3,'rgba(255,60,100,.7)');g.addColorStop(.7,'rgba(120,20,160,.4)');g.addColorStop(1,'rgba(40,0,40,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
       ctx.strokeStyle='#fff';ctx.lineWidth=12*(1-u)+2;ctx.beginPath();ctx.arc(f.x,f.y,R*.85,0,6.283);ctx.stroke();}
     ctx.restore();}
   for(const q of evHearts){const beat=1+.18*Math.max(0,Math.sin(q.t*14))**4,s=11*beat*(q.t<.25?q.t/.25:1)*(q.crush?Math.max(0,(q.life-q.t)/.3):1);if(s<.5)continue;ctx.save();ctx.shadowColor='#ff2040';ctx.shadowBlur=14;
     const g=ctx.createLinearGradient(q.x,q.y-s,q.x,q.y+s);g.addColorStop(0,'#ff5a6e');g.addColorStop(1,'#a0001a');ctx.fillStyle=g;evHeartPath(q.x,q.y,s);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#5a0010';ctx.lineWidth=1.5;ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(q.x-s*.35,q.y-s*.45,s*.16,s*.1,-.6,0,6.283);ctx.fill();ctx.restore();}
+  for(const o of balls){if(!o.alive||o.skill!=='evolto'||!o.evRage)continue;ctx.save();const p=.5+.5*Math.sin(performance.now()/70);ctx.shadowColor='#ff1030';ctx.shadowBlur=18;ctx.strokeStyle='rgba(230,20,50,'+(.6+.4*p)+')';ctx.lineWidth=3+p*2;ctx.beginPath();ctx.arc(o.x,o.y,o.r+5+p*3,0,6.283);ctx.stroke();ctx.restore();}
   for(const o of balls){if(!o.alive||!(o.evHeartless>0))continue;ctx.save();ctx.globalAlpha=.55;ctx.strokeStyle='#5a0010';ctx.setLineDash([4,4]);ctx.lineWidth=2;evHeartPath(o.x,o.y-o.r-8,7);ctx.stroke();ctx.restore();}
 }
 // ===== 뿡뿡이: 움직일 때마다 방귀 → 독가스 =====
