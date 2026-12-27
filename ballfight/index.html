@@ -4928,8 +4928,8 @@ function fartGlobalStep(dt){
   for(const c of fpClouds){c.t+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=.98;c.vy*=.98;if(c.t>.5)c.r=Math.min(c.r+c.r*.09*dt,140);}
   fpClouds=fpClouds.filter(c=>c.t<c.life);
   for(const o of balls){if(!o.alive)continue;
-    if(!air(o)){let inC=null;for(const c of fpClouds){if(c.team===o.team)continue;const cr=c.r0+(c.r-c.r0)*Math.min(1,c.t/.5);if(Math.hypot(o.x-c.x,o.y-c.y)<cr+o.r*.6){if(!inC||(c.lv||1)>(inC.lv||1))inC=c;}}
-      if(inC){o.fpPoison=Math.max(o.fpPoison||0,2.5);o.fpSrc=inC.src;o.fpLv=inC.lv||1;}}
+    if(!air(o)){let inC=null,sum=0;for(const c of fpClouds){if(c.team===o.team)continue;const cr=c.r0+(c.r-c.r0)*Math.min(1,c.t/.5);if(Math.hypot(o.x-c.x,o.y-c.y)<cr+o.r*.6){sum+=c.lv||1;if(!inC||(c.lv||1)>(inC.lv||1))inC=c;}}
+      if(inC){o.fpPoison=Math.max(o.fpPoison||0,2.5);o.fpSrc=inC.src;o.fpLv=Math.min(8,sum);}}
     if(o.fpPoison>0){o.fpPoison-=dt;o.fpTick=(o.fpTick||0)+dt;
       if(o.fpTick>=.5){o.fpTick=0;const prev=curAtk;curAtk=o.fpSrc||curAtk;hurt(o,o.fpLv||1);curAtk=prev;parts.push({x:o.x,y:o.y-o.r,vx:(Math.random()-.5)*40,vy:-60,life:.5,col:'#9bd24a'});}}
     else{o.fpTick=0;o.fpLv=0;}}
