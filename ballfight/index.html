@@ -4615,7 +4615,7 @@ function omLegPts(b,k,now){ // 다리 관절 좌표: 평소엔 몸 주위를 빙
 }
 function omaeStep(b,dt){
   if(!b.alive)return;
-  if(!b.omInit){b.omInit=1;if(!b.dummy){b.maxHp=220;b.hp=220;}}
+  if(!b.omInit){b.omInit=1;if(!b.dummy){b.maxHp=300;b.hp=300;}}
   {const now=performance.now()/1000;
    if(!b.omLegs)b.omLegs=[0,1,2].map(k=>({a:k*2.0944+Math.random()*.5,v:(Math.random()-.5)*4,tg:k*2.0944,tt:0,f:4+Math.random()*3,p:Math.random()*6}));
    for(let k=0;k<3;k++){const g=b.omLegs[k];g.tt-=dt;if(g.tt<=0){g.tt=1+Math.random()*1.5;g.tg=g.a+(Math.random()-.5)*3;g.f=3.5+Math.random()*4;}
