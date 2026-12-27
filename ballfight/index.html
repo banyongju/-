@@ -4933,7 +4933,7 @@ function fartGlobalStep(dt){
     {for(const c of fpClouds){if(c.team===o.team)continue;const cr=c.r0+(c.r-c.r0)*Math.min(1,c.t/.5);
       if(Math.hypot(o.x-c.x,o.y-c.y)<cr+o.r*.6){c.id=c.id||(++fpCid);o.fpDots=o.fpDots||[];if(o.fpDots.length<FP_MAX_DOTS&&!o.fpDots.some(d=>d.cid===c.id))o.fpDots.push({cid:c.id,t:2.5,tick:0,dmg:[0,2,3,5][c.lv||1],src:c.src});}}}
     if(o.fpDots&&o.fpDots.length){let mx=0;
-      for(const d of o.fpDots){d.t-=dt;d.tick+=dt;if(d.tick>=.5){d.tick-=.5;const prev=curAtk;curAtk=d.src||curAtk;hurt(o,d.dmg);curAtk=prev;parts.push({x:o.x+(Math.random()-.5)*o.r,y:o.y-o.r,vx:(Math.random()-.5)*40,vy:-60,life:.5,col:d.dmg>=3?'#b070e0':'#9bd24a'});}mx=Math.max(mx,d.t);}
+      for(const d of o.fpDots){d.t-=dt;d.tick+=dt;const iv=.5/d.dmg;while(d.tick>=iv){d.tick-=iv;const prev=curAtk;curAtk=d.src||curAtk;hurt(o,1);curAtk=prev;parts.push({x:o.x+(Math.random()-.5)*o.r,y:o.y-o.r,vx:(Math.random()-.5)*40,vy:-60,life:.5,col:d.dmg>=3?'#b070e0':'#9bd24a'});}mx=Math.max(mx,d.t);}
       o.fpDots=o.fpDots.filter(d=>d.t>0);o.fpPoison=mx;}
     else o.fpPoison=0;}
 }
