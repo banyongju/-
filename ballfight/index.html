@@ -4882,7 +4882,7 @@ function rnStartCounter(b,T){
   const dmg=Math.min(70,Math.round((b.rnStore||0)*.9)+6);b.rnStore=0;
   b.rnCounter={T,t:0,dmg,sx:b.x,sy:b.y,hit:false};b.rnGuard=0;b.vx=b.vy=0;
 }
-const RN_FACE={w:420,h:490,eyes:[[135,223],[250,221]],nose:[[185,297],[209,297]],mouth:[197,345]};
+const RN_FACE={w:420,h:490,eyes:[[135,223],[250,221]],nose:[[185,297],[209,297]],mouth:[198,347]};
 function rnFaceSc(){return Math.max(W/RN_FACE.w,H/RN_FACE.h);}
 function rnFacePt(p){const sc=rnFaceSc();return [W/2+(p[0]-RN_FACE.w/2)*sc,H/2+(p[1]-RN_FACE.h/2)*sc];}
 function rnStartUlt(b){b.rnUlt={t:0,store:Math.max(20,b.rnStore||0),tick:0,snot:0,kiss:0,healed:false};b.rnStore=0;b.rnGuard=0;b.vx=b.vy=0;shk=Math.max(shk,.25);}
@@ -5042,14 +5042,14 @@ function drawRangoUlt(){
       ctx.save();const g=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],26);g.addColorStop(0,'#ffffff');g.addColorStop(.3,'#ff3b4a');g.addColorStop(1,'rgba(255,0,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],26,0,6.283);ctx.fill();ctx.restore();
       if(laserOn)for(const o of foes){if(typeof drawLaserBeam==='function')drawLaserBeam(p[0],p[1],o.x,o.y,'#ff2a3a','#ff5a6a',U?13:7,1);if(U){ctx.save();ctx.globalAlpha=.6+.4*Math.sin(now*40);const g2=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*1.6);g2.addColorStop(0,'#fff');g2.addColorStop(.4,'#ff3b4a');g2.addColorStop(1,'rgba(255,0,20,0)');ctx.fillStyle=g2;ctx.beginPath();ctx.arc(o.x,o.y,o.r*1.6,0,6.283);ctx.fill();ctx.restore();}}}
     if(snotOn){for(const n of RN_FACE.nose){const p=rnFacePt(n);ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#8fd24a';ctx.beginPath();ctx.ellipse(p[0],p[1]+6+Math.sin(now*8)*3,5,9+Math.sin(now*8)*3,0,0,6.283);ctx.fill();ctx.restore();}}
-    if(kissOn){const m=rnFacePt(RN_FACE.mouth);rnRealLips(m[0],m[1],1.12+.08*Math.sin(now*20),0);}
+    if(kissOn){const m=rnFacePt(RN_FACE.mouth);rnMouthPatch();rnRealLips(m[0],m[1],1+.05*Math.sin(now*20),0);}
     if(F&&F.type==='tears'){for(const e of RN_FACE.eyes){const p=rnFacePt(e);ctx.save();ctx.strokeStyle='rgba(143,211,255,.75)';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p[0],p[1]+8);ctx.quadraticCurveTo(p[0]+Math.sin(now*6)*6,p[1]+50,p[0]-4,p[1]+95);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.stroke();ctx.restore();}}
     if(F&&F.type==='sneeze'){const n0=rnFacePt(RN_FACE.nose[0]),n1=rnFacePt(RN_FACE.nose[1]),fl=F.t<.6?1+F.t*1.2:Math.max(1,1.7-(F.t-.6)*2);ctx.save();ctx.fillStyle='rgba(20,0,0,.55)';for(const n of[n0,n1]){ctx.beginPath();ctx.ellipse(n[0],n[1],6*fl,4*fl,0,0,6.283);ctx.fill();}ctx.restore();}
-    if(F&&F.type==='smooch'&&F.T&&F.T.alive&&F.ext>0){const m=rnFacePt(RN_FACE.mouth),T=F.T,e=F.ext,tx=m[0]+(T.x-m[0])*e,ty=m[1]+(T.y-m[1])*e,ang=Math.atan2(T.y-m[1],T.x-m[0]),k=rnFaceSc();
+    if(F&&F.type==='smooch'&&F.T&&F.T.alive&&F.ext>0){rnMouthPatch();const m=rnFacePt(RN_FACE.mouth),T=F.T,e=F.ext,tx=m[0]+(T.x-m[0])*e,ty=m[1]+(T.y-m[1])*e,ang=Math.atan2(T.y-m[1],T.x-m[0]),k=rnFaceSc();
       ctx.save();ctx.lineCap='round';ctx.strokeStyle='#9a5a4a';ctx.lineWidth=30*k;ctx.beginPath();ctx.moveTo(m[0],m[1]);ctx.lineTo(tx,ty);ctx.stroke();
       ctx.strokeStyle='#d9a08a';ctx.lineWidth=26*k;ctx.stroke();ctx.strokeStyle='rgba(255,220,205,.5)';ctx.lineWidth=6*k;ctx.beginPath();ctx.moveTo(m[0],m[1]-8*k);ctx.lineTo(tx,ty-8*k);ctx.stroke();ctx.restore();
-      rnRealLips(m[0],m[1],1,0);rnRealLips(tx,ty,1.05,ang+Math.PI/2);}
-    if(F&&F.type==='suck'){const m=rnFacePt(RN_FACE.mouth),k=rnFaceSc(),op=F.t<1.2?Math.min(1,F.t/.35):Math.max(0,1-(F.t-1.2)/.08),w=84*k,h=38*k;
+      rnRealLips(tx,ty,1,ang+Math.PI/2);}
+    if(F&&F.type==='suck'){rnMouthPatch();const m=rnFacePt(RN_FACE.mouth),k=rnFaceSc(),op=F.t<1.2?Math.min(1,F.t/.35):Math.max(0,1-(F.t-1.2)/.08),w=84*k,h=38*k;
       // 실제 입술이 위아래로 벌어지며 안쪽이 어두운 입속
       ctx.save();const g=ctx.createRadialGradient(m[0],m[1],2,m[0],m[1],w*.55);g.addColorStop(0,'#000');g.addColorStop(.7,'#2a0606');g.addColorStop(1,'#5a1a14');
       ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(m[0],m[1],w*.42,h*.15+h*.9*op,0,0,6.283);ctx.fill();
@@ -5068,6 +5068,9 @@ function drawRangoUlt(){
     ctx.fillStyle='rgba(230,255,200,.8)';ctx.beginPath();ctx.arc(q.x-2,q.y-3,2,0,6.283);ctx.fill();ctx.restore();}
   for(const q of rnKisses){rnRealLips(q.x,q.y,q.big?1.6+.6*(1-q.t/q.dur):.45+.45*(1-q.t/q.dur),q.rot);}
 }
+function rnMouthPatch(){ // 얼굴의 원래 입술을 살색으로 덮어 '입술이 빠져나간' 상태로
+  const m=rnFacePt(RN_FACE.mouth),k=rnFaceSc();ctx.save();const g=ctx.createRadialGradient(m[0],m[1],2,m[0],m[1],48*k);g.addColorStop(0,'rgba(222,160,134,1)');g.addColorStop(.7,'rgba(216,154,126,.92)');g.addColorStop(1,'rgba(214,152,124,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(m[0],m[1],48*k,24*k,0,0,6.283);ctx.fill();ctx.restore();}
 function rnRealLips(x,y,sc,rot){ // 랑고 실제 입술(얼굴 크기에 맞춤)
   if(!rnLipsImg.complete||!rnLipsImg.naturalWidth)return;const k=rnFaceSc()*sc,w=84*k,h=38*k;
   ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);ctx.drawImage(rnLipsImg,-w/2,-h/2,w,h);ctx.restore();}
