@@ -4965,7 +4965,7 @@ function rnFaceSc(){return Math.max(W/RN_FACE.w,H/RN_FACE.h);}
 function rnFacePt(p){const sc=rnFaceSc();return [W/2+(p[0]-RN_FACE.w/2)*sc,H/2+(p[1]-RN_FACE.h/2)*sc];}
 function rnStartUlt(b){b.rnUlt={t:0,store:Math.max(20,b.rnStore||0),tick:0,snot:0,kiss:0,healed:false};playRangoMusic();if(rangoSrc)b.rnMusicDone=1;b.rnStore=0;b.rnGuard=0;b.vx=b.vy=0;shk=Math.max(shk,.25);}
 // 얼굴 공격: 눈(레이저·눈물) / 코(콧물) / 입(빨아들이기·딥키스·입술 날리기) — 같은 부위 연속 안 나옴
-const RN_PARTS={eye:['laser','tears','glare'],nose:['snot','booger','nosehair'],mouth:['suck','smooch','kiss']};
+const RN_PARTS={eye:['laser','tears','glare'],nose:['snot','bubble','nosehair'],mouth:['suck','smooch','kiss']};
 function rnPickFaceAtk(b){const K=Object.keys(RN_PARTS);let k=K[Math.floor(Math.random()*K.length)];if(k===b.rnLastPart)k=K[(K.indexOf(k)+1+Math.floor(Math.random()*2))%K.length];
   b.rnLastPart=k;const L=RN_PARTS[k];const ty=L[Math.floor(Math.random()*L.length)];b.rnLastAtk=ty;return ty;}
 function rangoStep(b,dt){
@@ -4992,6 +4992,16 @@ function rangoStep(b,dt){
         if(F.t>=.35){while(F.acc>=.22&&(F.n||0)<4){F.acc-=.22;F.n=(F.n||0)+1;const T=foes[Math.floor(Math.random()*foes.length)];const n=rnFacePt(RN_FACE.nose[F.n%2]);
           const a=T?Math.atan2(T.y-n[1],T.x-n[0])+(Math.random()-.5)*.3:Math.PI/2;rnBoogers.push({x:n[0],y:n[1],vx:Math.cos(a)*520,vy:Math.sin(a)*520,r:13,bounce:2,t:0,src:b,team:b.team,rot:Math.random()*6});sfx('click');}}else F.acc=0;
         if(F.t>=1.5)b.rnFaceAtk=null;}
+      else if(F.type==='bubble'){ // 코풍선: 콧구멍에서 부풀어 오르다 떨어져 나와 적에게 둥실 → 펑!
+        const n=rnFacePt(RN_FACE.nose[1]);
+        if(!F.bub)F.bub={x:n[0],y:n[1]+8,r:8,free:false,vx:0,vy:0};const B=F.bub;
+        if(!B.free){B.r=8+52*Math.min(1,F.t/1.1);B.x=n[0];B.y=n[1]+B.r*.85;if(F.t>=1.1){B.free=true;B.ft=0;}}
+        else if(!B.pop){B.ft+=dt;let T=null,m=1e9;for(const o of foes){const d=Math.hypot(o.x-B.x,o.y-B.y);if(d<m){m=d;T=o;}}
+          if(T){const dx=T.x-B.x,dy=T.y-B.y,d=Math.hypot(dx,dy)||1,k=Math.min(1,dt*2.5);B.vx+=(dx/d*190-B.vx)*k;B.vy+=(dy/d*190-B.vy)*k;}
+          B.x+=B.vx*dt;B.y+=B.vy*dt;B.r=60+3*Math.sin(F.t*9);
+          if(B.ft>=2.6||(T&&m<B.r+T.r*.6)){B.pop=F.t;scrFlash=Math.max(scrFlash,.3);shk=Math.max(shk,.45);sfx('hit');rnFx.push({type:'bubPop',x:B.x,y:B.y,t:0,life:.5});burst(B.x,B.y,'#d8f0a8',40,420);burst(B.x,B.y,'#9cc850',20,300);
+            for(const o of foes){const dx=o.x-B.x,dy=o.y-B.y,d=Math.hypot(dx,dy)||1;if(d<115+o.r){const prev=curAtk;curAtk=b;hurt(o,12);curAtk=prev;o.vx+=dx/d*480;o.vy+=dy/d*480;o.kbT=.6;o.kbWb=o.wb||0;rnStamps.push({o,ox:(Math.random()-.5)*o.r,oy:(Math.random()-.5)*o.r,t:0,life:2.5,k:'snot'});}}}}
+        if(B.pop&&F.t>=B.pop+.2)b.rnFaceAtk=null;}
       else if(F.type==='nosehair'){ // 코털 채찍: 콧구멍에서 코털이 쭉 뻗어 휘둘러짐
         if(!F.w){const c=rnFacePt(RN_FACE.nose[0]);let T=null,m=1e9;for(const o of foes){const d=Math.hypot(o.x-c[0],o.y-c[1]);if(d<m){m=d;T=o;}}const base=T?Math.atan2(T.y-c[1],T.x-c[0]):Math.PI/2;
           F.w=[0,1].map(i=>({i,a0:base+(i?-1:1),a1:base+(i?1:-1),L:0,hit:new Set()}));}
@@ -5154,6 +5164,12 @@ function drawRangoUlt(){
       if(!F.boom)for(const r of F.ret){const pu=.5+.5*Math.sin(now*14),q=Math.min(1,F.t/1.3);ctx.save();ctx.strokeStyle='rgba(255,30,50,'+(.5+.5*q)+')';ctx.lineWidth=2+2*q;
         ctx.beginPath();ctx.arc(r.x,r.y,48-14*q+pu*3,0,6.283);ctx.stroke();ctx.beginPath();for(let k=0;k<4;k++){const a=k*1.571+now*2;ctx.moveTo(r.x+Math.cos(a)*22,r.y+Math.sin(a)*22);ctx.lineTo(r.x+Math.cos(a)*40,r.y+Math.sin(a)*40);}ctx.stroke();
         ctx.fillStyle='rgba(255,30,50,'+(.08+.18*q)+')';ctx.beginPath();ctx.arc(r.x,r.y,48-14*q,0,6.283);ctx.fill();ctx.restore();}}
+    if(F&&F.type==='bubble'&&F.bub&&!F.bub.pop){const B=F.bub;ctx.save();const g=ctx.createRadialGradient(B.x-B.r*.35,B.y-B.r*.4,B.r*.1,B.x,B.y,B.r);
+      g.addColorStop(0,'rgba(255,255,240,.85)');g.addColorStop(.35,'rgba(220,240,180,.35)');g.addColorStop(.85,'rgba(170,210,110,.45)');g.addColorStop(1,'rgba(120,170,70,.75)');ctx.fillStyle=g;
+      const wb=1+.04*Math.sin(now*11);ctx.beginPath();ctx.ellipse(B.x,B.y,B.r*wb,B.r/wb,0,0,6.283);ctx.fill();ctx.strokeStyle='rgba(110,150,60,.8)';ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.ellipse(B.x-B.r*.4,B.y-B.r*.45,B.r*.18,B.r*.1,-.6,0,6.283);ctx.fill();
+      if(!B.free){const n=rnFacePt(RN_FACE.nose[1]);ctx.strokeStyle='rgba(150,190,90,.8)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(n[0],n[1]);ctx.lineTo(B.x,B.y-B.r*.8);ctx.stroke();}
+      ctx.restore();}
     if(F&&F.type==='nosehair'&&F.w){ctx.save();ctx.lineCap='round';const fade=F.t>1?Math.max(0,1-(F.t-1)/.25):1;ctx.globalAlpha=fade;
       for(const w of F.w){if(!w.nx)continue;const c=Math.cos(w.a),sn=Math.sin(w.a),N=28;
         for(const [lw,col] of [[12,'rgba(0,0,0,.25)'],[6,'#140c08'],[1.5,'rgba(140,110,90,.7)']]){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
@@ -5209,6 +5225,8 @@ function drawRangoFx(){
   for(const q of rnBoogers){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);ctx.fillStyle='#8a9a2e';ctx.strokeStyle='#4e5a14';ctx.lineWidth=2;ctx.beginPath();
     for(let i=0;i<=10;i++){const a=i/10*6.283,rr=q.r*(.8+.25*Math.sin(a*3+1.3));i?ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);}ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='rgba(230,240,160,.7)';ctx.beginPath();ctx.arc(-3,-3,2.5,0,6.283);ctx.fill();ctx.restore();}
+  for(const f of rnFx){if(f.type!=='bubPop')continue;const u=f.t/f.life;ctx.save();ctx.globalAlpha=1-u;ctx.strokeStyle='#cfe8a0';ctx.lineWidth=8*(1-u)+1;ctx.beginPath();ctx.arc(f.x,f.y,50+80*u,0,6.283);ctx.stroke();
+    ctx.fillStyle='rgba(200,230,150,'+(.35*(1-u))+')';ctx.beginPath();ctx.arc(f.x,f.y,50+80*u,0,6.283);ctx.fill();ctx.restore();}
   for(const f of rnFx){if(f.type!=='glareBoom')continue;const u=f.t/f.life;ctx.save();ctx.globalAlpha=1-u;
     const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,48+30*u);g.addColorStop(0,'rgba(255,220,220,.9)');g.addColorStop(.4,'rgba(220,20,40,.7)');g.addColorStop(1,'rgba(120,0,10,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,48+30*u,0,6.283);ctx.fill();
     ctx.strokeStyle='#ff2a3a';ctx.lineWidth=4*(1-u)+1;ctx.beginPath();ctx.arc(f.x,f.y,30+50*u,0,6.283);ctx.stroke();ctx.restore();}
