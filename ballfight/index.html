@@ -4898,8 +4898,6 @@ function evoltoSkill(b){
   if(b.evUlt){b.g=.9;return;}
   b.evUses=(b.evUses||0)+1;
   const NT=evNearest(b),male=NT&&!evIsFemale(NT);
-  if(male&&b.evUses%EV_ULT_USES===0){ // 남자 전용 필살기: 블랙홀 피니시 - 높이 뛰어올라 블랙홀을 두른 발차기로 내리꽂음
-    b.evKick={o:NT,t:0,x:NT.x,y:NT.y};b.evHide=true;b.vx=b.vy=0;sfx('ult');shk=Math.max(shk,.4);burst(b.x,b.y,'#c8102e',24,300);return;}
   if(b.evUses%EV_ULT_USES===0){ // 필살기: 블랙홀 폼 - 맵 중앙에 거대 블랙홀
     b.evUlt={t:0};evHoles.push({x:W/2,y:H/2,r:0,R:120,pullR:Math.hypot(W,H),pull:520,t:0,life:4.2,team:b.team,src:b,big:true,tick:0});
     sfx('ult');shk=Math.max(shk,.6);scrFlash=Math.max(scrFlash,.3);return;}
@@ -4931,15 +4929,14 @@ function evoltoStep(b,dt){
   if(b.evInvT>0)b.evInvT-=dt;
   // 레이저: 4초마다 적에게 붉은 레이저 (포탈을 지나면 복제·증폭)
   b.evLaserCd=(b.evLaserCd===undefined?2.5:b.evLaserCd)-dt;
-  if(b.evLaserCd<=0&&!(b.stun>0)){const T=evNearest(b);if(T){b.evLaserCd=4;evFireLaser(b,b.x,b.y,Math.atan2(T.y-b.y,T.x-b.x),5,0,new Set());sfx('skill');}}
+  
   // 칼 던지기: 주기적으로 가장 가까운 적에게 칼을 회전시키며 던짐
   b.evKnifeCd=(b.evKnifeCd===undefined?1.5:b.evKnifeCd)-dt;
   if(b.evKnifeCd<=0&&!(b.stun>0)){const T=evNearest(b);if(T){b.evKnifeCd=2.6;const a=Math.atan2(T.y-b.y,T.x-b.x);evBlades.push({x:b.x+Math.cos(a)*b.r,y:b.y+Math.sin(a)*b.r,vx:Math.cos(a)*680,vy:Math.sin(a)*680,rot:a,t:0,team:b.team,src:b,hit:new Set()});sfx('click');}}
   // 남자 전용 기본능력: 부딪힌 남자의 힘을 흡수 → 상대는 4초간 공격력 20% 감소, 에볼토는 공격력 6%씩 누적(최대 5중첩)
   b.evSiphonCd=(b.evSiphonCd||0)-dt;
   if(b.evSiphonCd<=0&&!(b.stun>0)){for(const o of balls){if(!o.alive||o===b||o.team===b.team||air(o)||evIsFemale(o))continue;
-    if(Math.hypot(o.x-b.x,o.y-b.y)<b.r+o.r+6){b.evSiphonCd=3;const prev=curAtk;curAtk=b;hurt(o,5);curAtk=prev;o.evWeakT=4;b.evPow=Math.min(5,(b.evPow||0)+1);b.evSipN=(b.evSipN||0)+1;
-      if(b.evSipN%3===0){b.evPossess={o,t:0,tick:0};b.evHide=true;b.vx=b.vy=0;o.evPossessed=true;evFx.push({type:'possIn',x:b.x,y:b.y,o,t:0,life:.3});sfx('skill');break;}
+    if(Math.hypot(o.x-b.x,o.y-b.y)<b.r+o.r+6){b.evSiphonCd=3;const prev=curAtk;curAtk=b;hurt(o,5);curAtk=prev;o.evWeakT=4;b.evPow=Math.min(5,(b.evPow||0)+1);
       evFx.push({type:'siphon',x:b.x,y:b.y,o,b,t:0,life:.6});burst(o.x,o.y,'#3a0010',14,240);sfx('hit');break;}}}
   // 폭주: 여자 캐릭터가 보이면 그쪽으로 계속 돌진하며 심장을 여러 번 뽑음
   let FT=null,fm=1e9;for(const o of balls){if(!o.alive||o.team===b.team||air(o)||!evIsFemale(o))continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<fm){fm=d;FT=o;}}
