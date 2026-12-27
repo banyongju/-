@@ -4932,7 +4932,7 @@ function evoltoStep(b,dt){
   
   // 칼 던지기: 주기적으로 가장 가까운 적에게 칼을 회전시키며 던짐
   b.evKnifeCd=(b.evKnifeCd===undefined?1.5:b.evKnifeCd)-dt;
-  if(b.evKnifeCd<=0&&!(b.stun>0)){const T=evNearest(b);if(T){b.evKnifeCd=2.6;const a=Math.atan2(T.y-b.y,T.x-b.x);evBlades.push({x:b.x+Math.cos(a)*b.r,y:b.y+Math.sin(a)*b.r,vx:Math.cos(a)*680,vy:Math.sin(a)*680,rot:a,t:0,team:b.team,src:b,hit:new Set()});sfx('click');}}
+  if(b.evKnifeCd<=0&&!(b.stun>0)){const T=evNearest(b);if(T){b.evKnifeCd=1;const a=Math.atan2(T.y-b.y,T.x-b.x);evBlades.push({x:b.x+Math.cos(a)*b.r,y:b.y+Math.sin(a)*b.r,vx:Math.cos(a)*680,vy:Math.sin(a)*680,rot:a,t:0,team:b.team,src:b,hit:new Set()});sfx('click');}}
   // 남자 전용 기본능력: 부딪힌 남자의 힘을 흡수 → 상대는 4초간 공격력 20% 감소, 에볼토는 공격력 6%씩 누적(최대 5중첩)
   b.evSiphonCd=(b.evSiphonCd||0)-dt;
   if(b.evSiphonCd<=0&&!(b.stun>0)){for(const o of balls){if(!o.alive||o===b||o.team===b.team||air(o)||evIsFemale(o))continue;
