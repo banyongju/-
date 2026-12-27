@@ -4965,7 +4965,8 @@ function rnFaceSc(){return Math.max(W/RN_FACE.w,H/RN_FACE.h);}
 function rnFacePt(p){const sc=rnFaceSc();return [W/2+(p[0]-RN_FACE.w/2)*sc,H/2+(p[1]-RN_FACE.h/2)*sc];}
 function rnStartUlt(b){b.rnUlt={t:0,store:Math.max(20,b.rnStore||0),tick:0,snot:0,kiss:0,healed:false};playRangoMusic();if(rangoSrc)b.rnMusicDone=1;b.rnStore=0;b.rnGuard=0;b.vx=b.vy=0;shk=Math.max(shk,.25);}
 // 얼굴 공격: 눈(레이저·눈물) / 코(콧물) / 입(빨아들이기·딥키스·입술 날리기) — 같은 부위 연속 안 나옴
-const RN_PARTS={eye:['laser','tears','glare'],nose:['snot','bubble','nosehair'],mouth:['suck','smooch','kiss']};
+const RN_NOSE_C=[197,280],RN_NH=8;
+const RN_PARTS={eye:['laser','tears','glare'],nose:['snot','noseboom','nosehair'],mouth:['suck','smooch','kiss']};
 function rnPickFaceAtk(b){const K=Object.keys(RN_PARTS);let k=K[Math.floor(Math.random()*K.length)];if(k===b.rnLastPart)k=K[(K.indexOf(k)+1+Math.floor(Math.random()*2))%K.length];
   b.rnLastPart=k;const L=RN_PARTS[k];const ty=L[Math.floor(Math.random()*L.length)];b.rnLastAtk=ty;return ty;}
 function rangoStep(b,dt){
@@ -4992,24 +4993,19 @@ function rangoStep(b,dt){
         if(F.t>=.35){while(F.acc>=.22&&(F.n||0)<4){F.acc-=.22;F.n=(F.n||0)+1;const T=foes[Math.floor(Math.random()*foes.length)];const n=rnFacePt(RN_FACE.nose[F.n%2]);
           const a=T?Math.atan2(T.y-n[1],T.x-n[0])+(Math.random()-.5)*.3:Math.PI/2;rnBoogers.push({x:n[0],y:n[1],vx:Math.cos(a)*520,vy:Math.sin(a)*520,r:13,bounce:2,t:0,src:b,team:b.team,rot:Math.random()*6});sfx('click');}}else F.acc=0;
         if(F.t>=1.5)b.rnFaceAtk=null;}
-      else if(F.type==='bubble'){ // 코풍선: 콧구멍에서 부풀어 오르다 떨어져 나와 적에게 둥실 → 펑!
-        const n=rnFacePt(RN_FACE.nose[1]);
-        if(!F.bub)F.bub={x:n[0],y:n[1]+8,r:8,free:false,vx:0,vy:0};const B=F.bub;
-        if(!B.free){B.r=8+52*Math.min(1,F.t/1.1);B.x=n[0];B.y=n[1]+B.r*.85;if(F.t>=1.1){B.free=true;B.ft=0;}}
-        else if(!B.pop){B.ft+=dt;let T=null,m=1e9;for(const o of foes){const d=Math.hypot(o.x-B.x,o.y-B.y);if(d<m){m=d;T=o;}}
-          if(T){const dx=T.x-B.x,dy=T.y-B.y,d=Math.hypot(dx,dy)||1,k=Math.min(1,dt*2.5);B.vx+=(dx/d*190-B.vx)*k;B.vy+=(dy/d*190-B.vy)*k;}
-          B.x+=B.vx*dt;B.y+=B.vy*dt;B.r=60+3*Math.sin(F.t*9);
-          if(B.ft>=2.6||(T&&m<B.r+T.r*.6)){B.pop=F.t;scrFlash=Math.max(scrFlash,.3);shk=Math.max(shk,.45);sfx('hit');rnFx.push({type:'bubPop',x:B.x,y:B.y,t:0,life:.5});burst(B.x,B.y,'#d8f0a8',40,420);burst(B.x,B.y,'#9cc850',20,300);
-            for(const o of foes){const dx=o.x-B.x,dy=o.y-B.y,d=Math.hypot(dx,dy)||1;if(d<115+o.r){const prev=curAtk;curAtk=b;hurt(o,12);curAtk=prev;o.vx+=dx/d*480;o.vy+=dy/d*480;o.kbT=.6;o.kbWb=o.wb||0;rnStamps.push({o,ox:(Math.random()-.5)*o.r,oy:(Math.random()-.5)*o.r,t:0,life:2.5,k:'snot'});}}}}
-        if(B.pop&&F.t>=B.pop+.2)b.rnFaceAtk=null;}
-      else if(F.type==='nosehair'){ // 코털 채찍: 콧구멍에서 코털이 쭉 뻗어 휘둘러짐
-        if(!F.w){const c=rnFacePt(RN_FACE.nose[0]);let T=null,m=1e9;for(const o of foes){const d=Math.hypot(o.x-c[0],o.y-c[1]);if(d<m){m=d;T=o;}}const base=T?Math.atan2(T.y-c[1],T.x-c[0]):Math.PI/2;
-          F.w=[0,1].map(i=>({i,a0:base+(i?-1:1),a1:base+(i?1:-1),L:0,hit:new Set()}));}
-        const ext=Math.min(1,F.t/.35),sw=Math.max(0,Math.min(1,(F.t-.35)/.55)),ss=sw*sw*(3-2*sw);
-        for(const w of F.w){const n=rnFacePt(RN_FACE.nose[w.i]);w.nx=n[0];w.ny=n[1];w.L=ext*Math.max(W,H)*.8;w.a=w.a0+(w.a1-w.a0)*ss;
-          if(sw>0&&sw<1)for(const o of foes){if(w.hit.has(o))continue;const dx=o.x-n[0],dy=o.y-n[1],al=dx*Math.cos(w.a)+dy*Math.sin(w.a),pp=Math.abs(-dx*Math.sin(w.a)+dy*Math.cos(w.a));
-            if(al>0&&al<w.L&&pp<o.r+8){w.hit.add(o);const prev=curAtk;curAtk=b;hurt(o,6);curAtk=prev;const sg=w.a1>w.a0?1:-1;o.vx+=-Math.sin(w.a)*sg*420;o.vy+=Math.cos(w.a)*sg*420;burst(o.x,o.y,'#2a1a10',12,280);}}}
-        if(F.t>=1.25)b.rnFaceAtk=null;}
+      else if(F.type==='noseboom'){ // 코 폭발: 랑고 코가 점점 부풀어 오르다 펑!
+        F.k=1+2.6*Math.min(1,F.t/1.5)**1.6;
+        if(F.t>=1.5&&!F.boom){F.boom=1;const c=rnFacePt(RN_NOSE_C);scrFlash=Math.max(scrFlash,.6);shk=Math.max(shk,.8);sfx('hit');sfx('ko');
+          rnFx.push({type:'noseBoom',x:c[0],y:c[1],t:0,life:.7});burst(c[0],c[1],'#ffd0b0',50,520);burst(c[0],c[1],'#9cc850',40,460);burst(c[0],c[1],'#ff4a3a',24,400);
+          for(const o of foes){const dx=o.x-c[0],dy=o.y-c[1],d=Math.hypot(dx,dy)||1;if(d<240+o.r){const dm=d<120?16:10;const prev=curAtk;curAtk=b;hurt(o,dm);curAtk=prev;o.vx+=dx/d*620;o.vy+=dy/d*620;o.kbT=.7;o.kbWb=o.wb||0;rnStamps.push({o,ox:(Math.random()-.5)*o.r,oy:(Math.random()-.5)*o.r,t:0,life:2.5,k:'snot'});}}}
+        if(F.t>=1.9)b.rnFaceAtk=null;}
+      else if(F.type==='nosehair'){ // 코털 예초기: 콧구멍에서 코털 여러 가닥이 뻗어 나와 빙글빙글 돌며 베어냄
+        const c=rnFacePt(RN_NOSE_C);F.cx=c[0];F.cy=c[1]+8;F.rot=(F.rot||0)+dt*8.5;
+        F.L=(F.t<.3?F.t/.3:F.t>1.7?Math.max(0,1-(F.t-1.7)/.25):1)*250;F.hcd=F.hcd||new Map();
+        if(F.t>=.2&&F.t<1.8){for(const o of foes){const cd=F.hcd.get(o)||0;if(cd>0){F.hcd.set(o,cd-dt);continue;}const dx=o.x-F.cx,dy=o.y-F.cy,d=Math.hypot(dx,dy);if(d>F.L+o.r||d<10)continue;
+          const ao=Math.atan2(dy,dx);let hit=false;for(let k=0;k<RN_NH;k++){const a=F.rot+k*6.283/RN_NH;let da=Math.atan2(Math.sin(ao-a),Math.cos(ao-a));if(Math.abs(da)*d<o.r+8){hit=true;break;}}
+          if(hit){F.hcd.set(o,.2);const prev=curAtk;curAtk=b;hurt(o,3);curAtk=prev;o.vx+=-Math.sin(ao)*260+Math.cos(ao)*120;o.vy+=Math.cos(ao)*260+Math.sin(ao)*120;burst(o.x,o.y,'#2a1a10',8,240);}}}
+        if(F.t>=1.95)b.rnFaceAtk=null;}
       else if(F.type==='hair'){ // 머리카락이 곤두서 검은 바늘처럼 쏟아짐
         if(F.t>=.35){while(F.acc>=.07){F.acc-=.07;const o=foes[Math.floor(Math.random()*foes.length)];if(!o)break;const p=rnFacePt([90+Math.random()*240,55+Math.random()*90]);
           const tx=o.x+(Math.random()-.5)*50,ty=o.y+(Math.random()-.5)*50,a=Math.atan2(ty-p[1],tx-p[0]);rnHairs.push({x:p[0],y:p[1],a,v:950,t:0,src:b,team:b.team,curl:(Math.random()-.5)*2});}}else F.acc=0;
@@ -5164,17 +5160,18 @@ function drawRangoUlt(){
       if(!F.boom)for(const r of F.ret){const pu=.5+.5*Math.sin(now*14),q=Math.min(1,F.t/1.3);ctx.save();ctx.strokeStyle='rgba(255,30,50,'+(.5+.5*q)+')';ctx.lineWidth=2+2*q;
         ctx.beginPath();ctx.arc(r.x,r.y,48-14*q+pu*3,0,6.283);ctx.stroke();ctx.beginPath();for(let k=0;k<4;k++){const a=k*1.571+now*2;ctx.moveTo(r.x+Math.cos(a)*22,r.y+Math.sin(a)*22);ctx.lineTo(r.x+Math.cos(a)*40,r.y+Math.sin(a)*40);}ctx.stroke();
         ctx.fillStyle='rgba(255,30,50,'+(.08+.18*q)+')';ctx.beginPath();ctx.arc(r.x,r.y,48-14*q,0,6.283);ctx.fill();ctx.restore();}}
-    if(F&&F.type==='bubble'&&F.bub&&!F.bub.pop){const B=F.bub;ctx.save();const g=ctx.createRadialGradient(B.x-B.r*.35,B.y-B.r*.4,B.r*.1,B.x,B.y,B.r);
-      g.addColorStop(0,'rgba(255,255,240,.85)');g.addColorStop(.35,'rgba(220,240,180,.35)');g.addColorStop(.85,'rgba(170,210,110,.45)');g.addColorStop(1,'rgba(120,170,70,.75)');ctx.fillStyle=g;
-      const wb=1+.04*Math.sin(now*11);ctx.beginPath();ctx.ellipse(B.x,B.y,B.r*wb,B.r/wb,0,0,6.283);ctx.fill();ctx.strokeStyle='rgba(110,150,60,.8)';ctx.lineWidth=2;ctx.stroke();
-      ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.ellipse(B.x-B.r*.4,B.y-B.r*.45,B.r*.18,B.r*.1,-.6,0,6.283);ctx.fill();
-      if(!B.free){const n=rnFacePt(RN_FACE.nose[1]);ctx.strokeStyle='rgba(150,190,90,.8)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(n[0],n[1]);ctx.lineTo(B.x,B.y-B.r*.8);ctx.stroke();}
-      ctx.restore();}
-    if(F&&F.type==='nosehair'&&F.w){ctx.save();ctx.lineCap='round';const fade=F.t>1?Math.max(0,1-(F.t-1)/.25):1;ctx.globalAlpha=fade;
-      for(const w of F.w){if(!w.nx)continue;const c=Math.cos(w.a),sn=Math.sin(w.a),N=28;
-        for(const [lw,col] of [[12,'rgba(0,0,0,.25)'],[6,'#140c08'],[1.5,'rgba(140,110,90,.7)']]){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
-          for(let k=0;k<=N;k++){const t=k/N,d=t*w.L,wv=Math.sin(t*14-now*18)*10*t;const x=w.nx+c*d-sn*wv,y=w.ny+sn*d+c*wv;k?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}}
-      ctx.restore();}
+    if(F&&F.type==='noseboom'&&!F.boom&&rnFaceImg.complete){const sc=rnFaceSc(),c=rnFacePt(RN_NOSE_C),k=F.k||1,sw=96,sh=104,q=Math.min(1,F.t/1.5);
+      const jx=(Math.random()-.5)*q*q*10,jy=(Math.random()-.5)*q*q*10,dw=sw*sc*k,dh=sh*sc*k;ctx.save();ctx.translate(c[0]+jx,c[1]+jy);
+      ctx.beginPath();ctx.ellipse(0,0,dw*.46,dh*.48,0,0,6.283);ctx.clip();
+      ctx.drawImage(rnFaceImg,RN_NOSE_C[0]-sw/2,RN_NOSE_C[1]-sh/2,sw,sh,-dw/2,-dh/2,dw,dh);
+      const g=ctx.createRadialGradient(0,dh*.05,0,0,0,dw*.5);g.addColorStop(0,'rgba(255,40,30,'+(.45*q)+')');g.addColorStop(.7,'rgba(220,30,30,'+(.25*q)+')');g.addColorStop(1,'rgba(200,40,40,0)');ctx.fillStyle=g;ctx.fillRect(-dw/2,-dh/2,dw,dh);
+      ctx.restore();
+      if(q>.6){ctx.save();ctx.strokeStyle='rgba(255,60,40,'+((q-.6)*2)+')';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(c[0]+jx,c[1]+jy,dw*.47,dh*.49,0,0,6.283);ctx.stroke();ctx.restore();}}
+    if(F&&F.type==='nosehair'&&F.L>1){ctx.save();ctx.lineCap='round';const N=22;
+      for(let k=0;k<RN_NH;k++){const a0=F.rot+k*6.283/RN_NH;
+        for(const [lw,col] of [[10,'rgba(0,0,0,.22)'],[5,'#140c08'],[1.4,'rgba(150,120,95,.75)']]){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
+          for(let i=0;i<=N;i++){const t=i/N,d=t*F.L,a=a0-t*t*.55+Math.sin(t*12-now*20+k)*.04;const x=F.cx+Math.cos(a)*d,y=F.cy+Math.sin(a)*d;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}}
+      ctx.globalAlpha=.25;ctx.strokeStyle='#140c08';ctx.lineWidth=2;ctx.beginPath();ctx.arc(F.cx,F.cy,F.L*.92,0,6.283);ctx.stroke();ctx.restore();}
     if(F&&F.type==='tears'&&F.cw>1){const cw=F.cw;for(const e of RN_FACE.eyes){const p=rnFacePt(e);ctx.save();
       // 폭포 물줄기
       const g=ctx.createLinearGradient(p[0]-cw/2,0,p[0]+cw/2,0);g.addColorStop(0,'rgba(120,190,255,.35)');g.addColorStop(.3,'rgba(170,220,255,.8)');g.addColorStop(.5,'rgba(235,248,255,.9)');g.addColorStop(.7,'rgba(170,220,255,.8)');g.addColorStop(1,'rgba(120,190,255,.35)');
@@ -5225,6 +5222,9 @@ function drawRangoFx(){
   for(const q of rnBoogers){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);ctx.fillStyle='#8a9a2e';ctx.strokeStyle='#4e5a14';ctx.lineWidth=2;ctx.beginPath();
     for(let i=0;i<=10;i++){const a=i/10*6.283,rr=q.r*(.8+.25*Math.sin(a*3+1.3));i?ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);}ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='rgba(230,240,160,.7)';ctx.beginPath();ctx.arc(-3,-3,2.5,0,6.283);ctx.fill();ctx.restore();}
+  for(const f of rnFx){if(f.type!=='noseBoom')continue;const u=f.t/f.life;ctx.save();ctx.globalAlpha=1-u;
+    const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,60+220*u);g.addColorStop(0,'rgba(255,250,220,.95)');g.addColorStop(.35,'rgba(255,140,90,.75)');g.addColorStop(.7,'rgba(160,210,90,.45)');g.addColorStop(1,'rgba(120,170,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,60+220*u,0,6.283);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=10*(1-u)+1;ctx.beginPath();ctx.arc(f.x,f.y,40+240*u,0,6.283);ctx.stroke();ctx.restore();}
   for(const f of rnFx){if(f.type!=='bubPop')continue;const u=f.t/f.life;ctx.save();ctx.globalAlpha=1-u;ctx.strokeStyle='#cfe8a0';ctx.lineWidth=8*(1-u)+1;ctx.beginPath();ctx.arc(f.x,f.y,50+80*u,0,6.283);ctx.stroke();
     ctx.fillStyle='rgba(200,230,150,'+(.35*(1-u))+')';ctx.beginPath();ctx.arc(f.x,f.y,50+80*u,0,6.283);ctx.fill();ctx.restore();}
   for(const f of rnFx){if(f.type!=='glareBoom')continue;const u=f.t/f.life;ctx.save();ctx.globalAlpha=1-u;
