@@ -4888,9 +4888,9 @@ function rnFacePt(p){const sc=rnFaceSc();return [W/2+(p[0]-RN_FACE.w/2)*sc,H/2+(
 function rnStartUlt(b){b.rnUlt={t:0,store:Math.max(20,b.rnStore||0),tick:0,snot:0,kiss:0,healed:false};b.rnStore=0;b.rnGuard=0;b.vx=b.vy=0;shk=Math.max(shk,.25);}
 function rangoStep(b,dt){
   if(!b.alive)return;
-  if(b.rnFaceOn&&!b.rnUlt){
-    if(!b.rnFaceAtk){b.rnFaceCd-=dt;if(b.rnFaceCd<=0){const P=['laser','tears','snot','sneeze','smooch','suck'];let ty=P[Math.floor(Math.random()*P.length)];if(ty===b.rnLastAtk)ty=P[(P.indexOf(ty)+1)%P.length];b.rnLastAtk=ty;b.rnFaceAtk={type:ty,t:0,acc:0};b.rnFaceCd=7;}}
-    else{const F=b.rnFaceAtk;F.t+=dt;F.acc+=dt;const foes=rnFoes(b);
+  if(b.rnFaceOn||b.rnUlt){
+    if(!b.rnFaceAtk&&!b.rnUlt){b.rnFaceCd-=dt;if(b.rnFaceCd<=0){const P=['laser','tears','snot','sneeze','smooch','suck'];let ty=P[Math.floor(Math.random()*P.length)];if(ty===b.rnLastAtk)ty=P[(P.indexOf(ty)+1)%P.length];b.rnLastAtk=ty;b.rnFaceAtk={type:ty,t:0,acc:0};b.rnFaceCd=7;}}
+    else if(b.rnFaceAtk){const F=b.rnFaceAtk;F.t+=dt;F.acc+=dt;const foes=rnFoes(b);
       if(F.type==='laser'){if(F.t>=.3){while(F.acc>=.13){F.acc-=.13;for(const o of foes){hurt(o,2);if(Math.random()<.4)burst(o.x,o.y,'#ff2a3a',3,160);}}}else F.acc=0;if(F.t>=1.3)b.rnFaceAtk=null;}
       else if(F.type==='snot'){while(F.acc>=.16){F.acc-=.16;const o=foes[Math.floor(Math.random()*foes.length)];if(!o)break;const n=rnFacePt(RN_FACE.nose[Math.random()<.5?0:1]);rnSnots.push({x:n[0],y:n[1],tx:o,t:0,dur:.45+Math.random()*.15,sx:n[0],sy:n[1],src:b,team:b.team});}if(F.t>=.9)b.rnFaceAtk=null;}
       else if(F.type==='tears'){ // 눈물 폭포: 양쪽 눈에서 굵은 물줄기가 바닥까지 콸콸
@@ -4921,25 +4921,15 @@ function rangoStep(b,dt){
   if(b.rnGuard>0){b.rnGuard-=dt;b.vx*=Math.pow(.05,dt);b.vy*=Math.pow(.05,dt);if(b.rnGuard<=0){const a=Math.random()*6.283;b.vx=Math.cos(a)*235;b.vy=Math.sin(a)*235;}}
   if(b.rnParry&&!b.rnCounter&&!b.rnUlt){const T=b.rnParry;b.rnParry=null;rnStartCounter(b,T);}
   if(b.rnUlt){const U=b.rnUlt;U.t+=dt;b.vx=b.vy=0;const foes=rnFoes(b);
-    // 임팩트: 암전 → 얼굴 강림, 눈 번쩍, 마지막 큰 뽀뽀, 피니시 충격파
+    // 암전 → 얼굴 강림 → 눈 번쩍 → 얼굴 공격 하나(랜덤) → 피니시 충격파
     if(!U.intro){U.intro=1;scrFlash=Math.max(scrFlash,.5);rnFx.push({type:'ultIntro',x:W/2,y:H/2,t:0,life:.7});sfx('skill');}
     if(U.t>=.35&&!U.eyeOpen){U.eyeOpen=1;scrFlash=Math.max(scrFlash,.35);for(const e of RN_FACE.eyes){const p=rnFacePt(e);rnFx.push({type:'eyeFlare',x:p[0],y:p[1],t:0,life:.6});}sfx('hit');}
-    if(U.t>=3.6&&!U.bigKiss){U.bigKiss=1;let T=null,md=1e9;for(const o of foes){const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<md){md=d;T=o;}}
-      if(T){const m=rnFacePt(RN_FACE.mouth);rnKisses.push({x:m[0],y:m[1],sx:m[0],sy:m[1],T,t:0,dur:.3,src:b,team:b.team,rot:0,big:1});}}
-    if(U.t>=3.95&&!U.finale){U.finale=1;const dmg=8+Math.round(U.store*.3);scrFlash=Math.max(scrFlash,.6);sfx('hit');
+    if(U.t>=.5&&!U.atk){U.atk=1;const P=['laser','tears','snot','sneeze','smooch','suck'];const ty=P[Math.floor(Math.random()*P.length)];b.rnLastAtk=ty;b.rnFaceAtk={type:ty,t:0,acc:0};}
+    if(U.t>=2.7&&!U.finale){U.finale=1;const dmg=8+Math.round(U.store*.3);scrFlash=Math.max(scrFlash,.6);sfx('hit');
       for(const o of foes){hurt(o,dmg);const dx=o.x-W/2,dy=o.y-H/2,d=Math.hypot(dx,dy)||1;o.vx+=dx/d*600;o.vy+=dy/d*600;o.kbT=1;o.kbWb=o.wb||0;burst(o.x,o.y,'#ff2a3a',22,420);burst(o.x,o.y,'#111',10,300);}
-      rnFx.push({type:'finale',x:W/2,y:H/2,t:0,life:.8});for(const e of RN_FACE.eyes){const p=rnFacePt(e);rnFx.push({type:'eyeFlare',x:p[0],y:p[1],t:0,life:.7});}}
-    for(const o of foes){o.stun=Math.max(o.stun||0,.15);}
-    // 눈 레이저: 양쪽 눈에서 적에게
-    if(U.t>=.6&&U.t<2.1){U.tick+=dt;while(U.tick>=.13){U.tick-=.13;for(const o of foes){hurt(o,2);if(Math.random()<.5)burst(o.x,o.y,'#ff2a3a',3,160);}shk=Math.max(shk,.06);}}
-    // 콧물: 콧구멍에서 초록 덩어리 발사
-    if(U.t>=1.8&&U.t<3.0){U.snot+=dt;while(U.snot>=.14){U.snot-=.14;const o=foes[Math.floor(Math.random()*foes.length)];if(!o)break;const n=rnFacePt(RN_FACE.nose[Math.random()<.5?0:1]);
-      rnSnots.push({x:n[0],y:n[1],tx:o,t:0,dur:.45+Math.random()*.15,sx:n[0],sy:n[1],src:b,team:b.team});}}
-    // 입술: 쪽! 입술 모양이 날아가 박힘
-    if(U.t>=2.9&&U.t<3.8){U.kiss+=dt;while(U.kiss>=.18){U.kiss-=.18;const o=foes[Math.floor(Math.random()*foes.length)];if(!o)break;const m=rnFacePt(RN_FACE.mouth);
-      rnKisses.push({x:m[0],y:m[1],sx:m[0],sy:m[1],T:o,t:0,dur:.4,src:b,team:b.team,rot:(Math.random()-.5)*.8});}}
-    if(U.t>=3.8&&!U.healed){U.healed=true;const heal=Math.round(U.store*.2);if(heal>0){b.hp=Math.min(b.maxHp||300,b.hp+heal);fl.push({x:b.x,y:b.y-b.r-10,life:.9,t:'+'+heal,col:'#4ade80'});}}
-    if(U.t>=4.3){b.rnUlt=null;b.rnFaceOn=true;b.rnFaceCd=3;const a=Math.random()*6.283;b.vx=Math.cos(a)*235;b.vy=Math.sin(a)*235;}
+      rnFx.push({type:'finale',x:W/2,y:H/2,t:0,life:.8});for(const e of RN_FACE.eyes){const p=rnFacePt(e);rnFx.push({type:'eyeFlare',x:p[0],y:p[1],t:0,life:.7});}
+      const heal=Math.round(U.store*.2);if(heal>0){b.hp=Math.min(b.maxHp||300,b.hp+heal);fl.push({x:b.x,y:b.y-b.r-10,life:.9,t:'+'+heal,col:'#4ade80'});}}
+    if(U.t>=3.1&&!b.rnFaceAtk){b.rnUlt=null;b.rnFaceOn=true;b.rnFaceCd=6;const a=Math.random()*6.283;b.vx=Math.cos(a)*235;b.vy=Math.sin(a)*235;}
     return;}
   if(b.rnWave){const Wv=b.rnWave;Wv.t+=dt;b.vx=b.vy=0;
     // 패턴 A: 중간 → 작게 → 마지막에 크게 / 패턴 B: 기를 모아 거대한 참격 한 방
@@ -5035,8 +5025,7 @@ function drawRangoUlt(){
   const now=performance.now()/1000;
   for(const b of balls){if(b.skill!=='rango'||!b.alive||(!b.rnUlt&&!b.rnFaceOn))continue;const U=b.rnUlt,F=b.rnFaceAtk;
     let bgA,faceA,eyeOn,laserOn,snotOn,kissOn;
-    if(U){const fin=b.rnFaceOn||true;const inA=Math.min(1,U.t/.5),outK=U.t>3.9?Math.min(1,(U.t-3.9)/.4):0;
-      bgA=.3*inA*(1-outK)+.1*outK;faceA=.9*inA*(1-outK)+.65*outK;eyeOn=U.t>.35&&U.t<2.2;laserOn=U.t>=.6&&U.t<2.1;snotOn=U.t>=1.7&&U.t<3.1;kissOn=U.t>=2.8&&U.t<3.9;}
+    if(U){bgA=0;faceA=0;eyeOn=(U.t>.35&&U.t<.75)||(F&&F.type==='laser');laserOn=F&&F.type==='laser'&&F.t>=.3;snotOn=F&&F.type==='snot';kissOn=false;}
     else{bgA=.1;faceA=.65;eyeOn=F&&F.type==='laser';laserOn=F&&F.type==='laser'&&F.t>=.3;snotOn=F&&F.type==='snot';kissOn=F&&F.type==='kiss';}
 
     if(U){ctx.save();const pul=.35+.15*Math.sin(now*9);const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,'rgba(120,0,10,0)');g.addColorStop(1,'rgba(150,0,15,'+pul+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();}
