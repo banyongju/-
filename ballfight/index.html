@@ -4965,7 +4965,15 @@ function rnFaceSc(){return Math.max(W/RN_FACE.w,H/RN_FACE.h);}
 function rnFacePt(p){const sc=rnFaceSc();return [W/2+(p[0]-RN_FACE.w/2)*sc,H/2+(p[1]-RN_FACE.h/2)*sc];}
 function rnStartUlt(b){b.rnUlt={t:0,store:Math.max(20,b.rnStore||0),tick:0,snot:0,kiss:0,healed:false};playRangoMusic();if(rangoSrc)b.rnMusicDone=1;b.rnStore=0;b.rnGuard=0;b.vx=b.vy=0;shk=Math.max(shk,.25);}
 // 얼굴 공격: 눈(레이저·눈물) / 코(콧물) / 입(빨아들이기·딥키스·입술 날리기) — 같은 부위 연속 안 나옴
-const RN_NOSE_C=[197,280],RN_NH=5;
+const RN_NOSE_C=[197,280],RN_NH=5,RN_NOSE_SW=110,RN_NOSE_SH=120;
+let rnNoseSpr=null;
+function rnNoseSprites(){ // 얼굴 사진의 코 부분만 가장자리를 부드럽게 따서 → 코 모양 그대로 확대
+  if(rnNoseSpr)return rnNoseSpr;const w=RN_NOSE_SW*2,h=RN_NOSE_SH*2;
+  const mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+  const a=mk(),g=a.getContext('2d');g.drawImage(rnFaceImg,RN_NOSE_C[0]-RN_NOSE_SW/2,RN_NOSE_C[1]-RN_NOSE_SH/2,RN_NOSE_SW,RN_NOSE_SH,0,0,w,h);
+  g.globalCompositeOperation='destination-in';g.save();g.translate(w/2,h*.52);g.scale(1,h/w*1.02);const m=g.createRadialGradient(0,0,0,0,0,w/2);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.62,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=m;g.fillRect(-w,-w,w*2,w*2);g.restore();
+  const r=mk(),gr=r.getContext('2d');gr.drawImage(a,0,0);gr.globalCompositeOperation='source-atop';gr.fillStyle='#ff2a20';gr.fillRect(0,0,w,h);
+  rnNoseSpr=[a,r];return rnNoseSpr;}
 const RN_PARTS={eye:['laser','tears','eyeball'],nose:['snot','noseboom','nosehair'],mouth:['suck','smooch','kiss']};
 function rnPickFaceAtk(b){ // 모든 패턴을 한 번씩 다 쓰는 주머니 방식 (같은 부위 연속 X)
   const partOf=t=>Object.keys(RN_PARTS).find(k=>RN_PARTS[k].includes(t));
@@ -5191,13 +5199,9 @@ function drawRangoUlt(){
       if(!F.boom)for(const r of F.ret){const pu=.5+.5*Math.sin(now*14),q=Math.min(1,F.t/1.3);ctx.save();ctx.strokeStyle='rgba(255,30,50,'+(.5+.5*q)+')';ctx.lineWidth=2+2*q;
         ctx.beginPath();ctx.arc(r.x,r.y,48-14*q+pu*3,0,6.283);ctx.stroke();ctx.beginPath();for(let k=0;k<4;k++){const a=k*1.571+now*2;ctx.moveTo(r.x+Math.cos(a)*22,r.y+Math.sin(a)*22);ctx.lineTo(r.x+Math.cos(a)*40,r.y+Math.sin(a)*40);}ctx.stroke();
         ctx.fillStyle='rgba(255,30,50,'+(.08+.18*q)+')';ctx.beginPath();ctx.arc(r.x,r.y,48-14*q,0,6.283);ctx.fill();ctx.restore();}}
-    if(F&&F.type==='noseboom'&&!F.boom&&rnFaceImg.complete){const sc=rnFaceSc(),c=rnFacePt(RN_NOSE_C),k=F.k||1,sw=96,sh=104,q=Math.min(1,F.t/1.5);
-      const jx=(Math.random()-.5)*q*q*10,jy=(Math.random()-.5)*q*q*10,dw=sw*sc*k,dh=sh*sc*k;ctx.save();ctx.translate(c[0]+jx,c[1]+jy);
-      ctx.beginPath();ctx.ellipse(0,0,dw*.46,dh*.48,0,0,6.283);ctx.clip();
-      ctx.drawImage(rnFaceImg,RN_NOSE_C[0]-sw/2,RN_NOSE_C[1]-sh/2,sw,sh,-dw/2,-dh/2,dw,dh);
-      const g=ctx.createRadialGradient(0,dh*.05,0,0,0,dw*.5);g.addColorStop(0,'rgba(255,40,30,'+(.45*q)+')');g.addColorStop(.7,'rgba(220,30,30,'+(.25*q)+')');g.addColorStop(1,'rgba(200,40,40,0)');ctx.fillStyle=g;ctx.fillRect(-dw/2,-dh/2,dw,dh);
-      ctx.restore();
-      if(q>.6){ctx.save();ctx.strokeStyle='rgba(255,60,40,'+((q-.6)*2)+')';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(c[0]+jx,c[1]+jy,dw*.47,dh*.49,0,0,6.283);ctx.stroke();ctx.restore();}}
+    if(F&&F.type==='noseboom'&&!F.boom&&rnFaceImg.complete){const sp=rnNoseSprites();const sc=rnFaceSc(),c=rnFacePt(RN_NOSE_C),k=F.k||1,q=Math.min(1,F.t/1.5);
+      const jx=(Math.random()-.5)*q*q*10,jy=(Math.random()-.5)*q*q*10,dw=RN_NOSE_SW*sc*k,dh=RN_NOSE_SH*sc*k;ctx.save();
+      ctx.drawImage(sp[0],c[0]+jx-dw/2,c[1]+jy-dh/2,dw,dh);ctx.globalAlpha=.55*q;ctx.drawImage(sp[1],c[0]+jx-dw/2,c[1]+jy-dh/2,dw,dh);ctx.restore();}
     if(F&&F.type==='nosehair'&&F.L>1&&F.hd){ctx.save();ctx.lineCap='round';const N=22;
       for(const h of F.hd)for(let k=0;k<RN_NH;k++){const a0=h.rot+k*6.283/RN_NH;
         for(const [lw,col] of [[10,'rgba(0,0,0,.22)'],[5,'#140c08'],[1.4,'rgba(150,120,95,.75)']]){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
