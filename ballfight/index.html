@@ -64,10 +64,10 @@ p.sub{margin:0 0 12px;font-size:13px;opacity:.7}
 .opt{flex:1 1 80px;border:2px solid var(--line);border-radius:12px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 .hidbox{flex:0 0 auto;max-width:90px}.hidbox.locked .th{background:#111!important;filter:brightness(.4)}.hidbox.locked b{color:#888}.hidbox:not(.locked){border-color:#ff8fd6;box-shadow:0 0 0 2px #ff8fd6 inset}
 .opt.on{border-color:#ffd84a;box-shadow:0 0 0 2px #ffd84a inset}
-#o0,#o1{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#o0,#o1{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:start}
 #o0 .opt,#o1 .opt{min-width:0;padding:6px 2px}
 #o0 .opt .th,#o1 .opt .th{width:50px;height:50px}
-#o0 .opt b,#o1 .opt b{font-size:12px;line-height:1.15;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+#o0 .opt b,#o1 .opt b{font-size:12px;line-height:1.15;text-align:center;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
 @media (max-width:560px){#o0,#o1{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#o0 .opt .th,#o1 .opt .th{width:42px;height:42px}#o0 .opt b,#o1 .opt b{font-size:11px}}
 .th{width:56px;height:56px;border-radius:50%;overflow:hidden}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -216,11 +216,17 @@ body.netMode.netRole-host #o1,body.netMode.netRole-guest #o0{pointer-events:none
   // 친구: 1P 줄에서 고른 캐릭터를 방장에게 계속 알려줌
   setInterval(()=>{if(netOn&&conn&&conn.open){try{if(role==='guest')conn.send({t:'pick',i:pick[1]});else if(role==='host')conn.send({t:'hp',i:pick[0]});}catch(e){}}},350);
   function showGuestView(on){const c=$('c');if(on){if(!netImg){netImg=document.createElement('canvas');netImg.id='netView';c.parentNode.insertBefore(netImg,c.nextSibling);}
-      const cs=getComputedStyle(c);netImg.style.cssText='display:block;width:'+c.getBoundingClientRect().width+'px;height:'+c.getBoundingClientRect().height+'px;border-radius:'+cs.borderRadius+';border:'+cs.border+';margin:'+cs.margin+';background:'+cs.backgroundColor+';box-shadow:'+cs.boxShadow;
+      netImg.style.cssText='display:block';
       c.style.display='none';selEl.style.display='none';$('ui').style.display='';$('bar').style.display='none';$('prbar').style.display='none';}
     else{if(netImg)netImg.style.display='none';c.style.display='';$('netVote').style.display='none';if(role==='guest'||!role){selEl.style.display='';}}}
   function onGuestData(d){if(!d)return;
-    if(d.t==='f'&&d.b){window.__nLatest=d.b;if(window.__nDec)return;window.__nDec=true;const dec=()=>{const ab=window.__nLatest;window.__nLatest=null;const blob=new Blob([ab],{type:d.mt||'image/jpeg'});try{conn.send({t:'ack'});}catch(e){}createImageBitmap(blob).then(bm=>{showGuestView(true);if(netImg.width!==bm.width){netImg.width=bm.width;netImg.height=bm.height;}netImg.getContext('2d').drawImage(bm,0,0);bm.close&&bm.close();}).catch(()=>{}).finally(()=>{if(window.__nLatest)dec();else window.__nDec=false;});};dec();}
+    if(d.t==='f'&&d.b){try{conn.send({t:'ack'});}catch(e){}window.__nLatest=d.b;window.__nMt=d.mt;if(window.__nDec&&performance.now()-window.__nDecT<1500)return;window.__nDec=true;
+      const dec=()=>{const ab=window.__nLatest;window.__nLatest=null;window.__nDecT=performance.now();if(!ab){window.__nDec=false;return;}const blob=new Blob([ab],{type:window.__nMt||'image/jpeg'});
+        const done=()=>{if(window.__nLatest)setTimeout(dec,0);else window.__nDec=false;};
+        const draw=im=>{try{showGuestView(true);const w=im.width||im.naturalWidth,h=im.height||im.naturalHeight;if(netImg.width!==w){netImg.width=w;netImg.height=h;}netImg.getContext('2d').drawImage(im,0,0);}catch(e){}};
+        const viaImg=()=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{draw(im);URL.revokeObjectURL(u);done();};im.onerror=()=>{URL.revokeObjectURL(u);done();};im.src=u;};
+        if(window.createImageBitmap){try{createImageBitmap(blob).then(bm=>{draw(bm);bm.close&&bm.close();done();}).catch(viaImg);}catch(e){viaImg();}}else viaImg();};
+      dec();}
     else if(d.t==='ui'&&typeof d.h==='string'){$('ui').innerHTML=d.h;}
     else if(d.t==='hello'){gotName(d.name);}
     else if(d.t==='menu'){showGuestView(false);st('방장이 캐릭터 고르는 중');}
@@ -234,7 +240,7 @@ body.netMode.netRole-host #o1,body.netMode.netRole-guest #o0{pointer-events:none
     if(!g){if(wasGame){wasGame=false;try{conn.send({t:'menu'});}catch(e){}}return;}wasGame=true;
     const dc=conn.dataChannel;if(waitAck&&performance.now()-ackT<400)return;if(sendBusy||(dc&&dc.bufferedAmount>120000))return;sendBusy=true;
     const c=$('c');octx.fillStyle=getComputedStyle(c).backgroundColor&&getComputedStyle(c).backgroundColor!=='rgba(0, 0, 0, 0)'?getComputedStyle(c).backgroundColor:'#fffdf8';octx.fillRect(0,0,FS,FS);octx.drawImage(c,0,0,FS,FS);
-    off.toBlob(bl=>{if(!bl){sendBusy=false;return;}bl.arrayBuffer().then(ab=>{try{conn.send({t:'f',b:ab,mt:bl.type});waitAck=true;ackT=performance.now();}catch(e){}sendBusy=false;});},window.__nWebp?'image/webp':'image/jpeg',.45);
+    off.toBlob(bl=>{if(!bl){sendBusy=false;return;}bl.arrayBuffer().then(ab=>{try{conn.send({t:'f',b:ab,mt:bl.type});waitAck=true;ackT=performance.now();}catch(e){}sendBusy=false;});},'image/jpeg',.45);
     const h=$('ui').innerHTML;if(h!==lastUi&&h.length<300000&&performance.now()-(window.__nUiT||0)>300){window.__nUiT=performance.now();lastUi=h;try{conn.send({t:'ui',h});}catch(e){}}},40);
   // 다시하기/메인으로: 둘 다 찬성해야 실행
   const votes={retry:new Set(),home:new Set()};let barOn=false;
