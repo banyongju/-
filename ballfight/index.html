@@ -5527,7 +5527,7 @@ function rangoStep(b,dt){
         F.k=1+2.6*Math.min(1,F.t/1.5)**1.6;
         if(F.t>=1.5&&!F.boom){F.boom=1;const c=rnFacePt(RN_NOSE_C);scrFlash=Math.max(scrFlash,.6);shk=Math.max(shk,.8);sfx('hit');sfx('ko');
           rnFx.push({type:'noseBoom',x:c[0],y:c[1],t:0,life:.7});burst(c[0],c[1],'#ffd0b0',50,520);burst(c[0],c[1],'#9cc850',40,460);burst(c[0],c[1],'#ff4a3a',24,400);
-          for(const o of foes){const dx=o.x-c[0],dy=o.y-c[1],d=Math.hypot(dx,dy)||1;if(d<240+o.r){const dm=d<120?16:10;const prev=curAtk;curAtk=b;hurt(o,dm);curAtk=prev;o.vx+=dx/d*620;o.vy+=dy/d*620;o.kbT=.7;o.kbWb=o.wb||0;rnStamps.push({o,ox:(Math.random()-.5)*o.r,oy:(Math.random()-.5)*o.r,t:0,life:2.5,k:'snot'});}}}
+          for(const o of foes){const dx=o.x-c[0],dy=o.y-c[1],d=Math.hypot(dx,dy)||1;if(d<240+o.r){const dm=d<120?30:18;const prev=curAtk;curAtk=b;hurt(o,dm);curAtk=prev;o.vx+=dx/d*620;o.vy+=dy/d*620;o.kbT=.7;o.kbWb=o.wb||0;rnStamps.push({o,ox:(Math.random()-.5)*o.r,oy:(Math.random()-.5)*o.r,t:0,life:2.5,k:'snot'});}}}
         if(F.t>=1.9)b.rnFaceAtk=null;}
       else if(F.type==='nosehair'){ // 코털 예초기: 양쪽 콧구멍에서 코털 여러 가닥이 뻗어 서로 반대로 돌며 베어냄
         F.rot=(F.rot||0)+dt*8.5;F.L=(F.t<.3?F.t/.3:F.t>1.7?Math.max(0,1-(F.t-1.7)/.25):1)*250;F.hcd=F.hcd||new Map();
