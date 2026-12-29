@@ -2034,7 +2034,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
     if(b.skill==='stanley'&&!b.dummy)stanleyStep(b,dt);
     if(b.skill==='naeng'&&!b.dummy)naengStep(b,dt);if(b.skill==='omae'&&!b.dummy)omaeStep(b,dt);if(b.skill==='rango'&&!b.dummy)rangoStep(b,dt);if(b.skill==='fart'&&!b.dummy)fartStep(b,dt);if(b.skill==='evolto'&&!b.dummy)evoltoStep(b,dt);if(b.skill==='wng'&&!b.dummy)wngStep(b,dt);
     if(b.skill==='ramen'&&!b.dummy)ramenStep(b,dt);
-    if(b.skill&&b.skill!=='cuku'&&b.skill!=='dk'&&b.skill!=='wonka'&&b.skill!=='cam'&&b.skill!=='bia'&&b.skill!=='fire'&&b.skill!=='nera'&&b.skill!=='mint'&&b.skill!=='daeseok'&&b.skill!=='barrel'&&b.skill!=='ppeun'&&b.skill!=='boseung'&&b.skill!=='bake'&&b.skill!=='flower'&&b.skill!=='seth'&&b.skill!=='song'&&b.skill!=='banyong'&&b.skill!=='kingcar'&&b.skill!=='rage'&&b.skill!=='james'&&b.skill!=='kay'&&b.skill!=='stanley'){if(!((b.seq||b.skill==='moing')&&b.show)&&!(b.hbsComboStage>0)&&!b.hbsUltPhase)b.g=Math.min(1,b.g+dt*(b.asLeft>0?1.6:1)/(b.skill==='shiny'?2:b.skill==='seq'?1:b.skill==='moing'?3:b.skill==='hwangbo'?4:b.skill==='wng'?(b.wnAwake?4:4.5):6));if(b.g>=1&&!b.show&&!(b.stun>0)&&!(b.hbsComboStage>0)&&!b.hbsUltPhase){b.g=0;useSkill(b);}}
+    if(b.skill&&b.skill!=='cuku'&&b.skill!=='dk'&&b.skill!=='wonka'&&b.skill!=='cam'&&b.skill!=='bia'&&b.skill!=='fire'&&b.skill!=='nera'&&b.skill!=='mint'&&b.skill!=='daeseok'&&b.skill!=='barrel'&&b.skill!=='ppeun'&&b.skill!=='boseung'&&b.skill!=='bake'&&b.skill!=='flower'&&b.skill!=='seth'&&b.skill!=='song'&&b.skill!=='banyong'&&b.skill!=='kingcar'&&b.skill!=='rage'&&b.skill!=='james'&&b.skill!=='kay'&&b.skill!=='stanley'){if(!((b.seq||b.skill==='moing')&&b.show)&&!(b.hbsComboStage>0)&&!b.hbsUltPhase)b.g=Math.min(1,b.g+dt*(b.asLeft>0?1.6:1)/(b.skill==='shiny'?2:b.skill==='seq'?1:b.skill==='moing'?3:b.skill==='hwangbo'?4:b.skill==='wng'?(b.wnAwake?4:3.8):6));if(b.g>=1&&!b.show&&!(b.stun>0)&&!(b.hbsComboStage>0)&&!b.hbsUltPhase){b.g=0;useSkill(b);}}
     if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx);b.wb=(b.wb||0)+1;sfx('bounce');}
     if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx);b.wb=(b.wb||0)+1;sfx('bounce');}
     if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy);b.wb=(b.wb||0)+1;sfx('bounce');}
@@ -4885,7 +4885,7 @@ function drawOmaeFx(){
 }
 // ===== 왔는가: 안대 낀 근육남. 다가오면 "왔는가." =====
 const WN_ULT_USES=3;var wnFx=[],wnBlues=[],wnCombos=[];
-function wnUltPct(b){return b.wnUlt||b.wnAwake?100:Math.min(100,(b.wnHits||0)/10*100);}
+function wnUltPct(b){return b.wnUlt||b.wnAwake?100:Math.min(100,(b.wnHits||0)/6*100);}
 function wnSay(b){const nw=performance.now();if(b.wnSaid&&nw-b.wnSaid<1200)return;b.wnSaid=nw;fl.push({x:b.x,y:b.y-b.r-16,o:b,life:1.4,t:'왔는가.',col:'#c8c0ff'});}
 function wngSkill(b){
   if(b.wnUlt){b.g=.9;return;}
@@ -4893,7 +4893,7 @@ function wngSkill(b){
   if(b.wnAwake){const K=['blue','red','purple'];let k=K[Math.floor(Math.random()*3)];if(k===b.wnLastK&&Math.random()<.6)k=K[(K.indexOf(k)+1+Math.floor(Math.random()*2))%3];b.wnLastK=k;b.wnUlt={t:0,kind:k};sfx('ult');return;}
   if(b.wnS){b.g=.9;return;}
   b.wnUses=(b.wnUses||0)+1;
-  if((b.wnHits||0)>=10){
+  if((b.wnHits||0)>=6){
     if(!b.wnAwake){ // 첫 필살기 = 각성: 안대를 벗어던지고 붉은 눈이 빛남 (이후 계속 유지)
       b.wnAwake=true;b.wnAwakeT=0;sfx('ult');scrFlash=Math.max(scrFlash,.5);shk=Math.max(shk,.8);b.stun=Math.max(b.stun||0,.6);
       wnFx.push({type:'band',x:b.x,y:b.y-b.r*.08,o:b,t:0,life:1.4,vx:160+Math.random()*80,vy:-260,rot:0});wnFx.push({type:'awake',o:b,t:0,life:1.2});
