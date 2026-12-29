@@ -1785,7 +1785,7 @@ function hurt(b,d){
   if(b.slapVulnT>0)d*=1.5;
   if(b.evInvT>0)return;
   if(b.wnBig>0)d*=.5; // 왔는가 근육 펌핑 중
-  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='wng'&&curAtk.wnAwake)d*=1.2;
+  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='wng'){if(curAtk.wnAwake)d*=1.2;else if(curAtk.wnS&&!curAtk.wnS.cnt&&b.team!==curAtk.team){curAtk.wnS.cnt=1;curAtk.wnHits=(curAtk.wnHits||0)+1;}}
   if(b.evHeartless>0)d*=1.2; // 에볼토에게 심장을 뺏긴 상태
   if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b){if(curAtk.evWeakT>0)d*=.8;if(curAtk.skill==='evolto')d*=1+.06*(curAtk.evPow||0);}
   if(b.nmFrozenT>0)d*=1.15; // 냉면의 악마: 얼어붙은 적은 받는 피해 1.15배 // 찰싹용주 따귀 맞은 적: 받는 피해 1.5배
@@ -4879,7 +4879,7 @@ function drawOmaeFx(){
 }
 // ===== 왔는가: 안대 낀 근육남. 다가오면 "왔는가." =====
 const WN_ULT_USES=3;var wnFx=[],wnBlues=[],wnCombos=[];
-function wnUltPct(b){return b.wnUlt||b.wnAwake?100:Math.min(100,(b.wnUses||0)/4*100);}
+function wnUltPct(b){return b.wnUlt||b.wnAwake?100:Math.min(100,(b.wnHits||0)/10*100);}
 function wnSay(b){const nw=performance.now();if(b.wnSaid&&nw-b.wnSaid<1200)return;b.wnSaid=nw;fl.push({x:b.x,y:b.y-b.r-16,o:b,life:1.4,t:'왔는가.',col:'#c8c0ff'});}
 function wngSkill(b){
   if(b.wnUlt){b.g=.9;return;}
@@ -4887,7 +4887,7 @@ function wngSkill(b){
   if(b.wnAwake){const K=['blue','red','purple'];let k=K[Math.floor(Math.random()*3)];if(k===b.wnLastK&&Math.random()<.6)k=K[(K.indexOf(k)+1+Math.floor(Math.random()*2))%3];b.wnLastK=k;b.wnUlt={t:0,kind:k};sfx('ult');return;}
   if(b.wnS){b.g=.9;return;}
   b.wnUses=(b.wnUses||0)+1;
-  if(b.wnUses>=5){
+  if((b.wnHits||0)>=10){
     if(!b.wnAwake){ // 첫 필살기 = 각성: 안대를 벗어던지고 붉은 눈이 빛남 (이후 계속 유지)
       b.wnAwake=true;b.wnAwakeT=0;sfx('ult');scrFlash=Math.max(scrFlash,.5);shk=Math.max(shk,.8);b.stun=Math.max(b.stun||0,.6);
       wnFx.push({type:'band',x:b.x,y:b.y-b.r*.08,o:b,t:0,life:1.4,vx:160+Math.random()*80,vy:-260,rot:0});wnFx.push({type:'awake',o:b,t:0,life:1.2});
