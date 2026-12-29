@@ -139,26 +139,11 @@ button:active{transform:scale(.96)}
 <div id="dpsPop" style="display:none"></div>
 <div class="bar" id="prbar" style="display:none"><button class="ghost" data-pf="0u">1P 궁극기 충전</button><button class="ghost" data-pf="0s">1P 스킬 바로</button><button class="ghost" data-pf="1u">2P 궁극기 충전</button><button class="ghost" data-pf="1s">2P 스킬 바로</button></div>
 <div class="bar" id="bar" style="display:none"><button class="ghost" id="home">메인으로</button><button id="retry">다시하기</button></div>
-<div id="ctlModal" style="display:none;position:fixed;inset:0;background:rgba(10,8,16,.55);z-index:300;align-items:center;justify-content:center">
- <div style="background:#fff;border-radius:18px;padding:18px 20px 20px;width:min(92vw,420px);box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center">
-  <h3 style="margin:0 0 8px">격겜 모드</h3>
-  <div style="font-size:13px;color:#555;line-height:1.6;margin-bottom:12px">1P: <b>WASD</b> 이동 · <b>J</b> 스킬 · <b>K</b> 필살기<br>2P(한 키보드): <b>방향키</b> 이동 · <b>.</b> 스킬 · <b>/</b> 필살기<br>휴대폰은 화면 조이스틱과 버튼으로 조작<br><span style="color:#999">게이지가 차면 공 옆에 J / K 표시가 떠요</span></div>
-  <button id="ctlSolo" style="width:100%;margin-bottom:8px">혼자 vs 컴퓨터</button>
-  <button id="ctlLocal2" style="width:100%;margin-bottom:8px">한 키보드 2인</button>
-  <button id="ctlOnline" style="width:100%;margin-bottom:10px;background:#2e86e4;color:#fff">온라인 (방 코드)</button>
-  <button id="ctlClose" class="ghost">닫기</button>
- </div>
-</div>
-<div id="pad" style="display:none;position:fixed;left:0;right:0;bottom:0;height:190px;z-index:240;pointer-events:none;touch-action:none">
- <div id="padBase" style="position:absolute;left:22px;bottom:26px;width:130px;height:130px;border-radius:50%;background:rgba(40,40,60,.18);border:2px solid rgba(40,40,60,.3);pointer-events:auto;touch-action:none"><div id="padKnob" style="position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(46,134,228,.75);box-shadow:0 2px 8px rgba(0,0,0,.25)"></div></div>
- <button id="padJ" style="position:absolute;right:104px;bottom:40px;width:72px;height:72px;border-radius:50%;font-size:18px;font-weight:800;background:#2e86e4;color:#fff;border:0;pointer-events:auto;touch-action:none;opacity:.88">스킬</button>
- <button id="padK" style="position:absolute;right:20px;bottom:92px;width:72px;height:72px;border-radius:50%;font-size:15px;font-weight:800;background:#ff4a6a;color:#fff;border:0;pointer-events:auto;touch-action:none;opacity:.88">필살기</button>
-</div>
 <div id="netModal" style="display:none;position:fixed;inset:0;background:rgba(10,8,16,.55);z-index:300;align-items:center;justify-content:center">
  <div style="background:#fff;border-radius:18px;padding:18px 20px 20px;width:min(92vw,420px);box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center">
   <h3 style="margin:0 0 12px">온라인 대전</h3>
   <input id="netName" maxlength="12" placeholder="내 이름" style="width:100%;box-sizing:border-box;font-size:16px;text-align:center;border:1.5px solid #ccc;border-radius:10px;padding:6px;margin-bottom:10px">
-  <label id="netCtlRow" style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;margin-bottom:10px"><input type="checkbox" id="netCtl"> 격겜 모드 (직접 조작)</label>
+  <input type="checkbox" id="netCtl" style="display:none"><span id="netCtlRow" style="display:none"></span>
   <div id="netMain"><button id="netHost" style="width:100%;margin-bottom:10px">방 만들기</button>
    <div style="display:flex;gap:6px"><input id="netCode" maxlength="5" placeholder="방 코드" style="flex:1;font-size:18px;text-align:center;text-transform:uppercase;border:1.5px solid #ccc;border-radius:10px;padding:6px"><button id="netJoin">참가</button></div></div>
   <div id="netRoom" style="display:none"><div style="font-size:13px;color:#888">방 코드</div><div id="netCodeShow" style="font-size:34px;font-weight:800;letter-spacing:6px;margin:4px 0 8px"></div></div>
@@ -207,22 +192,7 @@ body.netMode #hidPanel0 .opt.on{animation:netGlow1 .8s ease-in-out infinite alte
 (function(){
   const $=id=>document.getElementById(id);
   let peer=null,conn=null,role=null,guestPick=null,sendBusy=false,lastUi='',netImg=null,netOn=false;
-  const cbtn=document.createElement('button');cbtn.id='ctlBtn';cbtn.className='ghost';cbtn.textContent='격겜';
-  $('go').parentNode.insertBefore(cbtn,$('go').nextSibling);$('go').parentNode.insertBefore(document.createTextNode(' '),cbtn);
-  cbtn.onclick=()=>{$('ctlModal').style.display='flex';};$('ctlClose').onclick=()=>{$('ctlModal').style.display='none';};
-  const startCtl=m=>{$('ctlModal').style.display='none';if(netOn){st('온라인 방 안에서는 준비 버튼으로 시작해요');return;}window.__ctrlNext=m;$('go').click();};
-  $('ctlSolo').onclick=()=>startCtl('solo');$('ctlOnline').onclick=()=>{$('ctlModal').style.display='none';$('netCtl').checked=true;$('netModal').style.display='flex';if(netOn&&role==='host')st('격겜 모드 켜짐! 둘 다 준비하면 직접 조작으로 시작해요');};$('ctlLocal2').onclick=()=>startCtl('local');
-  // 휴대폰 조이스틱
-  const touchDev=('ontouchstart' in window)||navigator.maxTouchPoints>0;window.__pad={x:0,y:0};
-  (function(){const base=$('padBase'),knob=$('padKnob');let id=null;
-    const mv=(cx,cy)=>{const r=base.getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height/2;let dx=cx-ox,dy=cy-oy;const m=Math.hypot(dx,dy),R=r.width/2-10;if(m>R){dx=dx/m*R;dy=dy/m*R;}knob.style.left=(40+dx)+'px';knob.style.top=(40+dy)+'px';const n=Math.hypot(dx,dy)/R;window.__pad=n<.18?{x:0,y:0}:{x:dx/(Math.hypot(dx,dy)||1),y:dy/(Math.hypot(dx,dy)||1)};};
-    const end=()=>{id=null;knob.style.left='40px';knob.style.top='40px';window.__pad={x:0,y:0};};
-    base.addEventListener('pointerdown',e=>{id=e.pointerId;base.setPointerCapture&&base.setPointerCapture(id);mv(e.clientX,e.clientY);e.preventDefault();});
-    base.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e.clientX,e.clientY);});
-    base.addEventListener('pointerup',end);base.addEventListener('pointercancel',end);
-    $('padJ').addEventListener('pointerdown',e=>{e.preventDefault();window.ctlLocal&&window.ctlLocal.jN++;});
-    $('padK').addEventListener('pointerdown',e=>{e.preventDefault();window.ctlLocal&&window.ctlLocal.kN++;});})();
-  setInterval(()=>{const show=touchDev&&((window.ctrlMode&&getComputedStyle(selEl).display==='none'&&typeof mode!=='undefined'&&mode==='fight'&&window.ctrlMode!=='local')||(window.__netCtlGuest&&window.__netCtlGuest()));$('pad').style.display=show?'block':'none';},300);
+  window.__pad={x:0,y:0};
   const btn=document.createElement('button');btn.id='netBtn';btn.className='ghost';btn.textContent='온라인';
   const selEl=$('sel');const goB=$('go');goB.parentNode.insertBefore(btn,goB.nextSibling.nextSibling);goB.parentNode.insertBefore(document.createTextNode(' '),btn);
   const st=t=>{$('netStatus').textContent=t;};
@@ -245,7 +215,7 @@ body.netMode #hidPanel0 .opt.on{animation:netGlow1 .8s ease-in-out infinite alte
   function code(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
   function inGame(){return getComputedStyle(selEl).display==='none'&&$('raidSel').style.display==='none'&&$('infSel').style.display==='none';}
   function leave(){try{conn&&conn.close();}catch(e){}try{peer&&peer.destroy();}catch(e){}peer=conn=null;role=null;netOn=false;guestPick=null;otherName='';badge('');document.body.classList.remove('netMode','netRole-host','netRole-guest');$('netVote').style.display='none';$('bar').style.visibility='';
-    $('netMain').style.display='';$('netRoom').style.display='none';$('netLeave').style.display='none';$('netCtlRow').style.display='flex';st('');showGuestView(false);}
+    $('netMain').style.display='';$('netRoom').style.display='none';$('netLeave').style.display='none';st('');showGuestView(false);}
   $('netLeave').onclick=leave;
   $('netQuit').onclick=()=>{const wasGuest=role==='guest';leave();if(wasGuest){selEl.style.display='';$('c').style.display='';}st('방에서 나왔어요');};
   $('netHost').onclick=async()=>{if(!rtcCheck())return;st('연결 준비 중...');try{await loadPeer();}catch(e){st('온라인 기능을 불러오지 못했어요 (인터넷 확인)');return;}
@@ -311,7 +281,7 @@ body.netMode #hidPanel0 .opt.on{animation:netGlow1 .8s ease-in-out infinite alte
     if(role==='host'&&conn&&conn.open){try{conn.send({t:'ready',h:ready.h,g:ready.g});}catch(e){}}}
   $('go').addEventListener('click',e=>{if(!netOn||allowStart)return;e.stopImmediatePropagation();e.preventDefault();
     if(role==='host'){ready.h=!ready.h;syncReady();tryStart();}else if(conn&&conn.open){conn.send({t:'rdy',v:!ready.g});}},true);
-  function tryStart(){if(role==='host'&&ready.h&&ready.g){ready.h=ready.g=false;syncReady();allowStart=true;window.__ctrlNext=$('netCtl').checked?'online':null;try{$('go').click();}finally{allowStart=false;}}}
+  function tryStart(){if(role==='host'&&ready.h&&ready.g){ready.h=ready.g=false;syncReady();allowStart=true;window.__ctrlNext=null;try{$('go').click();}finally{allowStart=false;}}}
   setInterval(()=>{if(!netOn&&$('go').textContent!==goOrig){ready.h=ready.g=false;$('go').textContent=goOrig;}},500);
   // 방장: 친구가 고른 캐릭터를 2P로 고정
   setInterval(()=>{if(role==='host'&&netOn&&guestPick!=null&&pick[1]!==guestPick){pick[1]=guestPick;try{renderSel();}catch(e){}}},300);
@@ -5370,25 +5340,25 @@ function bnSnd(k){try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.create
 function bnThrow(b,tx,ty,h){const d=Math.hypot(tx-b.x,ty-b.y);bnFly.push({x0:b.x,y0:b.y,x:b.x,y:b.y,tx:Math.max(14,Math.min(W-14,tx)),ty:Math.max(14,Math.min(H-14,ty)),t:0,dur:h?1:Math.max(.35,Math.min(.8,d/600)),team:b.team,src:b,rot:Math.random()*6,sky:!!h});}
 function bnEat(b,heal){b.bnEatT=.6;const h=Math.min((b.maxHp||300)-b.hp,heal);if(h>0){b.hp+=h;fl.push({x:b.x,y:b.y-b.r-8,life:.8,t:'+'+Math.round(h),col:'#4ade80'});}bnSnd('eat');burst(b.x,b.y-b.r*.3,'#ffe066',6,120);}
 function bananaSkill(b){if(b.bnRain){b.g=.9;return;}b.cnt=(b.cnt||0)+1;const T=nearest(b);
-  if(b.cnt%3===0){b.bnRain={t:0,n:0};bnEat(b,25);return;}
-  bnEat(b,10);if(!T)return;
+  if(b.cnt%3===0){b.bnRain={t:0,n:0};bnEat(b,15);return;}
+  bnEat(b,7);if(!T)return;
   for(let i=0;i<3;i++){setTimeout(()=>{if(!b.alive)return;const T2=nearest(b)||T,a=Math.atan2(T2.y-b.y,T2.x-b.x)+(i-1)*.35,d=Math.hypot(T2.x-b.x,T2.y-b.y)*(.7+Math.random()*.4);bnThrow(b,b.x+Math.cos(a)*d+T2.vx*.25,b.y+Math.sin(a)*d+T2.vy*.25);bnSnd('throw');},200+i*140);}}
 function bananaStep(b,dt){if(!b.alive)return;if(b.bnEatT>0)b.bnEatT-=dt;
   // 평소에도 2.5초마다 껍질 하나 던짐
-  b.bnAuto=(b.bnAuto||0)+dt;if(b.bnAuto>=2.5&&!b.bnRain){b.bnAuto=0;const T=nearest(b);if(T){bnThrow(b,T.x+T.vx*.3+(Math.random()-.5)*60,T.y+T.vy*.3+(Math.random()-.5)*60);bnSnd('throw');}}
-  if(b.bnRain){const R=b.bnRain;R.t+=dt;const k=Math.floor(R.t/.12);while(R.n<Math.min(18,k)){R.n++;const T=nearest(b);let x,y;if(T&&R.n%2){x=T.x+(Math.random()-.5)*160;y=T.y+(Math.random()-.5)*160;}else{x=30+Math.random()*(W-60);y=30+Math.random()*(H-60);}bnThrow(b,x,y,true);}
-    if(R.n>=18&&R.t>3.2)b.bnRain=null;}}
-function bnSlip(o,src){if(o.bnSlipT>0){o.bnSlipLv=Math.min(5,(o.bnSlipLv||0)+1);o.bnSlipT=Math.max(o.bnSlipT,1.6)+.6;const sp=Math.hypot(o.vx,o.vy)||1,v=900+o.bnSlipLv*200;o.vx=o.vx/sp*v;o.vy=o.vy/sp*v;bnSnd('slip');burst(o.x,o.y,'#ffe066',8+o.bnSlipLv*3,260);return;}o.bnSlipLv=0;o.bnSlipT=2.2;o.bnSlipWb=o.wb||0;o.bnSlipSrc=src;o.bnSpin=0;let sp=Math.hypot(o.vx,o.vy);if(sp<1){const a=Math.random()*6.283;o.vx=Math.cos(a);o.vy=Math.sin(a);sp=1;}o.vx=o.vx/sp*950;o.vy=o.vy/sp*950;bnSnd('slip');bnFx.push({type:'slipStar',o,t:0,life:2.2});}
+  b.bnAuto=(b.bnAuto||0)+dt;if(b.bnAuto>=4&&!b.bnRain){b.bnAuto=0;const T=nearest(b);if(T){bnThrow(b,T.x+T.vx*.3+(Math.random()-.5)*60,T.y+T.vy*.3+(Math.random()-.5)*60);bnSnd('throw');}}
+  if(b.bnRain){const R=b.bnRain;R.t+=dt;const k=Math.floor(R.t/.12);while(R.n<Math.min(12,k)){R.n++;const T=nearest(b);let x,y;if(T&&R.n%2){x=T.x+(Math.random()-.5)*160;y=T.y+(Math.random()-.5)*160;}else{x=30+Math.random()*(W-60);y=30+Math.random()*(H-60);}bnThrow(b,x,y,true);}
+    if(R.n>=12&&R.t>2.4)b.bnRain=null;}}
+function bnSlip(o,src){if(o.bnSlipT>0){o.bnSlipLv=Math.min(3,(o.bnSlipLv||0)+1);o.bnSlipT=Math.max(o.bnSlipT,1.6)+.6;const sp=Math.hypot(o.vx,o.vy)||1,v=900+o.bnSlipLv*200;o.vx=o.vx/sp*v;o.vy=o.vy/sp*v;bnSnd('slip');burst(o.x,o.y,'#ffe066',8+o.bnSlipLv*3,260);return;}o.bnSlipLv=0;o.bnSlipT=1.8;o.bnSlipWb=o.wb||0;o.bnSlipSrc=src;o.bnSpin=0;let sp=Math.hypot(o.vx,o.vy);if(sp<1){const a=Math.random()*6.283;o.vx=Math.cos(a);o.vy=Math.sin(a);sp=1;}o.vx=o.vx/sp*950;o.vy=o.vy/sp*950;bnSnd('slip');bnFx.push({type:'slipStar',o,t:0,life:2.2});}
 function bananaGlobalStep(dt){
   for(const f of bnFly){f.t+=dt;const u=Math.min(1,f.t/f.dur);f.x=f.x0+(f.tx-f.x0)*u;f.y=f.y0+(f.ty-f.y0)*u;f.rot+=dt*14;
     if(u>=1){f.done=1;if(f.sky){for(const o of balls){if(!o.alive||o.team===f.team||air(o))continue;if(Math.hypot(o.x-f.tx,o.y-f.ty)<o.r+16){const prev=curAtk;curAtk=f.src;hurt(o,4);curAtk=prev;}}burst(f.tx,f.ty,'#ffe066',6,140);}
-      bnPeels.push({x:f.tx,y:f.ty,t:0,life:14,team:f.team,src:f.src,rot:Math.random()*6.283,s:.9+Math.random()*.3});if(bnPeels.length>30)bnPeels.splice(0,bnPeels.length-30);}}
+      bnPeels.push({x:f.tx,y:f.ty,t:0,life:9,team:f.team,src:f.src,rot:Math.random()*6.283,s:.9+Math.random()*.3});if(bnPeels.length>18)bnPeels.splice(0,bnPeels.length-18);}}
   bnFly=bnFly.filter(f=>!f.done);
   for(const p of bnPeels){p.t+=dt;if(p.t<.15)continue;for(const o of balls){if(!o.alive||o.team===p.team||air(o)||o.ally===true&&false)continue;if(Math.hypot(o.x-p.x,o.y-p.y)<o.r+10){p.used=1;bnSlip(o,p.src);break;}}}
   bnPeels=bnPeels.filter(p=>!p.used&&p.t<p.life);
   for(const o of balls){if(!(o.bnSlipT>0))continue;if(!o.alive){o.bnSlipT=0;continue;}o.bnSlipT-=dt;o.bnSpin+=dt*20;
     const sp=Math.hypot(o.vx,o.vy)||1,tv=900+(o.bnSlipLv||0)*200;if(sp<tv*.9){o.vx=o.vx/sp*tv;o.vy=o.vy/sp*tv;}
-    if((o.wb||0)>o.bnSlipWb){o.bnSlipWb=o.wb;const prev=curAtk;curAtk=o.bnSlipSrc;hurt(o,6+(o.bnSlipLv||0)*3);curAtk=prev;burst(o.x,o.y,'#ffe066',10+(o.bnSlipLv||0)*4,240);shk=Math.max(shk,.15);sfx('hit');}
+    if((o.wb||0)>o.bnSlipWb){o.bnSlipWb=o.wb;const prev=curAtk;curAtk=o.bnSlipSrc;hurt(o,5+(o.bnSlipLv||0)*2);curAtk=prev;burst(o.x,o.y,'#ffe066',10+(o.bnSlipLv||0)*4,240);shk=Math.max(shk,.15);sfx('hit');}
     if(o.bnSlipT<=0){o.vx*=.35;o.vy*=.35;o.bnSlipLv=0;}}
   for(const f of bnFx)f.t+=dt;bnFx=bnFx.filter(f=>f.t<f.life&&(!f.o||f.o.bnSlipT>0));}
 function bnDrawPeel(x,y,rot,s,whole){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(s,s);
