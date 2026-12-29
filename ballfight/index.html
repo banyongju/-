@@ -2028,7 +2028,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
     if(b.skill==='stanley'&&!b.dummy)stanleyStep(b,dt);
     if(b.skill==='naeng'&&!b.dummy)naengStep(b,dt);if(b.skill==='omae'&&!b.dummy)omaeStep(b,dt);if(b.skill==='rango'&&!b.dummy)rangoStep(b,dt);if(b.skill==='fart'&&!b.dummy)fartStep(b,dt);if(b.skill==='evolto'&&!b.dummy)evoltoStep(b,dt);if(b.skill==='wng'&&!b.dummy)wngStep(b,dt);
     if(b.skill==='ramen'&&!b.dummy)ramenStep(b,dt);
-    if(b.skill&&b.skill!=='cuku'&&b.skill!=='dk'&&b.skill!=='wonka'&&b.skill!=='cam'&&b.skill!=='bia'&&b.skill!=='fire'&&b.skill!=='nera'&&b.skill!=='mint'&&b.skill!=='daeseok'&&b.skill!=='barrel'&&b.skill!=='ppeun'&&b.skill!=='boseung'&&b.skill!=='bake'&&b.skill!=='flower'&&b.skill!=='seth'&&b.skill!=='song'&&b.skill!=='banyong'&&b.skill!=='kingcar'&&b.skill!=='rage'&&b.skill!=='james'&&b.skill!=='kay'&&b.skill!=='stanley'){if(!((b.seq||b.skill==='moing')&&b.show)&&!(b.hbsComboStage>0)&&!b.hbsUltPhase)b.g=Math.min(1,b.g+dt*(b.asLeft>0?1.6:1)/(b.skill==='shiny'?2:b.skill==='seq'?1:b.skill==='moing'?3:b.skill==='hwangbo'?4:6));if(b.g>=1&&!b.show&&!(b.stun>0)&&!(b.hbsComboStage>0)&&!b.hbsUltPhase){b.g=0;useSkill(b);}}
+    if(b.skill&&b.skill!=='cuku'&&b.skill!=='dk'&&b.skill!=='wonka'&&b.skill!=='cam'&&b.skill!=='bia'&&b.skill!=='fire'&&b.skill!=='nera'&&b.skill!=='mint'&&b.skill!=='daeseok'&&b.skill!=='barrel'&&b.skill!=='ppeun'&&b.skill!=='boseung'&&b.skill!=='bake'&&b.skill!=='flower'&&b.skill!=='seth'&&b.skill!=='song'&&b.skill!=='banyong'&&b.skill!=='kingcar'&&b.skill!=='rage'&&b.skill!=='james'&&b.skill!=='kay'&&b.skill!=='stanley'){if(!((b.seq||b.skill==='moing')&&b.show)&&!(b.hbsComboStage>0)&&!b.hbsUltPhase)b.g=Math.min(1,b.g+dt*(b.asLeft>0?1.6:1)/(b.skill==='shiny'?2:b.skill==='seq'?1:b.skill==='moing'?3:b.skill==='hwangbo'?4:b.skill==='wng'?(b.wnAwake?2.5:3.5):6));if(b.g>=1&&!b.show&&!(b.stun>0)&&!(b.hbsComboStage>0)&&!b.hbsUltPhase){b.g=0;useSkill(b);}}
     if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx);b.wb=(b.wb||0)+1;sfx('bounce');}
     if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx);b.wb=(b.wb||0)+1;sfx('bounce');}
     if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy);b.wb=(b.wb||0)+1;sfx('bounce');}
@@ -4903,7 +4903,7 @@ function wngStep(b,dt){
   // 기본: 적이 가까이 오면 "왔는가." 하고 근육으로 튕겨냄
   b.wnCd=(b.wnCd||0)-dt;
   if(b.wnCd<=0&&!(b.stun>0)&&!b.wnUlt&&!b.wnAwake){for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;
-    if(d<b.r+o.r+70){b.wnCd=3;wnSay(b);const prev=curAtk;curAtk=b;hurt(o,b.wnBig>0?12:8);curAtk=prev;o.vx+=dx/d*520;o.vy+=dy/d*520;o.kbT=.5;o.kbWb=o.wb||0;
+    if(d<b.r+o.r+70){b.wnCd=3;wnSay(b);const prev=curAtk;curAtk=b;hurt(o,b.wnBig>0?16:12);curAtk=prev;o.vx+=dx/d*520;o.vy+=dy/d*520;o.kbT=.5;o.kbWb=o.wb||0;
       wnFx.push({type:'flex',x:b.x,y:b.y,t:0,life:.45,R:b.r+80});b.wnPulse=.35;wnFx.push({type:'pump',x:b.x,y:b.y,o:b,t:0,life:.4});shk=Math.max(shk,.3);sfx('hit');break;}}}
   // 필살기: 안대를 벗고 ① 파란 구슬(끌어당기며 유도) / ② 빨간 구슬(일직선으로 길쭉하게 날아가 맞으면 끌고 옴) 번갈아
   if(b.wnUlt){const U=b.wnUlt;U.t+=dt;b.vx*=.85;b.vy*=.85;if(U.streak)U.streak.t+=dt;
@@ -4937,7 +4937,7 @@ function wngStep(b,dt){
         for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const dx=O.x-o.x,dy=O.y-o.y,d=Math.hypot(dx,dy)||1;
           if(d<90||o.wnCaught){o.wnCaught=true;const k=Math.min(1,dt*14);o.x+=(O.x+Math.cos(O.t*9+o.id)*14-o.x)*k;o.y+=(O.y+Math.sin(O.t*9+o.id)*14-o.y)*k;o.vx=o.vy=0;o.stun=Math.max(o.stun||0,.12);}
           else if(d<200){o.vx+=dx/d*900*dt;o.vy+=dy/d*900*dt;}
-          if(tk&&(o.wnCaught||d<o.r+30)){const prev=curAtk;curAtk=b;hurt(o,1);curAtk=prev;}}
+          if(tk&&(o.wnCaught||d<o.r+30)){const prev=curAtk;curAtk=b;hurt(o,2);curAtk=prev;}}
         if(O.leg>=6&&O.pause>90&&!U.done){U.done=1;for(const o of balls)o.wnCaught=false;wnBlues=wnBlues.filter(q=>q.src!==b);wnBlues.push({x:O.x,y:O.y,t:0,life:14,src:b,team:b.team});U.endT=0;shk=Math.max(shk,.3);}
         if(U.done){U.endT+=dt;if(U.endT>=.4)b.wnUlt=null;}}}
     else{
@@ -4946,12 +4946,12 @@ function wngStep(b,dt){
         {const B=wnBlues.find(q=>q.src===b&&Math.hypot(q.x-O.x,q.y-O.y)<60);if(B){wnBlues=wnBlues.filter(q=>q!==B);wnCombos.push({x:B.x,y:B.y,t:0,src:b,team:b.team});scrFlash=Math.max(scrFlash,.4);shk=Math.max(shk,.6);sfx('ult');if(U.streak){U.streak.ex=B.x;U.streak.ey=B.y;}U.hit=null;U.orb=null;U.comboDone=1;}}
         if(U.comboDone){b.wnUlt=null;}else{}}
       if(U.orb&&!U.hit){const O=U.orb;O.t+=dt;O.x+=O.vx*dt;O.y+=O.vy*dt;if(U.streak){U.streak.ex=O.x;U.streak.ey=O.y;}if(Math.random()<.8)wnFx.push({type:'scar',x:O.x+(Math.random()-.5)*24,y:O.y+(Math.random()-.5)*24,t:0,life:1.4,s:5+Math.random()*9,rot:Math.random()*6.28});
-        if(!U.toBlue)for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;if(Math.hypot(o.x-O.x,o.y-O.y)<o.r+8){U.hit=o;U.ht=0;const prev=curAtk;curAtk=b;hurt(o,18);curAtk=prev;o.stun=Math.max(o.stun||0,.6);burst(o.x,o.y,'#ff2a3a',30,420);burst(o.x,o.y,'#fff',12,300);wnFx.push({type:'redBoom',x:o.x,y:o.y,t:0,life:.45});scrFlash=Math.max(scrFlash,.3);shk=Math.max(shk,.6);sfx('hit');break;}}
+        if(!U.toBlue)for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;if(Math.hypot(o.x-O.x,o.y-O.y)<o.r+8){U.hit=o;U.ht=0;const prev=curAtk;curAtk=b;hurt(o,28);curAtk=prev;o.stun=Math.max(o.stun||0,.6);burst(o.x,o.y,'#ff2a3a',30,420);burst(o.x,o.y,'#fff',12,300);wnFx.push({type:'redBoom',x:o.x,y:o.y,t:0,life:.45});scrFlash=Math.max(scrFlash,.3);shk=Math.max(shk,.6);sfx('hit');break;}}
         if(!U.hit&&(O.x<-30||O.x>W+30||O.y<-30||O.y>H+30||O.t>1.2))b.wnUlt=null;}
       if(U.hit){const o=U.hit;U.ht+=dt;if(!o.alive){b.wnUlt=null;}
         else{const dx=b.x-o.x,dy=b.y-o.y,d=Math.hypot(dx,dy)||1;if(d>b.r+o.r+4){const st=Math.min(d-(b.r+o.r+4),900*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.vx=o.vy=0;}
           if(Math.random()<.5)wnFx.push({type:'tether',x:o.x,y:o.y,o,b,t:0,life:.05});
-          if(U.ht>=.7||d<=b.r+o.r+6){const prev=curAtk;curAtk=b;hurt(o,6);curAtk=prev;b.wnPulse=.35;wnFx.push({type:'flex',x:b.x,y:b.y,t:0,life:.4,R:b.r+70});const a=Math.atan2(-dy,-dx);o.vx=Math.cos(a)*520;o.vy=Math.sin(a)*520;b.wnUlt=null;}}}}
+          if(U.ht>=.7||d<=b.r+o.r+6){const prev=curAtk;curAtk=b;hurt(o,10);curAtk=prev;b.wnPulse=.35;wnFx.push({type:'flex',x:b.x,y:b.y,t:0,life:.4,R:b.r+70});const a=Math.atan2(-dy,-dx);o.vx=Math.cos(a)*520;o.vy=Math.sin(a)*520;b.wnUlt=null;}}}}
     if(b.wnUlt&&U.t>8)b.wnUlt=null;
     if(!b.wnUlt){for(const o of balls)o.wnCaught=false;if(U.streak&&!U.streakOut){U.streakOut=1;wnFx.push({type:'rstreak',sx:U.streak.sx,sy:U.streak.sy,ex:U.streak.ex,ey:U.streak.ey,t:0,life:.4});}}
     if(!b.wnUlt){const a=Math.random()*6.283;b.vx=Math.cos(a)*235;b.vy=Math.sin(a)*235;}}
