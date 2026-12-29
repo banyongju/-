@@ -5501,7 +5501,7 @@ function ultPctOf(b){try{return (b.skill==='wonka'?Math.min(100,(b.wused||[]).le
 // ===== 전지전능 도윤이: 눈에서 레이저. 스킬은 양눈 레이저 휩쓸기, 필살기는 전지전능(시간정지/초거대 레이저/신의 가호 중 하나) =====
 var dyFx=[];
 function dyUltPct(b){return b.dyUlt?100:((b.cnt||0)%3)/2*100;}
-function dySnd(k){try{const t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+function dySnd(k){return;try{const t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
   const len=k==='big'?1.6:k==='stop'?.8:k==='sweep'?1.5:.35;o.type='sawtooth';o2.type='square';
   if(k==='stop'){o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(60,t+len);o2.frequency.setValueAtTime(450,t);o2.frequency.exponentialRampToValueAtTime(30,t+len);}
   else if(k==='holy'){o.type='sine';o2.type='sine';o.frequency.setValueAtTime(523,t);o.frequency.setValueAtTime(784,t+.15);o2.frequency.setValueAtTime(659,t);o2.frequency.setValueAtTime(1046,t+.15);}
