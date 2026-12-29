@@ -9031,7 +9031,7 @@ function drainHit(b,T,m){m=m||1;
   burst(T.x,T.y,'#ff7aa8',8,160);
   impactRing(T.x,T.y,'#ff7aa8',T.r*.3,T.r*1.4,.22); // 체력 흡수가 눈에 더 잘 띄도록(전체 비주얼 업데이트: 캐릭터별 리워크)
 }
-function startMoing(b){
+function startMoing(b){if(bedKissBuf){try{AC.resume();if(b.mgSnd){try{b.mgSnd.stop();}catch(e){}}const a=AC.createBufferSource(),g=AC.createGain();g.gain.value=.9;a.buffer=bedKissBuf;a.connect(g);g.connect(AC.destination);a.start(0,0,Math.min(2,bedKissBuf.duration));b.mgSnd=a;}catch(e){}}
   b.show={t0:performance.now(),kind:'moing',dur:999,target:nearest(b)};b.g=0;
   sfx('ult');
   0;
