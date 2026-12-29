@@ -1,9 +1,8 @@
 // 아리스 시네니건 — 반용주 (그림자에서 용주 동물들을 부름)
 const SH='#0b0b12',YB='#3a7dff',HR='#a5492a',SK='#e9b594';
 const inkFx=(p,r=5,n=5)=>{n=TOUCH?Math.ceil(n/2):n;for(let i=0;i<n;i++){const m=spt(TX.ink,'#fff',.95),x=rnd(-.4,.4)*r,z=rnd(-.4,.4)*r;m.material.rotation=rnd(0,6.28);fx(m,rnd(.35,.6),(o,k)=>{o.position.set(p.x+x,p.y+.6+k*r*.5,p.z+z);o.scale.setScalar(r*(.5+k*.8));o.material.opacity=.95*(1-k*k);});}const y=floorAt(p.x,p.y+1,p.z);if(y<-50)return;const d=pln(TX.ink,'#000',1);d.rotation.x=-Math.PI/2;d.position.set(p.x,y+.14,p.z);fx(d,.9,(o,k)=>{o.scale.setScalar(r*2.2*Math.min(1,k*6));o.material.opacity=1-k*k;});};
-// ---- 용주 얼굴: 갈색 앞머리, 동그란 눈, 벌린 입 ----
-const yjTex=tx(128,(x,r)=>{const E=(a,b,w,h,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,w,h,0,0,7);x.fill();};x.fillStyle=SK;x.fillRect(-r,-r,r*2,r*2);for(const s of[-1,1]){E(s*28,-2,20,21,'#4a2416');E(s*28,-2,17,18,'#fff');E(s*28,0,8,9,'#3b2216');E(s*25,-4,3,3,'#fff');}E(0,18,7,5,'#d3906c');E(0,42,18,13,'#a8434c');E(0,43,13,9,'#4d141b');x.fillStyle='#fff';x.fillRect(-9,34,18,5);x.fillStyle=HR;x.beginPath();x.moveTo(-r,-r);x.lineTo(r,-r);x.lineTo(r,-6);x.lineTo(50,-26);x.lineTo(30,-24);x.lineTo(8,-34);x.lineTo(-16,-22);x.lineTo(-40,-30);x.lineTo(-r,2);x.fill();});
-const MC={},cm=c=>MC[c]||(MC[c]=ml(c)),faceM=new T.MeshBasicMaterial({map:yjTex});
+// ---- 용주 얼굴: 반용주 사진 그대로 ----
+const MC={},cm=c=>MC[c]||(MC[c]=ml(c)),faceM=new T.MeshBasicMaterial({map:charTex(CHARS.find(c=>c.skill==='banyong'))});
 const pc=(g,c,x,y,z,a,b,d,rx=0,ry=0,rz=0,geo=gB)=>{const o=new T.Mesh(geo,cm(c));o.position.set(x,y,z);o.scale.set(a,b,d);o.rotation.set(rx,ry,rz);o.castShadow=!TOUCH;g.add(o);return o;};
 const yHead=(g,y,z,s)=>{const h=new T.Group(),f=new T.Mesh(gB,[cm(SK),cm(SK),cm(HR),cm(SK),faceM,cm(HR)]);f.castShadow=!TOUCH;h.add(f);pc(h,HR,0,.5,-.06,1.1,.24,1.08);pc(h,HR,0,.1,-.42,1.1,.9,.3);h.position.set(0,y,z);h.scale.setScalar(s);g.add(h);return h;};
 const collar=(g,x,y,z,w,h,d)=>pc(g,YB,x,y,z,w,h,d);
