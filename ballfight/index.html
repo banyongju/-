@@ -5509,9 +5509,16 @@ function dySnd(k){return;try{const t=AC.currentTime,o=AC.createOscillator(),o2=A
   f.type='lowpass';f.frequency.value=k==='big'?1200:3200;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(k==='big'?.35:.18,t+.04);g.gain.setValueAtTime(k==='big'?.35:.16,t+len*.8);g.gain.exponentialRampToValueAtTime(.0001,t+len);
   o.connect(f);o2.connect(f);f.connect(g);g.connect(AC.destination);o.start(t);o2.start(t);o.stop(t+len+.05);o2.stop(t+len+.05);}catch(e){}}
 // 레이저 한 줄 판정: (x,y)에서 각도 a로 길이 L, 폭 w
-function dyBeamHit(b,x,y,a,L,w,dmg,used){const ca=Math.cos(a),sa=Math.sin(a);let n=0;
-  for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;if(used&&used.has(o))continue;const rx=o.x-x,ry=o.y-y,al=rx*ca+ry*sa,pp=Math.abs(-rx*sa+ry*ca);
-    if(al>-o.r&&al<L&&pp<o.r+w){const prev=curAtk;curAtk=b;hurt(o,dmg);curAtk=prev;burst(o.x,o.y,'#ff3030',4,140);if(used)used.add(o);n++;}}return n;}
+function dyPath(x,y,a,L){const segs=[];let dx=Math.cos(a),dy=Math.sin(a),left=L;
+  for(let k=0;k<5&&left>1;k++){let t=left;let hx=null;
+    if(dx>1e-6){const tt=(W-x)/dx;if(tt<t){t=tt;hx='x';}}else if(dx<-1e-6){const tt=-x/dx;if(tt<t){t=tt;hx='x';}}
+    if(dy>1e-6){const tt=(H-y)/dy;if(tt<t){t=tt;hx='y';}}else if(dy<-1e-6){const tt=-y/dy;if(tt<t){t=tt;hx='y';}}
+    t=Math.max(0,t);segs.push([x,y,Math.atan2(dy,dx),t]);x+=dx*t;y+=dy*t;left-=t;if(!hx)break;if(hx==='x')dx=-dx;else dy=-dy;}
+  return segs;}
+function dyBeamHit(b,x0,y0,a0,L0,w,dmg,used){let n=0;const hitNow=new Set();for(const [x,y,a,L] of dyPath(x0,y0,a0,L0)){n+=dySegHit(b,x,y,a,L,w,dmg,used,hitNow);}return n;}
+function dySegHit(b,x,y,a,L,w,dmg,used,hitNow){const ca=Math.cos(a),sa=Math.sin(a);let n=0;
+  for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;if(used&&used.has(o))continue;if(hitNow.has(o))continue;const rx=o.x-x,ry=o.y-y,al=rx*ca+ry*sa,pp=Math.abs(-rx*sa+ry*ca);
+    if(al>-o.r&&al<L&&pp<o.r+w){const prev=curAtk;curAtk=b;hurt(o,dmg);curAtk=prev;burst(o.x,o.y,'#ff3030',4,140);if(used)used.add(o);hitNow.add(o);n++;}}return n;}
 function doyunSkill(b){if(b.dyBeam||b.dyUlt){b.g=.9;return;}b.cnt=(b.cnt||0)+1;const T=nearest(b);if(!T){b.g=.9;return;}
   if(b.cnt%3===0){const pick=['stop','big','holy'][Math.floor(Math.random()*3)];b.dyUlt={k:pick,t:0,T,acc:0};dyFx.push({type:'omni',o:b,t:0,life:1});scrFlash=Math.max(scrFlash||0,.5);shk=Math.max(shk,.5);
     if(pick==='stop'){dySnd('stop');for(const o of balls){if(o.alive&&o.team!==b.team){o.dyFreeze=2.6;o.dyFvx=o.vx;o.dyFvy=o.vy;}}}
@@ -5539,22 +5546,23 @@ function doyunStep(b,dt){if(!b.alive)return;const T=nearest(b);if(b.dyInv>0)b.dy
 function doyunGlobalStep(dt){
   for(const o of balls){if(!(o.dyFreeze>0))continue;if(!o.alive){o.dyFreeze=0;continue;}o.dyFreeze-=dt;o.vx=0;o.vy=0;o.stun=Math.max(o.stun||0,.05);if(o.dyFreeze<=0){o.vx=o.dyFvx||0;o.vy=o.dyFvy||0;}}
   for(const f of dyFx)f.t+=dt;dyFx=dyFx.filter(f=>f.t<f.life);}
-function dyDrawBeam(x,y,a,L,w,alpha){const ca=Math.cos(a),sa=Math.sin(a),ex=x+ca*L,ey=y+sa*L;ctx.save();ctx.globalAlpha=alpha;ctx.lineCap='round';
+function dyDrawBeam(x0,y0,a0,L0,w,alpha){const P=dyPath(x0,y0,a0,L0);for(let i=0;i<P.length;i++){const [x,y,a,L]=P[i];dyDrawSeg(x,y,a,L,w,alpha,i===0);if(i>0){ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='rgba(255,200,200,.9)';ctx.beginPath();ctx.arc(x,y,w*1.4,0,6.283);ctx.fill();ctx.restore();}}}
+function dyDrawSeg(x,y,a,L,w,alpha,first){const ca=Math.cos(a),sa=Math.sin(a),ex=x+ca*L,ey=y+sa*L;ctx.save();ctx.globalAlpha=alpha;ctx.lineCap='round';
   ctx.strokeStyle='rgba(255,0,0,.35)';ctx.lineWidth=w*2.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();
   ctx.strokeStyle='rgba(255,40,40,.85)';ctx.lineWidth=w*1.3;ctx.stroke();ctx.strokeStyle='rgba(255,235,235,.95)';ctx.lineWidth=Math.max(1.5,w*.45);ctx.stroke();
-  ctx.fillStyle='rgba(255,220,220,.9)';ctx.beginPath();ctx.arc(x,y,w*.9,0,6.283);ctx.fill();ctx.restore();}
+  if(first){ctx.fillStyle='rgba(255,220,220,.9)';ctx.beginPath();ctx.arc(x,y,w*.9,0,6.283);ctx.fill();}ctx.restore();}
 function drawDoyunFx(){const now=performance.now()/1000;
   // 시간정지: 화면 흑백 느낌 + 얼어붙은 적 표시
   if(balls.some(o=>o.dyFreeze>0)){ctx.save();ctx.fillStyle='rgba(60,70,110,.18)';ctx.fillRect(0,0,W,H);for(const o of balls){if(!(o.dyFreeze>0)||!o.alive)continue;ctx.strokeStyle='rgba(180,200,255,.9)';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(o.x,o.y,o.r+6,0,6.283);ctx.stroke();}ctx.restore();}
-  for(const b of balls){if(!b.alive||b.skill!=='doyun')continue;const ey=b.y-b.r*.2,off=b.r*.28;
-    const eyes=a=>{const px=-Math.sin(a)*off,py=Math.cos(a)*off;return [[b.x+px,ey+py],[b.x-px,ey-py]];};
+  for(const b of balls){if(!b.alive||b.skill!=='doyun')continue;const ey=b.y+b.r*.07;
+    const eyes=a=>[[b.x-b.r*.1,b.y+b.r*.07],[b.x-b.r*.42,b.y+b.r*.15]];
     if(b.dyShort){const Z=b.dyShort;for(const [x,y] of eyes(Z.a))dyDrawBeam(x,y,Z.a,700,4,1-Z.t/.45*.4);}
     if(b.dyBeam&&b.dyBeam.a!=null){const B=b.dyBeam;const w=B.t<.25?2:6;for(const [x,y] of eyes(B.a))dyDrawBeam(x,y,B.a,720,w,B.t<.25?.5:1);}
     if(b.dyUlt){const U=b.dyUlt;
       if(U.k==='stop'&&U.a!=null)for(const [x,y] of eyes(U.a))dyDrawBeam(x,y,U.a,720,7,1);
       if(U.k==='big'&&U.a!=null){if(!U.fired){ctx.save();ctx.strokeStyle='rgba(255,40,40,'+(.3+.4*Math.sin(now*30))+')';ctx.setLineDash([10,8]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+Math.cos(U.a)*900,b.y+Math.sin(U.a)*900);ctx.stroke();ctx.restore();
-          ctx.save();ctx.fillStyle='rgba(255,60,60,.8)';ctx.beginPath();ctx.arc(b.x,ey,6+U.t*22,0,6.283);ctx.fill();ctx.restore();}
-        else dyDrawBeam(b.x,ey,U.a,900,32+Math.sin(now*40)*4,1-Math.max(0,U.t-1.6)/.3);}
+          ctx.save();ctx.fillStyle='rgba(255,60,60,.8)';for(const [x,y] of eyes(U.a)){ctx.beginPath();ctx.arc(x,y,4+U.t*14,0,6.283);ctx.fill();}ctx.restore();}
+        else{for(const [x,y] of eyes(U.a))dyDrawBeam(x,y,U.a,900,18+Math.sin(now*40)*3,1-Math.max(0,U.t-1.6)/.3);}}
       if(U.k==='holy'){ctx.save();ctx.globalAlpha=.5+.3*Math.sin(now*8);const g=ctx.createRadialGradient(b.x,b.y,b.r,b.x,b.y,b.r+40);g.addColorStop(0,'rgba(255,240,170,.8)');g.addColorStop(1,'rgba(255,240,170,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r+40,0,6.283);ctx.fill();
         ctx.strokeStyle='#ffe27a';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(b.x,b.y-b.r-10,16,5,0,0,6.283);ctx.stroke();ctx.restore();}}
     else if(!b.dyBeam&&!b.dyShort){ctx.save();ctx.fillStyle='rgba(255,40,40,'+(.5+.4*Math.sin(now*6))+')';for(const [x,y] of eyes(b.fac||0)){ctx.beginPath();ctx.arc(x,y,2.5,0,6.283);ctx.fill();}ctx.restore();}}
