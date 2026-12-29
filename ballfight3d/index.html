@@ -126,6 +126,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #nums b{font-family:var(--hand)}#dead{font-family:var(--hand)}
 #panel,.dlg>div{background:rgba(38,38,42,.94);color:#fff;border-radius:0;border:3px solid #8d8d8d;box-shadow:none}
 #grid button{background:rgba(125,125,125,.55);border-radius:0;color:#fff;font-weight:500}#grid img{border-radius:0}#grid button.on{background:#b51713;box-shadow:0 0 0 3px #fff}
+#grid button{position:relative}#grid .lock{cursor:not-allowed}#grid .lock img{filter:grayscale(1) brightness(.42)}#grid .lock span{color:#a9a9ad}#grid .lock svg{position:absolute;left:50%;top:calc(50% - 12px);width:46%;transform:translate(-50%,-50%);pointer-events:none}#grid .no{animation:no .3s}@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}@media(prefers-reduced-motion:reduce){#grid .no{animation:none}}
 #keys b{background:#6d6d6d;border-radius:0}.go button,.dlg button{border-radius:0;box-shadow:none;border:3px solid #8d8d8d;background:linear-gradient(#e0201a,#980a07);font:400 23px/1 var(--hand);text-shadow:var(--ol)}.go button+button,.dlg button+button{background:#6a6a6a;color:#fff;box-shadow:none}
 .dlg h2,#title h1,#who{font-family:var(--hand);font-weight:400}#rank div{border-radius:0}#rank div.mine{background:#b51713}#rank img{border-radius:0}
 .tb{background:rgba(60,60,60,.72);border:2px solid rgba(255,255,255,.35)}.tb.rdy,.sm.rdy,#tQ.rdy,#tF.rdy{background:rgba(112,112,112,.82)}#tA.rdy{background:rgba(112,112,112,.82)}#tG.rdy,#tS.rdy{background:rgba(190,24,20,.92)}#tL.rdy{background:rgba(235,235,235,.9);color:#111}
@@ -139,6 +140,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <script src="kits.js"></script>
 <script src="kits2.js"></script>
 <script src="kits3.js"></script>
+<script src="kits4.js"></script>
 <script src="fx.js"></script>
 <script src="game.js"></script>
 </body>
