@@ -159,7 +159,8 @@ body.netMode #o1 .opt.on{animation:netGlow2 .8s ease-in-out infinite alternate;p
 body.netMode #o0 .opt.on::after,body.netMode #o1 .opt.on::after{position:absolute;top:-8px;right:-6px;color:#fff;font-size:11px;font-weight:800;padding:2px 6px;border-radius:999px}
 body.netMode #o0 .opt.on::after{content:'1P 선택';background:#4aa3ff}
 body.netMode #o1 .opt.on::after{content:'2P 선택';background:#ff6a4a}
-body.netMode.netRole-host #o1,body.netMode.netRole-guest #o0{pointer-events:none;opacity:.75}
+body.netMode.netRole-host #o1,body.netMode.netRole-guest #o0,body.netMode.netRole-host #hidPanel1,body.netMode.netRole-guest #hidPanel0{pointer-events:none;opacity:.75}
+body.netMode #hidPanel0 .opt.on{animation:netGlow1 .8s ease-in-out infinite alternate}body.netMode #hidPanel1 .opt.on{animation:netGlow2 .8s ease-in-out infinite alternate}
 #netVote{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:260;gap:8px;background:rgba(255,255,255,.95);padding:8px 10px;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.2)}
 #netVote button.voted{background:#2e86e4;color:#fff}
 </style>
@@ -210,7 +211,7 @@ body.netMode.netRole-host #o1,body.netMode.netRole-guest #o0{pointer-events:none
     peer.on('open',()=>{$('netMain').style.display='none';$('netRoom').style.display='';$('netCodeShow').textContent=c;$('netLeave').style.display='';st('친구가 이 코드를 입력하길 기다리는 중...');badge('방 '+c+' · 대기 중');});
     peer.on('error',e=>{st(e.type==='unavailable-id'?'코드가 겹쳤어요. 다시 눌러주세요':'연결 오류: '+e.type);});
     peer.on('connection',cn=>{if(conn&&conn.open){cn.close();return;}conn=cn;cn.on('open',()=>{netOn=true;st('친구 접속! 1P는 내가, 2P는 친구가 골라요. 다 고르면 대결 시작');badge('방 '+c+' · 친구 접속');window.__nCode=c;cn.send({t:'hello',name:myName()});document.body.classList.add('netMode','netRole-host');ready.h=ready.g=false;syncReady();});
-      cn.on('data',d=>{if(d&&d.t==='pick'&&typeof d.i==='number'&&ROSTER.includes(d.i)){if(guestPick!==d.i){const had=guestPick!=null;guestPick=d.i;pick[1]=d.i;try{renderSel();}catch(e){}if(had)blip();}}else if(d&&d.t==='vote'&&(d.k==='retry'||d.k==='home')){castVote(d.k,'g');}else if(d&&d.t==='ack'){waitAck=false;}else if(d&&d.t==='name'){gotName(d.name);}else if(d&&d.t==='rdy'){ready.g=!!d.v;syncReady();tryStart();}});
+      cn.on('data',d=>{if(d&&d.t==='pick'&&typeof d.i==='number'&&(ROSTER.includes(d.i)||(typeof HIDDEN!=='undefined'&&HIDDEN.includes(d.i)))){if(guestPick!==d.i){const had=guestPick!=null;guestPick=d.i;pick[1]=d.i;try{renderSel();}catch(e){}if(had)blip();}}else if(d&&d.t==='vote'&&(d.k==='retry'||d.k==='home')){castVote(d.k,'g');}else if(d&&d.t==='ack'){waitAck=false;}else if(d&&d.t==='name'){gotName(d.name);}else if(d&&d.t==='rdy'){ready.g=!!d.v;syncReady();tryStart();}});
       cn.on('close',()=>{if(otherName){toast(otherName+' 님이 나갔어요');chime(false);}otherName='';netOn=false;conn=null;ready.h=ready.g=false;syncReady();st('친구가 나갔어요');badge('방 '+c+' · 대기 중');});});};
   $('netJoin').onclick=async()=>{const c=($('netCode').value||'').trim().toUpperCase();if(c.length<4){st('방 코드 4자리를 입력해줘');return;}if(!rtcCheck())return;
     st('접속 중...');try{await loadPeer();}catch(e){st('온라인 기능을 불러오지 못했어요 (인터넷 확인)');return;}
@@ -237,7 +238,7 @@ body.netMode.netRole-host #o1,body.netMode.netRole-guest #o0{pointer-events:none
     else if(d.t==='ui'&&typeof d.h==='string'){$('ui').innerHTML=d.h;}
     else if(d.t==='hello'){gotName(d.name);}
     else if(d.t==='menu'){showGuestView(false);st('방장이 캐릭터 고르는 중');}
-    else if(d.t==='hp'&&typeof d.i==='number'&&ROSTER.includes(d.i)){if(pick[0]!==d.i){pick[0]=d.i;try{renderSel();}catch(e){}blip();}}
+    else if(d.t==='hp'&&typeof d.i==='number'&&(ROSTER.includes(d.i)||(typeof HIDDEN!=='undefined'&&HIDDEN.includes(d.i)))){if(pick[0]!==d.i){pick[0]=d.i;try{renderSel();}catch(e){}blip();}}
     else if(d.t==='votes'){showVote(d.bar,d.r,d.h);}
     else if(d.t==='ready'){ready.h=!!d.h;ready.g=!!d.g;syncReady();}}
   // 방장: 게임 중이면 화면을 초당 ~15장 보내줌
