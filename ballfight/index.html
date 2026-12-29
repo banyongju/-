@@ -273,7 +273,7 @@ function moWhip(b){
 function whipSnd(){try{const t=AC.currentTime,n=AC.createBufferSource(),bf=AC.createBuffer(1,AC.sampleRate*.06,AC.sampleRate),d=bf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);n.buffer=bf;const f=AC.createBiquadFilter(),g=AC.createGain();f.type='highpass';f.frequency.value=2500;g.gain.value=.9;n.connect(f);f.connect(g);g.connect(AC.destination);n.start(t);}catch(e){}}
 function drawTg(){
   ctx.save();for(const q of tgDrops){const a=1-q.t/q.life*.4;ctx.fillStyle='rgba(215,228,240,'+a+')';ctx.strokeStyle='rgba(150,170,195,'+a+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(q.x,q.y,q.r*1.6,q.r,Math.atan2(q.vy,q.vx),0,6.283);ctx.fill();ctx.stroke();}ctx.restore();
-  for(const b of balls){if(b.ally&&b.alive&&b.tgBuffT>0){ctx.save();ctx.globalAlpha=.5+.3*Math.sin(performance.now()/60);ctx.strokeStyle='#ff3a5a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,b.r+5,0,6.283);ctx.stroke();ctx.restore();}}
+  for(const b of balls){if(b.ally===true&&b.alive&&b.tgBuffT>0){ctx.save();ctx.globalAlpha=.5+.3*Math.sin(performance.now()/60);ctx.strokeStyle='#ff3a5a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,b.r+5,0,6.283);ctx.stroke();ctx.restore();}}
   for(const w of tgWhips){const b=w.b,u=w.t/w.life,ext=Math.sin(Math.min(1,u*1.6)*Math.PI/2)*(u>.75?1-(u-.75)*4:1);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(w.a);ctx.lineCap='round';
     const L=w.L*ext,bend=w.side*40*(1-u);ctx.strokeStyle='#5a3418';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(b.r*.6,0);ctx.quadraticCurveTo(L*.5,bend,L,0);ctx.stroke();ctx.strokeStyle='#8a5a30';ctx.lineWidth=1.5;ctx.stroke();
     ctx.strokeStyle='#3a2010';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(b.r*.3,0);ctx.lineTo(b.r*.9,0);ctx.stroke();
@@ -1921,7 +1921,7 @@ function useSkill(b){
   if(b.skill==='evolto'){evoltoSkill(b);return;}
   if(b.skill==='wng'){wngSkill(b);return;}
   if(b.skill==='ramen'){rgSkill(b);return;}
-  if(b.skill==='moing'){b.cnt=(b.cnt||0)+1;if(b.cnt%b.ult===0){startBed(b);return;}moWhip(b);return;}
+  if(b.skill==='moing'){b.cnt=(b.cnt||0)+1;if(b.cnt%b.ult===0){startBed(b);return;}startMoing(b);moWhip(b);return;}
   if(b.skill==='seq'){
     if(!b.clone){b.cnt=(b.cnt||0)+1;if(b.cnt%b.ult===0){b.fast=false;startFinal(b);return;}}
     const k=b.seq[b.si++%b.seq.length],bf=k!=='buff'&&k!=='shield'&&b.buffLeft>0;
@@ -2011,7 +2011,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
       }
     }
     if(b.dummy){b.vx=0;b.vy=0;}
-    if(b.ally){
+    if(b.ally===true){
       b.th=(b.th||0)-dt;
       if(b.th<=0&&!(b.stun>0)&&!(b.hold2>0)){const bf=b.tgBuffT>0;b.th=bf?.8:1.6;const T=nearest(b);if(T)b.tgJet={t:0,dur:bf?.8:.6,em:0};}
       if(b.tgJet){const J=b.tgJet,T=nearest(b);J.t+=dt;if(T){const a=Math.atan2(T.y-b.y,T.x-b.x);J.a=J.a===undefined?a:J.a+Math.atan2(Math.sin(a-J.a),Math.cos(a-J.a))*Math.min(1,dt*6);}
