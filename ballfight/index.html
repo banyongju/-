@@ -1785,6 +1785,7 @@ function hurt(b,d){
   if(b.slapVulnT>0)d*=1.5;
   if(b.evInvT>0)return;
   if(b.wnBig>0)d*=.5; // 왔는가 근육 펌핑 중
+  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='wng'&&curAtk.wnAwake)d*=1.2;
   if(b.evHeartless>0)d*=1.2; // 에볼토에게 심장을 뺏긴 상태
   if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b){if(curAtk.evWeakT>0)d*=.8;if(curAtk.skill==='evolto')d*=1+.06*(curAtk.evPow||0);}
   if(b.nmFrozenT>0)d*=1.15; // 냉면의 악마: 얼어붙은 적은 받는 피해 1.15배 // 찰싹용주 따귀 맞은 적: 받는 피해 1.5배
@@ -4883,7 +4884,12 @@ function wnSay(b){const nw=performance.now();if(b.wnSaid&&nw-b.wnSaid<1200)retur
 function wngSkill(b){
   if(b.wnUlt){b.g=.9;return;}
   b.wnUses=(b.wnUses||0)+1;
-  if(b.wnUses%WN_ULT_USES===0){b.wnUltN=(b.wnUltN||0)+1;b.wnUlt={t:0,kind:['purple','blue','red'][b.wnUltN%3]};sfx('ult');wnFx.push({type:'band',x:b.x,y:b.y-b.r*.08,o:b,t:0,life:1.4,vx:160+Math.random()*80,vy:-260,rot:0});return;}
+  if(b.wnUses%WN_ULT_USES===0){
+    if(!b.wnAwake){ // 첫 필살기 = 각성: 안대를 벗어던지고 붉은 눈이 빛남 (이후 계속 유지)
+      b.wnAwake=true;b.wnAwakeT=0;sfx('ult');scrFlash=Math.max(scrFlash,.5);shk=Math.max(shk,.8);b.stun=Math.max(b.stun||0,.6);
+      wnFx.push({type:'band',x:b.x,y:b.y-b.r*.08,o:b,t:0,life:1.4,vx:160+Math.random()*80,vy:-260,rot:0});wnFx.push({type:'awake',o:b,t:0,life:1.2});
+      b.hp=Math.min(b.maxHp||300,b.hp+20);fl.push({x:b.x,y:b.y-b.r-10,life:.9,t:'+20',col:'#4ade80'});return;}
+    b.wnUltN=(b.wnUltN||0)+1;b.wnUlt={t:0,kind:['purple','blue','red'][b.wnUltN%3]};sfx('ult');return;}
   // 스킬: 근육 펌핑 - 4초간 몸이 커지고 받는 피해 절반, 박치기 강화
   b.wnBig=4;b.wnR0=b.wnR0||b.r;sfx('skill');shk=Math.max(shk,.25);wnFx.push({type:'pump',x:b.x,y:b.y,o:b,t:0,life:.5});
 }
@@ -5029,11 +5035,11 @@ function drawWngFx(){
   for(const f of wnFx){if(f.type!=='band')continue;const u=f.t/f.life,o=f.o;let x,y,rot;
     if(f.t<.25&&o){x=o.x+(f.t/.25)*o.r*.5;y=o.y-o.r*.08;rot=f.t*.8;f.x=x;f.y=y;}else{const tt=f.t-.25;x=f.x+f.vx*tt;y=f.y+f.vy*tt+500*tt*tt;rot=.2+tt*6;}
     const w=(o?o.r:26)*2.1,h=(o?o.r:26)*.42;ctx.save();ctx.globalAlpha=Math.max(0,1-Math.max(0,u-.6)/.4);ctx.translate(x,y);ctx.rotate(rot);wnDrawBand(w,h);ctx.restore();}
-  for(const b of balls){if(!b.alive||b.skill!=='wng'||!b.wnUlt||b.wnUlt.t<.15)continue; // 안대 벗은 눈: 번뜩이는 눈빛
-    const a=Math.min(1,(b.wnUlt.t-.15)/.3),now=performance.now()/1000;ctx.save();ctx.globalAlpha=a;ctx.fillStyle='rgba(20,14,30,.85)';ctx.beginPath();ctx.ellipse(b.x,b.y-b.r*.08,b.r*.92,b.r*.2,0,0,6.283);ctx.fill();
-    for(const sd of [-1,1]){const ex=b.x+sd*b.r*.33,ey=b.y-b.r*.08;const g=ctx.createRadialGradient(ex,ey,0,ex,ey,b.r*.45);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(200,170,255,.9)');g.addColorStop(1,'rgba(120,80,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ex,ey,b.r*.45,0,6.283);ctx.fill();
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,ey,b.r*.15,b.r*.06,0,0,6.283);ctx.fill();
-      ctx.strokeStyle='rgba(210,190,255,'+(.5+.5*Math.sin(now*10))+')';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex-sd*b.r*.1,ey);ctx.lineTo(ex+sd*b.r*.7,ey-b.r*.12);ctx.stroke();}
+  for(const b of balls){if(!b.alive||b.skill!=='wng'||!b.wnAwake)continue; // 각성: 안대 벗은 붉은 눈이 계속 빛남
+    b.wnAwakeT=(b.wnAwakeT||0)+1/60;const a=Math.min(1,b.wnAwakeT/.4),now=performance.now()/1000;ctx.save();ctx.globalAlpha=a;ctx.fillStyle='rgba(20,10,14,.85)';ctx.beginPath();ctx.ellipse(b.x,b.y-b.r*.08,b.r*.92,b.r*.2,0,0,6.283);ctx.fill();
+    for(const sd of [-1,1]){const ex=b.x+sd*b.r*.33,ey=b.y-b.r*.08;const g=ctx.createRadialGradient(ex,ey,0,ex,ey,b.r*.5);g.addColorStop(0,'rgba(255,240,240,1)');g.addColorStop(.25,'rgba(255,40,50,.95)');g.addColorStop(1,'rgba(200,0,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ex,ey,b.r*.5,0,6.283);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,ey,b.r*.14,b.r*.055,0,0,6.283);ctx.fill();
+      ctx.strokeStyle='rgba(255,40,60,'+(.5+.5*Math.sin(now*8))+')';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex-sd*b.r*.1,ey);ctx.lineTo(ex+sd*b.r*.75,ey-b.r*.14);ctx.stroke();}
     ctx.restore();}
   for(const b of balls){if(!b.alive||b.skill!=='wng'||!(b.wnPulse>0||b.wnBig>0))continue;ctx.save();ctx.strokeStyle='rgba(200,60,60,.75)';ctx.lineWidth=2;ctx.lineCap='round';
     for(let k=0;k<6;k++){const a=k*1.047+.3;ctx.beginPath();for(let i=0;i<=5;i++){const t=i/5,rr=b.r*(.55+t*.45),aa=a+Math.sin(t*9+k)*.12;const x=b.x+Math.cos(aa)*rr,y=b.y+Math.sin(aa)*rr;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}ctx.restore();}
@@ -5044,6 +5050,8 @@ function drawWngFx(){
     if(f.type==='flex'){ctx.strokeStyle='#c8c0ff';ctx.lineWidth=10*(1-u)+2;ctx.beginPath();ctx.arc(f.x,f.y,20+f.R*u,0,6.283);ctx.stroke();ctx.strokeStyle='rgba(255,200,150,.7)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,10+f.R*u*.7,0,6.283);ctx.stroke();}
     else if(f.type==='blueBoom'){const R=20+140*u;const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,'rgba(230,230,255,.95)');g.addColorStop(.4,'rgba(110,90,255,.7)');g.addColorStop(1,'rgba(40,30,200,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,R,0,6.283);ctx.fill();}
     else if(f.type==='tether'&&f.o&&f.b){ctx.strokeStyle='rgba(255,40,60,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(f.b.x,f.b.y);ctx.lineTo(f.o.x,f.o.y);ctx.stroke();}
+    else if(f.type==='awake'&&f.o){const o=f.o,R=o.r+20+160*u;ctx.strokeStyle='rgba(255,40,60,.9)';ctx.lineWidth=8*(1-u)+2;ctx.beginPath();ctx.arc(o.x,o.y,R,0,6.283);ctx.stroke();
+      const g=ctx.createRadialGradient(o.x,o.y,o.r,o.x,o.y,R);g.addColorStop(0,'rgba(255,30,50,.35)');g.addColorStop(1,'rgba(255,30,50,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,o.y,R,0,6.283);ctx.fill();}
     else if(f.type==='purpleFlash'){const R=30+200*u;const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.4,'rgba(220,90,255,.7)');g.addColorStop(1,'rgba(150,0,200,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,R,0,6.283);ctx.fill();}
     else if(f.type==='rstreak'){ctx.lineCap='round';ctx.strokeStyle='rgba(255,30,50,.8)';ctx.lineWidth=12*(1-u)+1;ctx.beginPath();ctx.moveTo(f.sx,f.sy);ctx.lineTo(f.ex,f.ey);ctx.stroke();}
     else if(f.type==='redBoom'){const R=20+110*u;const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.4,'rgba(255,40,60,.75)');g.addColorStop(1,'rgba(180,0,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,R,0,6.283);ctx.fill();}
