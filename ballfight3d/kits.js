@@ -41,6 +41,7 @@ function model(k,c,s){const g=new T.Group(),A=(q,m,x,y,z,a,b,d)=>{const o=new T.
   else if(k==='nail'){const o=A(gB,ml('#aab3bf'),0,0,0,.25,.25,2.2);A(gB,ml('#7d8793'),0,0,-1.1,.8,.8,.2);}
   else if(k==='comb'){A(gB,ml(c),0,.3,0,2.4,.4,.25);for(let i=-3;i<4;i++)A(gB,ml(c),i*.35,-.25,0,.16,.8,.2);}
   else if(k==='knife'){A(gB,ml('#e8eef5'),0,0,.5,.12,.5,1.6);A(gB,ml('#4a3020'),0,0,-.6,.22,.35,.8);}
+  else if(k==='sword'){A(gB,ml('#eef2f7'),0,1.6,0,.42,4,.12);A(gB,ml('#2a1c24'),0,-1,0,.3,1.2,.3);A(gB,ml('#caa24a'),0,-.35,0,1.1,.2,.4);}
   else if(k==='petal'){const o=A(gS,mb(c),0,0,0,.6,.12,.9);}
   else if(k==='ice'){const o=A(gK,new T.MeshLambertMaterial({color:c,emissive:'#3a7fb0'}),0,0,0,.45,2.2,.45);o.rotation.x=Math.PI/2;}
   else if(k==='pet'){A(gB,ml(c),0,0,0,1.3);A(gB,ml('#111'),-.3,.2,.66,.2,.3,.06);A(gB,ml('#111'),.3,.2,.66,.2,.3,.06);A(gB,ml('#ff9f1c'),0,-.12,.75,.4,.2,.3);A(gB,ml(c),-.8,0,0,.2,.8,.7);A(gB,ml(c),.8,0,0,.2,.8,.7);}

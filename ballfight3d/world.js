@@ -39,62 +39,84 @@ function tree(x,z,y=0,s=1){bx(x,y,z,1.6*s,5*s,1.6*s,'#8a5a34');bx(x,y+5*s,z,7*s,
 function mover(ax,ay,az,bx,by,bz,w,d,per,color){const a={p:[],n:[],u:[],c:[]},b={p:[],n:[],u:[],c:[]};boxQuads(0,0,0,w,1.2,d,color,a,b);const g=new T.Group(),m1=new T.Mesh(geo(a),matTop),m2=new T.Mesh(geo(b),matSide);for(const m of[m1,m2]){m.castShadow=m.receiveShadow=true;g.add(m);}scene.add(g);
   const s={dx:0,dy:0,dz:0,mv:1};solids.push(s);movers.push({g,s,a:V(ax,ay,az),b:V(bx,by,bz),w,d,per,p:V(ax,ay,az)});}
 function pad(x,y,z,pow){const m=new T.Mesh(new T.CylinderGeometry(2.4,2.4,.35,24),new T.MeshBasicMaterial({color:'#2ee6ff'}));m.position.set(x,y+.18,z);scene.add(m);const r=new T.Mesh(new T.TorusGeometry(2.6,.22,8,28),new T.MeshLambertMaterial({color:'#fff'}));r.rotation.x=Math.PI/2;r.position.set(x,y+.2,z);scene.add(r);pads.push({x,y,z,pow,m});}
-const HALF=84;
+const HALF=132;
 const inv=(x,y,z,W,h,d)=>solids.push({x0:x-W/2,x1:x+W/2,y0:y,y1:y+h,z0:z-d/2,z1:z+d/2,dx:0,dy:0,dz:0});
 const mark=(x,z,W,d,c='#e9e7e2',y=.09)=>boxQuads(x,y,z,W,.03,d,c,topG,sideG);
 // 건물: 층마다 벽 - 창문 띠 - 벽, 속은 비어 있고 전부 부서짐
 function bld(x,z,W,D,fl,c,o={}){const H=o.fh||7,cc=new T.Color(c),dk='#'+cc.clone().multiplyScalar(.82).getHexString();for(let f=0;f<fl;f++){const y=.12+f*H;
-    for(const s of[-1,1])for(const ax of[0,1]){const L=ax?D-2.4:W,n=Math.max(2,Math.round(L/5)),q=L/n;for(let i=0;i<n;i++){const t=-L/2+q*(i+.5),px=ax?x+s*(W/2-.6):x+t,pz=ax?z+t:z+s*(D/2-.6),a=ax?1.2:q,b=ax?q:1.2,door=f===0&&!ax&&Math.abs(t)<q*.75&&(o.back||s===(z>0?-1:1));
+    for(const s of[-1,1])for(const ax of[0,1]){const L=ax?D-2.4:W,n=Math.max(2,Math.round(L/5.6)),q=L/n;for(let i=0;i<n;i++){const t=-L/2+q*(i+.5),px=ax?x+s*(W/2-.6):x+t,pz=ax?z+t:z+s*(D/2-.6),a=ax?1.2:q,b=ax?q:1.2,door=f===0&&!ax&&Math.abs(t)<q*.75&&(o.back||s===(z>0?-1:1));
       if(door){bx(px,y+H-1.6,pz,a,1.6,b,dk);continue;}bx(px,y,pz,a,2.3,b,f===0?dk:c);bx(px,y+2.3,pz,ax?.7:q*.98,H-3.9,ax?q*.98:.7,(i+f)%7===5?'#dfeef5':'#a8cfe4');bx(px,y+H-1.6,pz,a,1.6,b,c);}}
     bx(x,y+H-.5,z,W-2.4,.5,D-2.4,f===fl-1?'#c9c8c6':'#b9b4ad');}
   const T0=.12+fl*H;for(const s of[-1,1]){bx(x,T0,z+s*(D/2-.6),W,1.2,1.2,dk);bx(x+s*(W/2-.6),T0,z,1.2,1.2,D-2.4,dk);}return T0;}
 function lamp(x,z,dx){bx(x,.1,z,.7,11,.7,'#3a3d45');bx(x+dx*1.6,11.1,z,4,.5,.9,'#3a3d45');bx(x+dx*2.8,10.7,z,1.6,.4,.8,'#fff3c4');}
 function carP(x,z,c,rot){const L=8.5,W=4;bx(x,.7,z,rot?L:W,1.7,rot?W:L,c);bx(x,2.4,z,rot?4.4:3.6,1.5,rot?3.6:4.4,'#bfd9e6');for(const s of[-1,1])for(const t of[-1,1])box(rot?x+t*2.7:x+s*1.7,.05,rot?z+s*1.7:z+t*2.7,rot?1.7:.6,1.5,rot?.6:1.7,'#17181b',true);}
-const TOWER={x:30,z:-30},TRAIN={z:-66,x:-400,t:9,on:false,hit:new Set()};
+const FOUNT={up(){}};const TOWER={x:24,z:-62},TRAIN={z:-108,x:-400,t:9,on:false,hit:new Set()};
 (function build(){
-  box(0,-6,0,HALF*2,6,HALF*2,'#a7a5a2');
-  // 도로와 차선
-  box(0,0,0,16,.08,HALF*2,'#25262b',true);box(0,0,0,HALF*2,.081,16,'#25262b',true);inv(0,-1,0,HALF*2,1.08,HALF*2);
-  for(const s of[-1,1]){for(const k of[-1,1]){mark(s*7.4,k*46,.5,76);mark(k*46,s*7.4,76,.5);}for(let i=0;i<9;i++){mark(0,s*(17+i*7.6),.45,4);mark(s*(17+i*7.6),0,4,.45);}for(let i=0;i<6;i++){mark(-6+i*2.4,s*10.6,1.3,3.6);mark(s*10.6,-6+i*2.4,3.6,1.3);}}
-  for(const s of[-1,1])for(const t of[-1,1]){box(s*46.6,0,t*8.4,76.8,.3,.8,'#c9c7c3');box(s*8.4,0,t*46.6,.8,.3,76.8,'#c9c7c3');}
-  // 쌍둥이 빌딩 (왼쪽은 바깥 발판으로 옥상까지)
-  bld(30,-30,18,18,5,'#c4cfdb',{fh:6.6,back:1});bld(58,-30,18,18,5,'#c4cfdb',{fh:6.6,back:1});bx(44,20,-30,10,1,6,'#9aa3ad');
-  const ring=[[12,-8],[12,0],[12,8],[8,12],[0,12],[-8,12],[-12,8],[-12,0],[-12,-8],[-8,-12],[0,-12],[8,-12]];for(let i=0;i<13;i++){const[a,b]=ring[i%12];bx(30+a,3.6+i*2.35,-30+b,5,.8,5,'#6d7480');}
-  // 북서
-  bld(-32,-27,32,22,3,'#8d86c6');bld(-66,-28,22,26,2,'#e39aa5');
-  // 남서
-  bld(-32,30,26,26,2,'#d8ccb6',{back:1});bld(-66,34,22,30,3,'#a9bccd');bx(-49,.1,34,10,4,3,'#8a8f98');
-  // 남동: 식당, 공원, 낮은 건물
-  bld(37,28,26,18,1,'#e9e6e1',{fh:8,back:1});bx(37,8.6,18.2,20,2.4,.8,'#d8352e');bld(64,64,24,24,2,'#e39aa5');bld(26,64,20,22,2,'#8d86c6');
-  box(66,0,28,28,.16,30,'#7fa56c');for(const[a,b]of[[57,19],[76,20],[58,38],[76,37]])tree(a,b,.1,.95);bx(66,.1,28,7,1.2,7,'#b9b6b0');bx(66,1.3,28,2.4,4.5,2.4,'#cfd8df');for(const s of[-1,1])bx(66+s*8,.1,28,1.6,1.4,6,'#9a6b42');
+  box(0,-6,0,HALF*2,6,HALF*2,'#a7a5a2');inv(0,-1,0,HALF*2,1.08,HALF*2);
+  const road=(x,z,W,d,y=.08)=>box(x,0,z,W,y,d,'#25262b',true);
+  // 공원을 도는 순환 도로 + 사방으로 뻗는 길
+  for(const s of[-1,1]){road(0,s*38,90,14);road(s*38,0,14,62,.081);road(s*88,0,86,14,.082);road(0,s*(s<0?72:88),14,s<0?54:86,.082);road(0,s*83,250,12,.079);}
+  for(const s of[-1,1]){for(const k of[-1,1]){mark(k*26,s*44.6,37,.45);mark(k*26,s*31.4,24,.45);mark(s*44.6,k*26,.45,37);mark(s*31.4,k*22,.45,18);mark(s*88,k*6.5,84,.45);mark(k*6.5,s*62,.45,30);}
+    for(let q=-4;q<=4;q++){mark(q*8.6,s*38,4,.4);mark(s*38,q*6.4,.4,3.6);}for(let q=0;q<10;q++)mark(s*(50+q*8),0,4,.4);for(let q=0;q<4;q++)mark(0,s*(50+q*8),.4,4);for(let q=-14;q<=14;q++)mark(q*8.6,s*83,4,.35);
+    for(let q=0;q<6;q++){mark(-6+q*2.4,s*29.6,1.3,2.8);mark(s*29.6,-6+q*2.4,2.8,1.3);mark(-6+q*2.4,s*47.4,1.3,3.2);mark(s*47.4,-6+q*2.4,3.2,1.3);}}
+  // ===== 만남의 공원 =====
+  box(0,0,0,57,.14,57,'#c7bfb2');for(const s of[-1,1])for(const t of[-1,1]){box(s*17.5,.1,t*17.5,19,.22,19,'#7fae6a');for(const[a,b,W,d]of[[17.5,8.2,19,.8],[8.2,17.5,.8,19]]){box(s*a,.1,t*b,W,.6,d,'#d9d3c8');}
+    tree(s*22,t*22,.3,1);tree(s*13,t*23.5,.3,.75);tree(s*23.5,t*12.5,.3,.75);
+    for(let q=0;q<9;q++)box(s*(10.5+q*1.7),.3,t*10.3,1.1,.9,1.1,['#ff7a9a','#ffd24a','#f4f0ff','#ff9f5a'][q%4],true);for(let q=0;q<8;q++)box(s*10.3,.3,t*(12.2+q*1.7),1.1,.9,1.1,['#ffd24a','#ff7a9a','#ff9f5a','#f4f0ff'][q%4],true);
+    // 벤치
+    for(const[a,b,W,d]of[[17,6.2,6,1.6],[6.2,17,1.6,6]]){bx(s*a,.14,t*b,W,1.3,d,'#9a6b42');}
+    // 공원 가로등
+    bx(s*8,.14,t*8,.5,8,.5,'#3a3d45');bx(s*8,8.1,t*8,1.5,1.5,1.5,'#fff3c4');}
+  for(let q=0;q<4;q++)box(0,.1,0,19-q*1.2,.06+q*.02,19-q*1.2,q%2?'#b7ada0':'#d6cfc4');
+  // 분수
+  {const st=new T.MeshLambertMaterial({color:'#e4e0d8'}),wa=new T.MeshLambertMaterial({color:'#7fc8e6',transparent:true,opacity:.85}),C=(r1,r2,h,y,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,28),m);o.position.set(0,y,0);o.castShadow=o.receiveShadow=true;scene.add(o);return o;};
+   C(6.6,6.9,1.5,.9,st);C(6,6,.1,1.62,wa);C(1,1.4,3.4,3,st);C(3,1.2,.9,4.6,st);C(2.6,2.6,.1,5.02,wa);C(.4,.6,2,6,st);inv(0,0,0,9.6,1.65,13);inv(0,0,0,13,1.65,9.6);inv(0,1.6,0,3,3.5,3);
+   const N=TOUCH?40:90,dr=new T.InstancedMesh(new T.BoxGeometry(.22,.4,.22),new T.MeshBasicMaterial({color:'#dff4ff',transparent:true,opacity:.85}),N),m4=new T.Matrix4();dr.frustumCulled=false;scene.add(dr);FOUNT.up=()=>{for(let i=0;i<N;i++){const k=(worldT*.75+i*.618)%1,a=i*2.399,low=i%2,r=low?2.4+k*2.8:k*2.3,y=low?5+k*2.4-k*k*6:7+k*3.4-k*k*5.3;m4.makeTranslation(Math.cos(a)*r,y,Math.sin(a)*r);dr.setMatrixAt(i,m4);}dr.instanceMatrix.needsUpdate=true;};}
+  // 정자
+  for(const s of[-1,1])for(const t of[-1,1])bx(-17.5+s*3.6,.3,17.5+t*3.6,.9,6,.9,'#b5472f');bx(-17.5,6.3,17.5,10.5,.9,10.5,'#3f5a52');bx(-17.5,7.2,17.5,7,1,7,'#4d6e63');bx(-17.5,8.2,17.5,3.4,1,3.4,'#5b8274');box(-17.5,.3,17.5,9,.5,9,'#c79a63');
+  // 놀이터: 미끄럼틀 겸 계단
+  for(let q=0;q<4;q++)bx(14+q*2,.3,17,2,1.2+q*1.3,4,['#ffd24a','#ff7a5a','#5ab4ff','#7fd08a'][q]);bx(22.4,.3,17,3,5.6,4,'#5ab4ff');
+  // 입구 문 + 이름판
+  const sg=document.createElement('canvas');sg.width=512;sg.height=112;const sx=sg.getContext('2d');sx.fillStyle='#2f5d46';sx.fillRect(0,0,512,112);sx.strokeStyle='#f2e6c8';sx.lineWidth=8;sx.strokeRect(8,8,496,96);sx.fillStyle='#fff8e4';sx.font='900 66px "Gothic A1","Apple SD Gothic Neo","Noto Sans KR",sans-serif';sx.textAlign='center';sx.textBaseline='middle';sx.fillText('만남의 공원',256,60);const stx=new T.CanvasTexture(sg);stx.colorSpace=T.SRGBColorSpace;
+  for(const s of[-1,1]){for(const k of[-1,1])box(k*7.6,0,s*27.6,1.6,9.6,1.6,'#d9d3c8');box(0,9.6,s*27.6,18,.9,2,'#3f5a52');box(0,7,s*27.6,13.4,2.6,.5,'#2f5d46');for(const k of[-1,1]){const m=new T.Mesh(new T.PlaneGeometry(12.8,2.5),new T.MeshBasicMaterial({map:stx}));m.position.set(0,8.3,s*27.6+k*.28);m.rotation.y=k>0?0:Math.PI;scene.add(m);}}
+  for(const s of[-1,1])for(const k of[-1,1]){box(s*18.5,.1,k*27.9,20,1.7,.8,'#6f9c5c');box(s*27.9,.1,k*18.5,.8,1.7,20,'#6f9c5c');}
+  // ===== 건물 =====
+  const L1='#8d86c6',P1='#e39aa5',C1='#d8ccb6',B1='#a9bccd',W1='#c4cfdb',G1='#b9c7b4';
+  bld(24,-62,18,18,5,W1,{fh:6.6,back:1});bld(52,-62,18,18,5,W1,{fh:6.6,back:1});bx(38,20,-62,10,1,6,'#9aa3ad');
+  const ring=[[12,-8],[12,0],[12,8],[8,12],[0,12],[-8,12],[-12,8],[-12,0],[-12,-8],[-8,-12],[0,-12],[8,-12]];for(let i=0;i<13;i++){const[a,b]=ring[i%12];bx(24+a,3.6+i*2.35,-62+b,5,.8,5,'#6d7480');}
+  bld(-28,-61,30,20,3,L1);bld(-64,-61,24,20,2,P1);bld(-104,-61,30,20,3,B1);bld(88,-61,28,20,2,L1);bld(117,-61,18,20,4,C1);
+  bld(62,-22,26,18,2,P1,{back:1});bld(102,-24,30,20,3,G1);bld(-62,-22,24,18,3,W1);bld(-102,-23,30,20,2,L1);
+  bld(62,21,26,16,1,'#e9e6e1',{fh:8,back:1});bx(62,8.6,12.6,20,2.4,.8,'#d8352e');bld(104,22,30,18,2,P1);bld(-62,22,26,18,2,C1);bld(-104,23,28,20,4,B1);
+  bld(-30,61,28,20,2,B1,{back:1});bld(-66,61,26,20,3,P1);bld(-106,61,26,20,2,G1);bld(28,61,24,20,3,L1);bld(62,61,26,20,2,W1);bld(104,61,32,20,3,C1);
+  bld(-104,108,34,24,2,L1);bld(-62,108,26,24,3,W1);bld(-28,108,22,24,1,P1,{fh:9});bld(30,108,26,24,2,G1);bld(68,108,26,24,4,B1);bld(108,108,30,24,2,P1);
   // 역과 선로
-  box(0,0,TRAIN.z,HALF*2,.1,12,'#6f6a63');for(const s of[-1,1])box(0,.1,TRAIN.z+s*2.6,HALF*2,.35,.5,'#3f4147',true);for(let i=-20;i<=20;i++)mark(i*4,TRAIN.z,1.4,8,'#4c3b2c',.11);
-  box(0,0,-56,70,1.5,7,'#cfcbc4');mark(0,-59.1,70,.6,'#f0c419',1.51);for(const x of[-28,-10,10,28]){bx(x,1.5,-55,1,8,1,'#d8352e');}bx(0,9.5,-55.5,66,.7,7,'#e9e6e1');for(const x of[-19,19])bx(x,1.5,-54.4,7,1.5,1.8,'#9a6b42');
+  box(0,0,TRAIN.z,HALF*2,.1,12,'#6f6a63');for(const s of[-1,1])box(0,.1,TRAIN.z+s*2.6,HALF*2,.35,.5,'#3f4147',true);for(let i=-32;i<=32;i++)mark(i*4,TRAIN.z,1.4,8,'#4c3b2c',.11);
+  box(0,0,-98,84,1.5,7,'#cfcbc4');mark(0,-101.1,84,.6,'#f0c419',1.51);for(const x of[-34,-12,12,34])bx(x,1.5,-97,1,8,1,'#d8352e');bx(0,9.5,-97.5,80,.7,7,'#e9e6e1');for(const x of[-23,23])bx(x,1.5,-96.4,7,1.5,1.8,'#9a6b42');
   // 거리 소품
-  for(const[x,z,d]of[[-10,-20,1],[10,-46,-1],[-10,22,1],[10,48,-1],[-10,60,1]])lamp(x,z,d);for(const[x,z]of[[24,-10.4],[-24,10.4],[60,10.4],[-60,-10.4]]){bx(x,.1,z,.7,11,.7,'#3a3d45');bx(x,11.1,z-Math.sign(z)*1.6,.9,.5,4,'#3a3d45');}
-  for(const[x,z,c]of[[-11.5,40,'#c8372e'],[11.8,-22,'#e8e6e2'],[11.8,74,'#3566b0']]){bx(x,.1,z,3,6.5,2.4,c);}
-  carP(-4,-30,'#c8372e');carP(4,58,'#e4e2de');carP(-34,4,'#3566b0',1);carP(52,-4,'#e2b01f',1);carP(-70,-4,'#3c3f47',1);
-  for(const[x,z]of[[-48,-12],[-16,12],[16,12],[50,12]])tree(x,z+(z>0?1:-1),0,.8);
+  for(const s of[-1,1]){for(const z of[-58,58])lamp(s*9,z,-s);for(const x of[60,100]){bx(s*x,.1,9,.7,11,.7,'#3a3d45');bx(s*x,11.1,7.4,.9,.5,4,'#3a3d45');}for(const t of[-1,1]){bx(s*47,.1,t*47,.7,11,.7,'#3a3d45');bx(s*45.4,11.1,t*47,4,.5,.9,'#3a3d45');}}
+  for(const[x,z,c]of[[10.5,50,'#c8372e'],[-10.5,-50,'#e8e6e2'],[50,10.4,'#3566b0'],[-50,-10.4,'#c8372e'],[25.5,29.9,'#3566b0']])bx(x,.1,z,3,6.5,2.4,c);
+  carP(-4,-54,'#c8372e');carP(4,66,'#e4e2de');carP(-20,41.5,'#3566b0',1);carP(18,-34.5,'#e2b01f',1);carP(-70,-3.6,'#3c3f47',1);carP(80,3.6,'#c8372e',1);carP(41.5,14,'#8d86c6');carP(-34.6,-12,'#e4e2de');carP(-80,85.8,'#e2b01f',1);carP(84,-80.2,'#3566b0',1);
+  for(const[x,z]of[[-46,12],[46,-12],[82,12],[-82,-12],[-84,40],[84,40],[-46,72],[46,72],[-84,-42],[78,-42]])tree(x,z,0,.85);
   // 바깥 벽 (안 부서짐) — 선로 쪽은 터널
-  for(const s of[-1,1]){box(0,0,s*(HALF-1),HALF*2,20,2,'#8b8a8d');box(s*(HALF-1),0,14,2,20,140,'#8b8a8d');box(s*(HALF-1),0,-78,2,20,10,'#8b8a8d');box(s*(HALF-1),12,-66,2,8,14,'#8b8a8d');box(s*(HALF+.6),0,-66,.4,12,13,'#050506',true);inv(s*(HALF+.2),0,-66,1,14,14);}
+  {const H1=HALF-1,tz=TRAIN.z;for(const s of[-1,1]){box(0,0,s*H1,HALF*2,20,2,'#a09fa3');box(s*H1,0,(tz+7+HALF)/2,2,20,HALF-tz-7,'#a09fa3');box(s*H1,0,(tz-7-HALF)/2,2,20,HALF+tz-7,'#a09fa3');box(s*H1,12,tz,2,8,14,'#a09fa3');box(s*(HALF+.6),0,tz,.4,12,13,'#050506',true);inv(s*(HALF+.2),0,tz,1,14,14);}}
   const m1=new T.Mesh(geo(topG),matTop),m2=new T.Mesh(geo(sideG),matSide);for(const m of[m1,m2]){m.castShadow=m.receiveShadow=true;scene.add(m);}
   // 먼 산
-  for(let i=0;i<26;i++){const a=i/26*6.283,r=rnd(300,350),m=new T.Mesh(new T.ConeGeometry(rnd(45,85),rnd(38,i%6===0?120:75),5),new T.MeshBasicMaterial({color:i%2?'#a59b96':'#b3a69c',fog:false}));m.position.set(Math.cos(a)*r,4,Math.sin(a)*r);m.rotation.y=rnd(0,3);scene.add(m);}
+  for(let i=0;i<26;i++){const a=i/26*6.283,r=rnd(360,420),m=new T.Mesh(new T.ConeGeometry(rnd(45,85),rnd(38,i%6===0?120:75),5),new T.MeshBasicMaterial({color:i%2?'#a59b96':'#b3a69c',fog:false}));m.position.set(Math.cos(a)*r,4,Math.sin(a)*r);m.rotation.y=rnd(0,3);scene.add(m);}
   const gr=new T.Mesh(new T.CircleGeometry(520,40),new T.MeshBasicMaterial({color:'#9c958f'}));gr.rotation.x=-Math.PI/2;gr.position.y=-7;scene.add(gr);
   // 도심 바깥 빌딩 (배경)
-  const og=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:'#fff'}),40),m4=new T.Matrix4();for(let i=0;i<40;i++){const a=i/40*6.283+rnd(-.05,.05),r=rnd(125,190),h=rnd(28,74);m4.makeScale(rnd(16,30),h,rnd(16,30)).setPosition(Math.cos(a)*r,h/2-6,Math.sin(a)*r);og.setMatrixAt(i,m4);og.setColorAt(i,new T.Color(pick(['#b7b3b6','#a6a3b8','#c9b0ae','#aeb8c0'])));}scene.add(og);
+  const og=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:'#fff'}),40),m4=new T.Matrix4();for(let i=0;i<40;i++){const a=i/40*6.283+rnd(-.05,.05),r=rnd(200,275),h=rnd(34,86);m4.makeScale(rnd(16,30),h,rnd(16,30)).setPosition(Math.cos(a)*r,h/2-6,Math.sin(a)*r);og.setMatrixAt(i,m4);og.setColorAt(i,new T.Color(pick(['#b7b3b6','#a6a3b8','#c9b0ae','#aeb8c0'])));}scene.add(og);
   // 열차
   const g=new T.Group(),L=c=>new T.MeshLambertMaterial({color:c}),A=(m,x,y,z,a,b,c)=>{const o=new T.Mesh(gUnit,m);o.position.set(x,y,z);o.scale.set(a,b,c);o.castShadow=true;g.add(o);};
   for(let i=0;i<4;i++){const x=-i*31;A(L('#dfe3e6'),x,5.4,0,30,8.4,8);A(L('#e2b01f'),x,3.2,0,30.1,1.5,8.1);for(let k=-3;k<=3;k++)A(L(k%3?'#33424d':'#aab2b8'),x+k*4,6.4,0,2.8,k%3?2.6:5.4,8.15);A(L('#26282c'),x,.9,0,27,1,6.4);}
   A(L('#e2b01f'),15.1,5,0,.5,7,7.6);A(L('#1c2429'),15.4,7,0,.3,2.8,6.4);for(const s of[-1,1])A(new T.MeshBasicMaterial({color:'#fffbe0'}),15.5,3.2,s*2.6,.3,1,1.2);g.visible=false;scene.add(g);TRAIN.g=g;
   // 회복 꾸러미 + 왕관
   const cross=()=>{const g=new T.Group(),m=new T.MeshLambertMaterial({color:'#fff'}),r=new T.MeshBasicMaterial({color:'#e8322c'});g.add(new T.Mesh(new T.BoxGeometry(2,2,2),m));for(const[W,h]of[[1.4,.45],[.45,1.4]])for(const d of[0,1])g.add(new T.Mesh(d?new T.BoxGeometry(2.05,h,W):new T.BoxGeometry(W,h,2.05),r));return g;};
-  for(const[x,y,z]of[[-32,.2,-27],[-66,14.2,-28],[-32,14.2,30],[37,.2,30],[66,.2,38],[58,33.2,-30],[-22,1.5,-56],[64,.2,64]]){const g=cross();g.position.set(x,y+1.6,z);g.traverse(o=>o.castShadow=true);scene.add(g);packs.push({x,y,z,g,cd:0,k:'hp'});}
+  for(const[x,y,z]of[[-17.5,.8,17.5],[17.5,.3,-17.5],[-28,.2,-61],[-64,14.2,-61],[52,33.2,-62],[62,.2,21],[-104,.2,23],[28,.2,61],[104,.2,61],[-23,1.5,-98],[-62,.2,108],[102,.2,-24]]){const g=cross();g.position.set(x,y+1.6,z);g.traverse(o=>o.castShadow=true);scene.add(g);packs.push({x,y,z,g,cd:0,k:'hp'});}
   const c=new T.Group(),gm=new T.MeshStandardMaterial({color:'#ffc400',metalness:.5,roughness:.3});c.add(new T.Mesh(new T.CylinderGeometry(1.3,1.1,.8,12,1,true),gm));gm.side=T.DoubleSide;for(let i=0;i<6;i++){const s=new T.Mesh(new T.ConeGeometry(.38,1.2,6),gm);s.position.set(Math.cos(i*1.047)*1.2,.9,Math.sin(i*1.047)*1.2);c.add(s);}
-  c.scale.setScalar(1.3);c.position.set(30,35.2,-30);scene.add(c);packs.push({x:30,y:33.1,z:-30,g:c,cd:0,k:'crown'});
+  c.scale.setScalar(1.3);c.position.set(24,35.2,-62);scene.add(c);packs.push({x:24,y:33.1,z:-62,g:c,cd:0,k:'crown'});
 })();
 // 열차: 20초마다 지나가며 치인 사람을 날림
-function stepTrain(dt){const t=TRAIN;if(!t.on){t.t-=dt;if(t.t<=0){t.on=true;t.x=-190;t.hit.clear();t.g.visible=true;snd('train');}return;}t.x+=118*dt;t.g.position.set(t.x,0,t.z);if(t.x>300){t.on=false;t.g.visible=false;t.t=rnd(16,24);return;}
+function stepTrain(dt){const t=TRAIN;if(!t.on){t.t-=dt;if(t.t<=0){t.on=true;t.x=-240;t.hit.clear();t.g.visible=true;snd('train');}return;}t.x+=135*dt;t.g.position.set(t.x,0,t.z);if(t.x>350){t.on=false;t.g.visible=false;t.t=rnd(16,24);return;}
   for(const e of ents)if(e.alive&&!t.hit.has(e)&&Math.abs(e.p.z-t.z)<5&&e.p.y<9.4&&e.p.x<t.x+17&&e.p.x>t.x-110){t.hit.add(e);hurt(e,38,e.lastT>0?e.lastBy:e,{from:V(e.p.x-3,e.p.y,t.z),brk:1,rag:1.3,up:34});if(e.alive){e.push.set(86,0,e.p.z<t.z?-14:14);e.launch=1;}shake(e.p,1);}}
 // 조각 그리기 + 빠른 충돌용 격자
 const uG=new T.BoxGeometry(1,1,1);{const u=uG.attributes.uv;for(let i=8;i<12;i++)u.setXY(i,u.getX(i),u.getY(i));}
@@ -103,19 +125,19 @@ const _m=new T.Matrix4(),_q=new T.Quaternion();function setBr(s,k){_m.compose(V(
 for(const s of BR){setBr(s,1);brM.setColorAt(s.i,new T.Color(s.c));}
 const GR=new Map(),mvS=solids.filter(s=>s.mv),gk=(i,j)=>i*4096+j;for(const s of solids)if(!s.mv)for(let i=Math.floor(s.x0/8);i<=Math.floor(s.x1/8);i++)for(let j=Math.floor(s.z0/8);j<=Math.floor(s.z1/8);j++){const k=gk(i,j);GR.has(k)?GR.get(k).push(s):GR.set(k,[s]);}
 // 부수기: 반경 안의 조각이 날아가고 14초쯤 뒤 다시 생김
-function smash(p,r){let n=0;const cap=TOUCH?10:24;for(const s of BR){if(s.dead)continue;const x=p.x-clamp(p.x,s.x0,s.x1),y=p.y-clamp(p.y,s.y0,s.y1),z=p.z-clamp(p.z,s.z0,s.z1);if(x*x+y*y+z*z>r*r)continue;s.dead=true;DEAD.push({s,t:worldT+rnd(13,17),k:0});setBr(s,0);if(n++<cap)for(let i=0;i<2;i++)chunk(V((s.x0+s.x1)/2,(s.y0+s.y1)/2,(s.z0+s.z1)/2),s.c,p);}if(n)snd('crash');return n;}
+function smash(p,r){let n=0;const cap=TOUCH?10:24,seen=new Set();for(let gi=Math.floor((p.x-r)/8);gi<=Math.floor((p.x+r)/8);gi++)for(let gj=Math.floor((p.z-r)/8);gj<=Math.floor((p.z+r)/8);gj++)for(const s of GR.get(gk(gi,gj))||[]){if(!s.br||s.dead||seen.has(s))continue;seen.add(s);const x=p.x-clamp(p.x,s.x0,s.x1),y=p.y-clamp(p.y,s.y0,s.y1),z=p.z-clamp(p.z,s.z0,s.z1);if(x*x+y*y+z*z>r*r)continue;s.dead=true;DEAD.push({s,t:worldT+rnd(13,17),k:0});setBr(s,0);if(n++<cap)for(let i=0;i<2;i++)chunk(V((s.x0+s.x1)/2,(s.y0+s.y1)/2,(s.z0+s.z1)/2),s.c,p);}if(n)snd('crash');return n;}
 function chunk(q,c,from){const m=new T.Mesh(gB,ml(c)),d=q.clone().sub(from).setY(0);if(d.lengthSq()<.1)d.set(rnd(-1,1),0,rnd(-1,1));d.normalize();const v=d.multiplyScalar(rnd(6,22)).add(V(rnd(-5,5),rnd(8,24),rnd(-5,5))),s=V(rnd(-9,9),rnd(-9,9),rnd(-9,9)),z=rnd(.7,1.9);m.position.copy(q).add(V(rnd(-1,1),rnd(-1,1),rnd(-1,1)));m.scale.set(z,z*rnd(.6,1),z);m.castShadow=!TOUCH;
   fx(m,rnd(2.2,3.6),(o,k,dt)=>{v.y-=62*dt;o.position.addScaledVector(v,dt);if(v.y<0){const f=floorAt(o.position.x,o.position.y,o.position.z);if(o.position.y<f+z/2&&f>-50){o.position.y=f+z/2;v.y*=-.3;v.x*=.6;v.z*=.6;s.multiplyScalar(.5);}}o.rotation.x+=s.x*dt;o.rotation.y+=s.y*dt;o.rotation.z+=s.z*dt;if(k>.85)o.scale.multiplyScalar(.86);});}
 function rebuild(all){for(let i=DEAD.length-1;i>=0;i--){const d=DEAD[i],s=d.s;if(!all){if(worldT<d.t)continue;if(d.k===0&&ents.some(e=>e.alive&&e.p.x+1.3>s.x0&&e.p.x-1.3<s.x1&&e.p.z+1.3>s.z0&&e.p.z-1.3<s.z1&&e.p.y<s.y1+.3&&e.p.y+6>s.y0)){d.t=worldT+1;continue;}d.k+=.08;if(d.k<1){setBr(s,d.k);continue;}if(ents.some(e=>e.alive&&e.p.x+1>s.x0&&e.p.x-1<s.x1&&e.p.z+1>s.z0&&e.p.z-1<s.z1&&e.p.y<s.y1&&e.p.y+5.4>s.y0)){d.k=0;d.t=worldT+1;setBr(s,0);continue;}}setBr(s,1);s.dead=false;DEAD.splice(i,1);}}
 function crater(p,r){const y=floorAt(p.x,p.y+1,p.z);if(y<-50)return;const g=new T.Group(),n=TOUCH?7:11,m=ml('#7a5a3c'),d=new T.Mesh(gS,mb('#3d2c1c'));d.scale.set(r*.75,.08,r*.75);d.position.y=.12;g.add(d);for(let i=0;i<n;i++){const a=i/n*6.283,o=new T.Mesh(gB,m);o.position.set(Math.cos(a)*r*.8,.1,Math.sin(a)*r*.8);o.scale.set(r*.42,rnd(.7,1.3),r*.34);o.rotation.set(0,-a,rnd(.3,.65),'YXZ');g.add(o);}g.position.set(p.x,y,p.z);fx(g,5,(o,k)=>{o.scale.y=k>.85?Math.max(.01,(1-k)/.15):Math.min(1,k*30);});}
 // 집어 던지는 물건
 const props=[];
-function initProps(){for(const[x,z,k]of[[-11,-14,"trash"],[11,24,"trash"],[32,24,"chair"],[42,24,"chair"],[32,32,"chair"],[43,33,"chair"],[-28,-30,"chair"],[-40,-24,"chair"],[-14,46,"drum"],[-50,-12,"drum"],[14,-50,"drum"],[-24,-56,"trash"],[24,-56,"trash"],[52,48,"drum"],[-52,14,"trash"],[-30,26,"chair"],[62,12,"trash"],[44,44,"drum"]]){const m=model(k,'',1);m.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(m);const y=Math.max(0,floorAt(x,3,z));props.push({x,y,z,k,m,cd:0,by:null});}}
+function initProps(){for(const[x,z,k]of[[-10,10,"trash"],[10,-10,"trash"],[10,10,"trash"],[-10,-10,"trash"],[-15,17,"chair"],[-20,18,"chair"],[56,20,"chair"],[68,20,"chair"],[58,25,"chair"],[69,25,"chair"],[-22,-60,"chair"],[-34,-62,"chair"],[-12,52,"drum"],[12,-52,"drum"],[52,-10,"trash"],[-52,10,"trash"],[-26,-97,"trash"],[26,-97,"trash"],[84,-44,"drum"],[-84,44,"drum"],[-48,52,"trash"],[48,-48,"drum"],[90,10,"trash"],[-90,-10,"trash"],[-10,92,"drum"],[10,94,"trash"],[24,60,"chair"],[48,96,"drum"]]){const m=model(k,'',1);m.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(m);const y=Math.max(0,floorAt(x,3,z));props.push({x,y,z,k,m,cd:0,by:null});}}
 function stepProps(dt){for(const p of props){if(p.by){if(!p.by.alive||p.by.hold!==p){p.by.hold=null;p.by=null;p.cd=4;continue;}p.m.position.set(p.by.p.x,p.by.p.y+7.9,p.by.p.z);p.m.rotation.y=p.by.yaw;}else if(p.cd>0){p.cd-=dt;p.m.visible=p.cd<=0;}else{p.m.visible=true;p.m.position.set(p.x,p.y+1.5,p.z);}}}
 let worldT=0;
 function stepWorld(dt){worldT+=dt;for(const m of movers){const u=.5-.5*Math.cos(worldT/m.per*6.283),n=m.a.clone().lerp(m.b,u),s=m.s;s.dx=n.x-m.p.x;s.dy=n.y-m.p.y;s.dz=n.z-m.p.z;m.p.copy(n);m.g.position.copy(n);s.x0=n.x-m.w/2;s.x1=n.x+m.w/2;s.y0=n.y;s.y1=n.y+1.2;s.z0=n.z-m.d/2;s.z1=n.z+m.d/2;}
   for(const p of pads)p.m.material.color.setHSL(.52,1,.55+.12*Math.sin(worldT*5));for(const l of lava)l.m.material.color.setHSL(.045+.02*Math.sin(worldT*2),1,.53);
-  for(const p of packs){p.cd=Math.max(0,p.cd-dt);p.g.visible=p.cd<=0;p.g.rotation.y+=dt*1.6;p.g.position.y=p.y+2+Math.sin(worldT*2.4+p.x)*.25;}stepTrain(dt);if(DEAD.length)rebuild();stepProps(dt);}
+  for(const p of packs){p.cd=Math.max(0,p.cd-dt);p.g.visible=p.cd<=0;p.g.rotation.y+=dt*1.6;p.g.position.y=p.y+2+Math.sin(worldT*2.4+p.x)*.25;}stepTrain(dt);FOUNT.up();if(DEAD.length)rebuild();stepProps(dt);}
 
 // ---- 충돌 ----
 const R0=1,H0=5.4;
@@ -143,7 +165,7 @@ function avatar(cid){const c=BY[cid],tex=charTex(c),g=new T.Group(),body=new T.G
   const base=new T.Color(c.color),L=x=>new T.MeshLambertMaterial({color:x});const mT=L(base),mA=L(base.clone().lerp(new T.Color('#fff'),.14)),mL=L(base.clone().lerp(new T.Color('#10131a'),.55)),mS=L(c.skin),mF=new T.MeshBasicMaterial({map:tex});c.subs.push(s=>mS.color.set(s));mS.color.set(c.skin);
   const M=(q,m,p,x,y,z)=>{const o=new T.Mesh(q,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o;};
   const tor=M(gTor,mT,body,0,3,0),head=M(gHead,[mS,mS,mS,mS,mF,mS],body,0,4.02,0),aR=M(gArm,mA,body,-1.46,3.85,0),aL=M(gArm,mA,body,1.46,3.85,0),lR=M(gLeg,mL,body,-.5,2,0),lL=M(gLeg,mL,body,.5,2,0);M(gHand,mS,aR,0,0,0);M(gHand,mS,aL,0,0,0);
-  for(const[o,sz,oy]of[[aR,[1.12,2.5,1.12],-.92],[aL,[1.12,2.5,1.12],-.92],[lR,[1.14,2.2,1.14],-1],[lL,[1.14,2.2,1.14],-1]]){const q=new T.Mesh(gB,new T.MeshBasicMaterial({color:'#ff2030',transparent:true,opacity:.75}));q.scale.set(...sz);q.position.y=oy;q.visible=false;o.add(q);o.userData.gl=q;}const mats=[mT,mA,mL,mS];g.userData={body,tor,head,aR,aL,lR,lL,mats,mF};return g;}
+  for(const[o,sz,oy]of[[aR,[1.12,2.5,1.12],-.92],[aL,[1.12,2.5,1.12],-.92],[lR,[1.14,2.2,1.14],-1],[lL,[1.14,2.2,1.14],-1]]){const q=new T.Mesh(gB,new T.MeshBasicMaterial({color:'#ff2030',transparent:true,opacity:.75}));q.scale.set(...sz);q.position.y=oy;q.visible=false;o.add(q);o.userData.gl=q;}const mats=[mT,mA,mL,mS];if(c.skill==='boseung'){const s=new T.Group();for(const[m,y,z,a,b,d]of[[L('#e9eef5'),0,2.5,.12,.34,4.2],[L('#2a1c24'),0,-.1,.26,.3,1.2],[L('#caa24a'),0,.55,.7,.7,.16]]){const o=new T.Mesh(gB,m);o.position.set(0,y,z);o.scale.set(a,b,d);o.castShadow=true;s.add(o);}s.position.set(0,-1.8,0);s.rotation.x=.35;aR.add(s);}g.userData={body,tor,head,aR,aL,lR,lL,mats,mF};return g;}
 function pose(e,dt){const a=e.m.userData,s=Math.hypot(e.v.x,e.v.z);e.ph=(e.ph||0)+dt*(4+s*.42);const w=e.ground?Math.min(1,s/12):0,sn=Math.sin(e.ph)*w*1.05,k=1-Math.exp(-dt*18);let AR=[-sn,0,-.05],AL=[sn,0,.05],LR=sn,LL=-sn,lean=w*.12,tz=0,by=Math.abs(Math.cos(e.ph))*w*.14,by2=0,spin=0;
   if(w<.05&&e.ground){AR[0]=AL[0]=Math.sin(worldT*2)*.04;}
   if(!e.ground){AR=[-2.7,0,-.25];AL=[-2.7,0,.25];LR=.35;LL=-.25;if(e.v.y<-12){AR[2]=-1.3;AL[2]=1.3;}}
