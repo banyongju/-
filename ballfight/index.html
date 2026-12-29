@@ -196,7 +196,7 @@ body.netMode.netRole-host #o1,body.netMode.netRole-guest #o0{pointer-events:none
     peer.on('open',()=>{$('netMain').style.display='none';$('netRoom').style.display='';$('netCodeShow').textContent=c;$('netLeave').style.display='';st('친구가 이 코드를 입력하길 기다리는 중...');badge('방 '+c+' · 대기 중');});
     peer.on('error',e=>{st(e.type==='unavailable-id'?'코드가 겹쳤어요. 다시 눌러주세요':'연결 오류: '+e.type);});
     peer.on('connection',cn=>{if(conn&&conn.open){cn.close();return;}conn=cn;cn.on('open',()=>{netOn=true;st('친구 접속! 1P는 내가, 2P는 친구가 골라요. 다 고르면 대결 시작');badge('방 '+c+' · 친구 접속');cn.send({t:'hello'});document.body.classList.add('netMode','netRole-host');ready.h=ready.g=false;syncReady();});
-      cn.on('data',d=>{if(d&&d.t==='pick'&&typeof d.i==='number'&&ROSTER.includes(d.i)){if(guestPick!==d.i){guestPick=d.i;pick[1]=d.i;try{renderSel();}catch(e){}}}else if(d&&d.t==='vote'&&(d.k==='retry'||d.k==='home')){castVote(d.k,'g');}else if(d&&d.t==='rdy'){ready.g=!!d.v;syncReady();tryStart();}});
+      cn.on('data',d=>{if(d&&d.t==='pick'&&typeof d.i==='number'&&ROSTER.includes(d.i)){if(guestPick!==d.i){guestPick=d.i;pick[1]=d.i;try{renderSel();}catch(e){}}}else if(d&&d.t==='vote'&&(d.k==='retry'||d.k==='home')){castVote(d.k,'g');}else if(d&&d.t==='ack'){waitAck=false;}else if(d&&d.t==='rdy'){ready.g=!!d.v;syncReady();tryStart();}});
       cn.on('close',()=>{netOn=false;conn=null;ready.h=ready.g=false;syncReady();st('친구가 나갔어요');badge('방 '+c+' · 대기 중');});});};
   $('netJoin').onclick=async()=>{const c=($('netCode').value||'').trim().toUpperCase();if(c.length<4){st('방 코드 4자리를 입력해줘');return;}if(!rtcCheck())return;
     st('접속 중...');try{await loadPeer();}catch(e){st('온라인 기능을 불러오지 못했어요 (인터넷 확인)');return;}
@@ -212,20 +212,21 @@ body.netMode.netRole-host #o1,body.netMode.netRole-guest #o0{pointer-events:none
       c.style.display='none';selEl.style.display='none';$('ui').style.display='';$('bar').style.display='none';$('prbar').style.display='none';}
     else{if(netImg)netImg.style.display='none';c.style.display='';$('netVote').style.display='none';if(role==='guest'||!role){selEl.style.display='';}}}
   function onGuestData(d){if(!d)return;
-    if(d.t==='f'&&d.b){window.__nLatest=d.b;if(window.__nDec)return;window.__nDec=true;const dec=()=>{const ab=window.__nLatest;window.__nLatest=null;const blob=new Blob([ab],{type:'image/jpeg'});createImageBitmap(blob).then(bm=>{showGuestView(true);if(netImg.width!==bm.width){netImg.width=bm.width;netImg.height=bm.height;}netImg.getContext('2d').drawImage(bm,0,0);bm.close&&bm.close();}).catch(()=>{}).finally(()=>{if(window.__nLatest)dec();else window.__nDec=false;});};dec();}
+    if(d.t==='f'&&d.b){window.__nLatest=d.b;if(window.__nDec)return;window.__nDec=true;const dec=()=>{const ab=window.__nLatest;window.__nLatest=null;const blob=new Blob([ab],{type:d.mt||'image/jpeg'});try{conn.send({t:'ack'});}catch(e){}createImageBitmap(blob).then(bm=>{showGuestView(true);if(netImg.width!==bm.width){netImg.width=bm.width;netImg.height=bm.height;}netImg.getContext('2d').drawImage(bm,0,0);bm.close&&bm.close();}).catch(()=>{}).finally(()=>{if(window.__nLatest)dec();else window.__nDec=false;});};dec();}
     else if(d.t==='ui'&&typeof d.h==='string'){$('ui').innerHTML=d.h;}
     else if(d.t==='menu'){showGuestView(false);st('방장이 캐릭터 고르는 중');}
     else if(d.t==='hp'&&typeof d.i==='number'&&ROSTER.includes(d.i)){if(pick[0]!==d.i){pick[0]=d.i;try{renderSel();}catch(e){}}}
     else if(d.t==='votes'){showVote(d.bar,d.r,d.h);}
     else if(d.t==='ready'){ready.h=!!d.h;ready.g=!!d.g;syncReady();}}
   // 방장: 게임 중이면 화면을 초당 ~15장 보내줌
-  const FS=400;const off=document.createElement('canvas');off.width=FS;off.height=FS;const octx=off.getContext('2d');let wasGame=false;
+  {const t=document.createElement('canvas');t.width=t.height=2;window.__nWebp=t.toDataURL('image/webp').startsWith('data:image/webp');}
+  const FS=360;let waitAck=false,ackT=0;const off=document.createElement('canvas');off.width=FS;off.height=FS;const octx=off.getContext('2d');let wasGame=false;
   setInterval(()=>{if(role!=='host'||!netOn||!conn||!conn.open)return;const g=inGame();
     if(!g){if(wasGame){wasGame=false;try{conn.send({t:'menu'});}catch(e){}}return;}wasGame=true;
-    const dc=conn.dataChannel;if(sendBusy||(dc&&dc.bufferedAmount>200000))return;sendBusy=true;
+    const dc=conn.dataChannel;if(waitAck&&performance.now()-ackT<400)return;if(sendBusy||(dc&&dc.bufferedAmount>120000))return;sendBusy=true;
     const c=$('c');octx.fillStyle=getComputedStyle(c).backgroundColor&&getComputedStyle(c).backgroundColor!=='rgba(0, 0, 0, 0)'?getComputedStyle(c).backgroundColor:'#fffdf8';octx.fillRect(0,0,FS,FS);octx.drawImage(c,0,0,FS,FS);
-    off.toBlob(bl=>{if(!bl){sendBusy=false;return;}bl.arrayBuffer().then(ab=>{try{conn.send({t:'f',b:ab});}catch(e){}sendBusy=false;});},'image/jpeg',.5);
-    const h=$('ui').innerHTML;if(h!==lastUi&&h.length<300000&&performance.now()-(window.__nUiT||0)>250){window.__nUiT=performance.now();lastUi=h;try{conn.send({t:'ui',h});}catch(e){}}},80);
+    off.toBlob(bl=>{if(!bl){sendBusy=false;return;}bl.arrayBuffer().then(ab=>{try{conn.send({t:'f',b:ab,mt:bl.type});waitAck=true;ackT=performance.now();}catch(e){}sendBusy=false;});},window.__nWebp?'image/webp':'image/jpeg',.45);
+    const h=$('ui').innerHTML;if(h!==lastUi&&h.length<300000&&performance.now()-(window.__nUiT||0)>300){window.__nUiT=performance.now();lastUi=h;try{conn.send({t:'ui',h});}catch(e){}}},40);
   // 다시하기/메인으로: 둘 다 찬성해야 실행
   const votes={retry:new Set(),home:new Set()};let barOn=false;
   function showVote(on,r,h){const v=$('netVote');v.style.display=on?'flex':'none';$('nvRetry').textContent='다시하기 '+r+'/2';$('nvHome').textContent='메인으로 '+h+'/2';if(!on){$('nvRetry').classList.remove('voted');$('nvHome').classList.remove('voted');}}
@@ -1943,6 +1944,7 @@ function hurt(b,d){
   if(b.slapVulnT>0)d*=1.5;
   const DUO=fevDuo(),duoU=DUO&&(b.skill==='fart'||b.skill==='evolto'||(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&(curAtk.skill==='fart'||curAtk.skill==='evolto')));
   if(b.skill==='gakuya'&&typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&GK_MAGIC.has(curAtk.skill)){d*=.3;if(Math.random()<.5)burst(b.x,b.y,'#b9a8d8',5,140);}
+  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='naeng')d*=1.5; // 냉면의 악마 데미지 50% 증가
   if(b.evInvT>0&&!duoU)return;
   if(b.wnBig>0)d*=.5; // 왔는가 근육 펌핑 중
   if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='wng'){d*=.75;if(curAtk.wnAwake)d*=1.2;else if(curAtk.wnS&&!curAtk.wnS.cnt&&b.team!==curAtk.team){curAtk.wnS.cnt=1;curAtk.wnHits=(curAtk.wnHits||0)+1;}}
