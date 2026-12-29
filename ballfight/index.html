@@ -145,7 +145,7 @@ button:active{transform:scale(.96)}
   <div style="font-size:13px;color:#555;line-height:1.6;margin-bottom:12px">1P: <b>WASD</b> 이동 · <b>J</b> 스킬 · <b>K</b> 필살기<br>2P(한 키보드): <b>방향키</b> 이동 · <b>.</b> 스킬 · <b>/</b> 필살기<br>휴대폰은 화면 조이스틱과 버튼으로 조작<br><span style="color:#999">게이지가 차면 공 옆에 J / K 표시가 떠요</span></div>
   <button id="ctlSolo" style="width:100%;margin-bottom:8px">혼자 vs 컴퓨터</button>
   <button id="ctlLocal2" style="width:100%;margin-bottom:8px">한 키보드 2인</button>
-  <div style="font-size:12px;color:#888;margin-bottom:10px">온라인으로 하려면 온라인 → 방 만들기에서 '격겜 모드'를 켜요</div>
+  <button id="ctlOnline" style="width:100%;margin-bottom:10px;background:#2e86e4;color:#fff">온라인 (방 코드)</button>
   <button id="ctlClose" class="ghost">닫기</button>
  </div>
 </div>
@@ -162,6 +162,7 @@ button:active{transform:scale(.96)}
   <div id="netMain"><button id="netHost" style="width:100%;margin-bottom:10px">방 만들기</button>
    <div style="display:flex;gap:6px"><input id="netCode" maxlength="5" placeholder="방 코드" style="flex:1;font-size:18px;text-align:center;text-transform:uppercase;border:1.5px solid #ccc;border-radius:10px;padding:6px"><button id="netJoin">참가</button></div></div>
   <div id="netRoom" style="display:none"><div style="font-size:13px;color:#888">방 코드</div><div id="netCodeShow" style="font-size:34px;font-weight:800;letter-spacing:6px;margin:4px 0 8px"></div></div>
+  <div id="netCtlInfo" style="font-size:13px;color:#2e86e4;font-weight:700"></div>
   <div id="netStatus" style="font-size:14px;margin:10px 0;min-height:20px;color:#555"></div>
   <div style="font-size:11px;color:#aaa;margin-bottom:6px">버전 12/29 22:40</div>
   <button id="netClose" class="ghost">닫기</button> <button id="netLeave" class="ghost" style="display:none">방 나가기</button>
@@ -203,7 +204,7 @@ body.netMode #hidPanel0 .opt.on{animation:netGlow1 .8s ease-in-out infinite alte
   $('go').parentNode.insertBefore(cbtn,$('go').nextSibling);$('go').parentNode.insertBefore(document.createTextNode(' '),cbtn);
   cbtn.onclick=()=>{$('ctlModal').style.display='flex';};$('ctlClose').onclick=()=>{$('ctlModal').style.display='none';};
   const startCtl=m=>{$('ctlModal').style.display='none';if(netOn){st('온라인 방 안에서는 준비 버튼으로 시작해요');return;}window.__ctrlNext=m;$('go').click();};
-  $('ctlSolo').onclick=()=>startCtl('solo');$('ctlLocal2').onclick=()=>startCtl('local');
+  $('ctlSolo').onclick=()=>startCtl('solo');$('ctlOnline').onclick=()=>{$('ctlModal').style.display='none';$('netCtl').checked=true;$('netModal').style.display='flex';if(netOn&&role==='host')st('격겜 모드 켜짐! 둘 다 준비하면 직접 조작으로 시작해요');};$('ctlLocal2').onclick=()=>startCtl('local');
   // 휴대폰 조이스틱
   const touchDev=('ontouchstart' in window)||navigator.maxTouchPoints>0;window.__pad={x:0,y:0};
   (function(){const base=$('padBase'),knob=$('padKnob');let id=null;
@@ -256,7 +257,7 @@ body.netMode #hidPanel0 .opt.on{animation:netGlow1 .8s ease-in-out infinite alte
       conn.on('data',onGuestData);conn.on('close',()=>{leave();selEl.style.display='';st('방장이 방을 나갔어요');$('netModal').style.display='flex';});});};
   setInterval(()=>{if(role!=='guest'||!netOn)return;const b=$('netBadge');const base=b.textContent.replace(/ · (화면 수신 중|화면 기다리는 중)$/,'');const ok=window.__nGotT&&performance.now()-window.__nGotT<1500;const inG=selEl.style.display==='none'||(netImg&&netImg.style.display==='block');b.textContent=base+(inG||ok?(ok?' · 화면 수신 중':' · 화면 기다리는 중'):'');},700);
   // 친구: 1P 줄에서 고른 캐릭터를 방장에게 계속 알려줌
-  setInterval(()=>{if(netOn&&conn&&conn.open){try{if(role==='guest')conn.send({t:'pick',i:pick[1]});else if(role==='host')conn.send({t:'hp',i:pick[0],ctl:window.ctrlMode==='online'&&inGame()});}catch(e){}}},350);
+  setInterval(()=>{if(netOn&&conn&&conn.open){try{if(role==='guest')conn.send({t:'pick',i:pick[1]});else if(role==='host')conn.send({t:'hp',i:pick[0],ctl:window.ctrlMode==='online'&&inGame(),cm:$('netCtl').checked});}catch(e){}}},350);
   let guestCtl=false;window.__netCtlGuest=()=>role==='guest'&&netOn&&guestCtl&&netImg&&netImg.style.display==='block';
   setInterval(()=>{if(!window.__netCtlGuest())return;const v=window.ctlLocalVec?window.ctlLocalVec():{x:0,y:0};try{conn.send({t:'in',x:v.x,y:v.y,jN:window.ctlLocal.jN,kN:window.ctlLocal.kN});}catch(e){}},33);
   function showGuestView(on){const c=$('c');if(on){if(!netImg){netImg=document.createElement('canvas');netImg.id='netView';c.parentNode.insertBefore(netImg,c.nextSibling);}
@@ -274,7 +275,7 @@ body.netMode #hidPanel0 .opt.on{animation:netGlow1 .8s ease-in-out infinite alte
     else if(d.t==='ui'&&typeof d.h==='string'){$('ui').innerHTML=d.h;}
     else if(d.t==='hello'){gotName(d.name);}
     else if(d.t==='menu'){showGuestView(false);st('방장이 캐릭터 고르는 중');}
-    else if(d.t==='hp'&&(guestCtl=!!d.ctl,true)&&typeof d.i==='number'&&(ROSTER.includes(d.i)||(typeof HIDDEN!=='undefined'&&HIDDEN.includes(d.i)))){if(pick[0]!==d.i){pick[0]=d.i;try{renderSel();}catch(e){}blip();}}
+    else if(d.t==='hp'&&(guestCtl=!!d.ctl,true)&&(d.cm!==undefined&&$('netCtlInfo')&&($('netCtlInfo').textContent=d.cm?'격겜 모드: 2P를 WASD·J·K(휴대폰은 조이스틱)로 조작해요':''),true)&&typeof d.i==='number'&&(ROSTER.includes(d.i)||(typeof HIDDEN!=='undefined'&&HIDDEN.includes(d.i)))){if(pick[0]!==d.i){pick[0]=d.i;try{renderSel();}catch(e){}blip();}}
     else if(d.t==='votes'){showVote(d.bar,d.r,d.h);}
     else if(d.t==='ready'){ready.h=!!d.h;ready.g=!!d.g;syncReady();}}
   // 방장: 게임 중이면 화면을 초당 ~15장 보내줌
