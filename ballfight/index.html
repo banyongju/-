@@ -2162,7 +2162,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
       hold=true;
       if(!km.hit){
         if(!km.target||!km.target.alive)km.target=nearest(b);
-        for(const o of balls){if(o===b||o.team===b.team||!o.alive||air(o))continue;if(Math.hypot(o.x-b.x,o.y-b.y)<=b.r+o.r+2){km.target=o;km.hit=true;km.ht=performance.now();km.tk=0;break;}}
+        for(const o of balls){if(o===b||o.team===b.team||!o.alive||air(o))continue;if(Math.hypot(o.x-b.x,o.y-b.y)<=b.r+o.r+2){km.target=o;km.hit=true;km.ht=performance.now();km.tk=0;mgSuckSnd(b);break;}}
         const T=km.target;
         if(!T){b.show=null;}
         else if(km.hit){b.vx=0;b.vy=0;km.mul=1+Math.min(1.5,(km.fly||0)/450);if(km.mul>1.4)burst(b.x,b.y,'#ff7aa8',Math.round(km.mul*8),260);}
@@ -9031,7 +9031,8 @@ function drainHit(b,T,m){m=m||1;
   burst(T.x,T.y,'#ff7aa8',8,160);
   impactRing(T.x,T.y,'#ff7aa8',T.r*.3,T.r*1.4,.22); // 체력 흡수가 눈에 더 잘 띄도록(전체 비주얼 업데이트: 캐릭터별 리워크)
 }
-function startMoing(b){if(bedKissBuf){try{AC.resume();if(b.mgSnd){try{b.mgSnd.stop();}catch(e){}}const a=AC.createBufferSource(),g=AC.createGain();g.gain.value=.9;a.buffer=bedKissBuf;a.connect(g);g.connect(AC.destination);a.start(0,0,Math.min(2,bedKissBuf.duration));b.mgSnd=a;}catch(e){}}
+function mgSuckSnd(b){if(bedKissBuf){try{AC.resume();if(b.mgSnd){try{b.mgSnd.stop();}catch(e){}}const a=AC.createBufferSource(),g=AC.createGain();g.gain.value=.9;a.buffer=bedKissBuf;a.connect(g);g.connect(AC.destination);a.start(0,0,Math.min(2,bedKissBuf.duration));b.mgSnd=a;}catch(e){}}}
+function startMoing(b){
   b.show={t0:performance.now(),kind:'moing',dur:999,target:nearest(b)};b.g=0;
   sfx('ult');
   0;
