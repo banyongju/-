@@ -4887,7 +4887,7 @@ function drawOmaeFx(){
 }
 // ===== 왔는가: 안대 낀 근육남. 다가오면 "왔는가." =====
 const WN_ULT_USES=3;var wnFx=[],wnBlues=[],wnCombos=[];
-function wnUltPct(b){return b.wnUlt||b.wnAwake?100:Math.min(100,(b.wnHits||0)/5*100);}
+function wnUltPct(b){return b.wnUlt||b.wnAwake?100:Math.min(100,Math.min(4,b.wnUses||0)/4*100);}
 function wnSay(b){const nw=performance.now();if(b.wnSaid&&nw-b.wnSaid<1200)return;b.wnSaid=nw;fl.push({x:b.x,y:b.y-b.r-16,o:b,life:1.4,t:'왔는가.',col:'#c8c0ff'});}
 function wngSkill(b){
   if(b.wnUlt){b.g=.9;return;}
@@ -4895,7 +4895,7 @@ function wngSkill(b){
   if(b.wnAwake){const K=['blue','red','purple'];let k=K[Math.floor(Math.random()*3)];if(k===b.wnLastK&&Math.random()<.6)k=K[(K.indexOf(k)+1+Math.floor(Math.random()*2))%3];b.wnLastK=k;b.wnUlt={t:0,kind:k};sfx('ult');return;}
   if(b.wnS){b.g=.9;return;}
   b.wnUses=(b.wnUses||0)+1;
-  if((b.wnHits||0)>=5){
+  if((b.wnUses||0)>=5){
     if(!b.wnAwake){ // 첫 필살기 = 각성: 안대를 벗어던지고 붉은 눈이 빛남 (이후 계속 유지)
       b.wnAwake=true;b.wnAwakeT=0;sfx('ult');scrFlash=Math.max(scrFlash,.5);shk=Math.max(shk,.8);b.stun=Math.max(b.stun||0,.6);
       wnFx.push({type:'band',x:b.x,y:b.y-b.r*.08,o:b,t:0,life:1.4,vx:160+Math.random()*80,vy:-260,rot:0});wnFx.push({type:'awake',o:b,t:0,life:1.2});
@@ -4905,7 +4905,7 @@ function wngSkill(b){
   const K=['sblue','sred','flurry','dkick'][(b.wnUses-1)%4];b.wnS={type:K,t:0,ph:0};sfx('skill');if(K==='sblue'){wnSay(b);wnSnd('suck');}
 }
 function wngStep(b,dt){
-  if(!b.alive)return;b.wnR0=b.wnR0||b.r;
+  if(!b.alive)return;if(!b.wnShInit){b.wnShInit=1;if(!b.dummy)b.shield=100;}b.wnR0=b.wnR0||b.r;
   {let k=1;if(b.wnBig>0){b.wnBig-=dt;k=1.35;}
     if(b.wnPulse>0){b.wnPulse-=dt;const u=1-Math.max(0,b.wnPulse)/.35;k*=1+.45*Math.sin(Math.min(1,u)*Math.PI);}
     b.r=b.wnR0*k;}
