@@ -4901,16 +4901,20 @@ function wngStep(b,dt){
   if(b.wnUlt){const U=b.wnUlt;U.t+=dt;b.vx*=.85;b.vy*=.85;
     const T0=()=>{let T=null,m=1e9;for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<m){m=d;T=o;}}return T;};
     if(U.kind==='blue'){ // 영상처럼: 손에서 번쩍 → 파란 구슬이 맵을 여러 번 가로지르며 적을 휘말아 끌고 다니고 바닥을 갈아엎음 → 마지막에 폭발
-      if(!U.orb&&U.t>=.55){const T=T0();U.orb={x:b.x+b.r+16,y:b.y-6,t:0,tick:0,leg:0,legT:0,sx:0,sy:0,tx:0,ty:0,pause:.15};scrFlash=Math.max(scrFlash,.5);shk=Math.max(shk,.4);wnSwoosh();
+      if(!U.orb&&U.t>=.55){const T=T0();U.orb={x:b.x+b.r+16,y:b.y-6,t:0,tick:0,leg:0,pause:0};scrFlash=Math.max(scrFlash,.5);shk=Math.max(shk,.4);wnSwoosh();
         wnFx.push({type:'blueFlash',x:U.orb.x,y:U.orb.y,t:0,life:.45});for(let k=0;k<6;k++)wnFx.push({type:'arc',x:U.orb.x,y:U.orb.y,a:Math.random()*6.283,t:0,life:.35+Math.random()*.2});}
       if(U.orb){const O=U.orb;O.t+=dt;
-        if(O.pause>0){O.pause-=dt;if(O.pause<=0){O.leg++;O.legT=0;O.sx=O.x;O.sy=O.y;const T=T0();
-            if(O.leg%2===1&&T){O.tx=T.x;O.ty=T.y;}else{const a=Math.random()*6.283,d=220+Math.random()*200;O.tx=Math.max(30,Math.min(W-30,O.x+Math.cos(a)*d));O.ty=Math.max(30,Math.min(H-30,O.y+Math.sin(a)*d));}
-            O.dur=Math.max(.22,Math.hypot(O.tx-O.sx,O.ty-O.sy)/950);wnSwoosh();}}
-        else{O.legT+=dt;const u=Math.min(1,O.legT/O.dur),px=O.x,py=O.y;O.x=O.sx+(O.tx-O.sx)*u;O.y=O.sy+(O.ty-O.sy)*u;O.vx=(O.x-px)/Math.max(dt,1e-3);O.vy=(O.y-py)/Math.max(dt,1e-3);
-          if(Math.random()<.8)wnFx.push({type:'scar',x:O.x+(Math.random()-.5)*30,y:O.y+(Math.random()-.5)*30,t:0,life:1.6,s:6+Math.random()*10,rot:Math.random()*6.28});
-          if(Math.random()<.9)wnFx.push({type:'spat',x:O.x,y:O.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,t:0,life:.5,s:4+Math.random()*7});
-          if(u>=1){O.pause=O.leg>=6?99:.12;scrFlash=Math.max(scrFlash,.15);shk=Math.max(shk,.35);wnFx.push({type:'blueFlash',x:O.x,y:O.y,t:0,life:.3});}}
+        // 원작(3인칭)처럼: 구슬은 왔는가가 바라보는 방향 앞쪽으로 뻗어 나가고, 왔는가가 고개를 돌리는 대로 따라 휩쓸림
+        {const T=T0();const want=T?Math.atan2(T.y-b.y,T.x-b.x):(O.aim||0);if(O.aim===undefined)O.aim=want;
+          let da=Math.atan2(Math.sin(want-O.aim),Math.cos(want-O.aim));da=Math.max(-3.2*dt,Math.min(3.2*dt,da));O.aim+=da;
+          const look=O.aim+Math.sin(O.t*2.6)*.55,D=Math.min(1,O.t/.5)*(240+Math.sin(O.t*1.7)*90);
+          if(T){const dd=Math.hypot(T.x-b.x,T.y-b.y);if(dd>260){b.vx=Math.cos(O.aim)*90;b.vy=Math.sin(O.aim)*90;}}
+          const px=Math.max(25,Math.min(W-25,b.x+Math.cos(look)*D)),py=Math.max(25,Math.min(H-25,b.y+Math.sin(look)*D));
+          const ox0=O.x,oy0=O.y,dx=px-O.x,dy=py-O.y,dl=Math.hypot(dx,dy),st=Math.min(dl,1100*dt);if(dl>0){O.x+=dx/dl*st;O.y+=dy/dl*st;}
+          O.vx=(O.x-ox0)/Math.max(dt,1e-3);O.vy=(O.y-oy0)/Math.max(dt,1e-3);O.look=look;
+          if(Math.hypot(O.vx,O.vy)>200){if(Math.random()<.7)wnFx.push({type:'scar',x:O.x+(Math.random()-.5)*30,y:O.y+(Math.random()-.5)*30,t:0,life:1.6,s:6+Math.random()*10,rot:Math.random()*6.28});
+            if(Math.random()<.8)wnFx.push({type:'spat',x:O.x,y:O.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,t:0,life:.5,s:4+Math.random()*7});}
+          if(O.t>=3.2){O.leg=6;O.pause=99;}}
         // 휘말린 적: 구슬에 딱 붙어서 끌려다님 + 다단히트
         O.tick-=dt;const tk=O.tick<=0;if(tk)O.tick=.07;
         for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const dx=O.x-o.x,dy=O.y-o.y,d=Math.hypot(dx,dy)||1;
@@ -4959,6 +4963,7 @@ function drawWngFx(){
     if(U.orb&&!(U.hit)&&!U.done){ox=U.orb.x;oy=U.orb.y;vx=U.orb.vx||0;vy=U.orb.vy||0;r=blue?22:7;}
     else if(!U.orb){const k=Math.min(1,U.t/.5);ox=b.x+b.r*.95;oy=b.y-b.r*.4;r=(blue?22:7)*k;}
     else continue;if(r<.5)continue;ctx.save();
+    if(blue&&U.orb&&!U.done){ctx.strokeStyle='rgba(140,200,255,.35)';ctx.lineWidth=3;ctx.setLineDash([6,8]);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(ox,oy);ctx.stroke();ctx.setLineDash([]);}
     if(blue){ // 하얗게 빛나는 코어 + 진한 파란 물보라 + 번개
       const g=ctx.createRadialGradient(ox,oy,0,ox,oy,r*2.6);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(120,200,255,.95)');g.addColorStop(.55,'rgba(20,60,255,.6)');g.addColorStop(1,'rgba(10,30,200,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ox,oy,r*2.6,0,6.283);ctx.fill();
       for(let k=0;k<9;k++){const a=k*.7+now*5,d=r*(.7+.5*Math.sin(now*13+k)),bx=ox+Math.cos(a)*d,by=oy+Math.sin(a)*d;ctx.fillStyle=k%3?'rgba(10,30,220,.9)':'rgba(40,90,255,.85)';ctx.beginPath();ctx.arc(bx,by,r*(.3+.15*Math.sin(now*9+k*2)),0,6.283);ctx.fill();}
