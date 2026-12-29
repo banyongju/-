@@ -4879,10 +4879,12 @@ function drawOmaeFx(){
 }
 // ===== 왔는가: 안대 낀 근육남. 다가오면 "왔는가." =====
 const WN_ULT_USES=3;var wnFx=[],wnBlues=[],wnCombos=[];
-function wnUltPct(b){return b.wnUlt?100:Math.min(100,((b.wnUses||0)%WN_ULT_USES)/WN_ULT_USES*100);}
+function wnUltPct(b){return b.wnUlt||b.wnAwake?100:Math.min(100,((b.wnUses||0)%WN_ULT_USES)/WN_ULT_USES*100);}
 function wnSay(b){const nw=performance.now();if(b.wnSaid&&nw-b.wnSaid<1200)return;b.wnSaid=nw;fl.push({x:b.x,y:b.y-b.r-16,o:b,life:1.4,t:'왔는가.',col:'#c8c0ff'});}
 function wngSkill(b){
   if(b.wnUlt){b.g=.9;return;}
+  // 각성 후엔 평타·스킬 대신 파랑/빨강/보라 구슬 중 랜덤
+  if(b.wnAwake){const K=['blue','red','purple'];let k=K[Math.floor(Math.random()*3)];if(k===b.wnLastK&&Math.random()<.6)k=K[(K.indexOf(k)+1+Math.floor(Math.random()*2))%3];b.wnLastK=k;b.wnUlt={t:0,kind:k};sfx('ult');return;}
   b.wnUses=(b.wnUses||0)+1;
   if(b.wnUses%WN_ULT_USES===0){
     if(!b.wnAwake){ // 첫 필살기 = 각성: 안대를 벗어던지고 붉은 눈이 빛남 (이후 계속 유지)
@@ -4900,7 +4902,7 @@ function wngStep(b,dt){
     b.r=b.wnR0*k;}
   // 기본: 적이 가까이 오면 "왔는가." 하고 근육으로 튕겨냄
   b.wnCd=(b.wnCd||0)-dt;
-  if(b.wnCd<=0&&!(b.stun>0)&&!b.wnUlt){for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;
+  if(b.wnCd<=0&&!(b.stun>0)&&!b.wnUlt&&!b.wnAwake){for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;
     if(d<b.r+o.r+70){b.wnCd=3;wnSay(b);const prev=curAtk;curAtk=b;hurt(o,b.wnBig>0?12:8);curAtk=prev;o.vx+=dx/d*520;o.vy+=dy/d*520;o.kbT=.5;o.kbWb=o.wb||0;
       wnFx.push({type:'flex',x:b.x,y:b.y,t:0,life:.45,R:b.r+80});b.wnPulse=.35;wnFx.push({type:'pump',x:b.x,y:b.y,o:b,t:0,life:.4});shk=Math.max(shk,.3);sfx('hit');break;}}}
   // 필살기: 안대를 벗고 ① 파란 구슬(끌어당기며 유도) / ② 빨간 구슬(일직선으로 길쭉하게 날아가 맞으면 끌고 옴) 번갈아
