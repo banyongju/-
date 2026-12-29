@@ -4879,21 +4879,22 @@ function drawOmaeFx(){
 }
 // ===== 왔는가: 안대 낀 근육남. 다가오면 "왔는가." =====
 const WN_ULT_USES=3;var wnFx=[],wnBlues=[],wnCombos=[];
-function wnUltPct(b){return b.wnUlt||b.wnAwake?100:Math.min(100,((b.wnUses||0)%WN_ULT_USES)/WN_ULT_USES*100);}
+function wnUltPct(b){return b.wnUlt||b.wnAwake?100:Math.min(100,(b.wnUses||0)/4*100);}
 function wnSay(b){const nw=performance.now();if(b.wnSaid&&nw-b.wnSaid<1200)return;b.wnSaid=nw;fl.push({x:b.x,y:b.y-b.r-16,o:b,life:1.4,t:'왔는가.',col:'#c8c0ff'});}
 function wngSkill(b){
   if(b.wnUlt){b.g=.9;return;}
   // 각성 후엔 평타·스킬 대신 파랑/빨강/보라 구슬 중 랜덤
   if(b.wnAwake){const K=['blue','red','purple'];let k=K[Math.floor(Math.random()*3)];if(k===b.wnLastK&&Math.random()<.6)k=K[(K.indexOf(k)+1+Math.floor(Math.random()*2))%3];b.wnLastK=k;b.wnUlt={t:0,kind:k};sfx('ult');return;}
+  if(b.wnS){b.g=.9;return;}
   b.wnUses=(b.wnUses||0)+1;
-  if(b.wnUses%WN_ULT_USES===0){
+  if(b.wnUses>=5){
     if(!b.wnAwake){ // 첫 필살기 = 각성: 안대를 벗어던지고 붉은 눈이 빛남 (이후 계속 유지)
       b.wnAwake=true;b.wnAwakeT=0;sfx('ult');scrFlash=Math.max(scrFlash,.5);shk=Math.max(shk,.8);b.stun=Math.max(b.stun||0,.6);
       wnFx.push({type:'band',x:b.x,y:b.y-b.r*.08,o:b,t:0,life:1.4,vx:160+Math.random()*80,vy:-260,rot:0});wnFx.push({type:'awake',o:b,t:0,life:1.2});
       b.hp=Math.min(b.maxHp||300,b.hp+20);fl.push({x:b.x,y:b.y-b.r-10,life:.9,t:'+20',col:'#4ade80'});return;}
     b.wnUltN=(b.wnUltN||0)+1;b.wnUlt={t:0,kind:['purple','blue','red'][b.wnUltN%3]};sfx('ult');return;}
-  // 스킬: 근육 펌핑 - 4초간 몸이 커지고 받는 피해 절반, 박치기 강화
-  b.wnBig=4;b.wnR0=b.wnR0||b.r;sfx('skill');shk=Math.max(shk,.25);wnFx.push({type:'pump',x:b.x,y:b.y,o:b,t:0,life:.5});
+  // 기본 폼 스킬 4개를 순서대로: ① 파란 구슬(끌어오기→주먹으로 날리기) ② 빨간 구슬(폭발 넉백) ③ 발차기+연속 주먹 ④ 두 번 걷어차기
+  const K=['sblue','sred','flurry','dkick'][(b.wnUses-1)%4];b.wnS={type:K,t:0,ph:0};sfx('skill');if(K==='sblue')wnSay(b);
 }
 function wngStep(b,dt){
   if(!b.alive)return;b.wnR0=b.wnR0||b.r;
@@ -4902,9 +4903,36 @@ function wngStep(b,dt){
     b.r=b.wnR0*k;}
   // 기본: 적이 가까이 오면 "왔는가." 하고 근육으로 튕겨냄
   b.wnCd=(b.wnCd||0)-dt;
-  if(b.wnCd<=0&&!(b.stun>0)&&!b.wnUlt&&!b.wnAwake){for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;
+  if(false){for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;
     if(d<b.r+o.r+70){b.wnCd=3;wnSay(b);const prev=curAtk;curAtk=b;hurt(o,b.wnBig>0?16:12);curAtk=prev;o.vx+=dx/d*520;o.vy+=dy/d*520;o.kbT=.5;o.kbWb=o.wb||0;
       wnFx.push({type:'flex',x:b.x,y:b.y,t:0,life:.45,R:b.r+80});b.wnPulse=.35;wnFx.push({type:'pump',x:b.x,y:b.y,o:b,t:0,life:.4});shk=Math.max(shk,.3);sfx('hit');break;}}}
+  if(b.wnS){const S=b.wnS;S.t+=dt;
+    const T0=()=>{let T=null,m=1e9;for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<m){m=d;T=o;}}return T;};
+    const hit=(o,dm)=>{const prev=curAtk;curAtk=b;hurt(o,dm);curAtk=prev;wnFx.push({type:'pow',x:(o.x+b.x)/2,y:(o.y+b.y)/2,t:0,life:.18});sfx('hit');};
+    const dashTo=(o,sp)=>{const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;b.vx=dx/d*sp;b.vy=dy/d*sp;return d;};
+    if(!S.T)S.T=T0();const T=S.T;if(!T||!T.alive){b.wnS=null;}
+    else if(S.type==='sblue'){ // 파란 구슬을 적 쪽에 놓아 주변을 빨아들이다가, 달려가 주먹으로 날려버림
+      if(S.ph===0){const a=Math.atan2(T.y-b.y,T.x-b.x),d=Math.hypot(T.x-b.x,T.y-b.y);S.ox=b.x+Math.cos(a)*Math.min(d*.6,170);S.oy=b.y+Math.sin(a)*Math.min(d*.6,170);S.ph=1;wnFx.push({type:'blueFlash',x:S.ox,y:S.oy,t:0,life:.3});b.vx=b.vy=0;}
+      if(S.ph===1){b.vx*=.8;b.vy*=.8;S.tk=(S.tk||0)-dt;for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const dx=S.ox-o.x,dy=S.oy-o.y,d=Math.hypot(dx,dy)||1;if(d<190){const k=Math.min(1,dt*6);o.vx+=(dx/d*Math.min(500,d*5)-o.vx)*k;o.vy+=(dy/d*Math.min(500,d*5)-o.vy)*k;}
+          if(S.tk<=0&&d<o.r+26){const prev=curAtk;curAtk=b;hurt(o,1);curAtk=prev;}}if(S.tk<=0)S.tk=.1;
+        if(Math.random()<.5)wnFx.push({type:'scar',x:S.ox+(Math.random()-.5)*90,y:S.oy+(Math.random()-.5)*90,t:0,life:1,s:5+Math.random()*7,rot:Math.random()*6.28});
+        if(S.t>=1.3){S.ph=2;S.pt=0;}}
+      if(S.ph===2){S.pt+=dt;const d=dashTo(T,900);if(d<b.r+T.r+6||S.pt>.6){hit(T,12);const a=Math.atan2(T.y-b.y,T.x-b.x);T.vx=Math.cos(a)*700;T.vy=Math.sin(a)*700;T.kbT=.6;T.kbWb=T.wb||0;b.vx=b.vy=0;b.wnPulse=.3;shk=Math.max(shk,.45);b.wnS=null;}}}
+    else if(S.type==='sred'){ // 빨간 구슬을 쏴서 맞은 곳에서 폭발 + 넉백, 바닥이 패임
+      if(S.ph===0){b.vx*=.8;b.vy*=.8;if(S.t>=.3){const a=Math.atan2(T.y-b.y,T.x-b.x);S.ox=b.x+Math.cos(a)*b.r;S.oy=b.y+Math.sin(a)*b.r;S.vx=Math.cos(a)*1300;S.vy=Math.sin(a)*1300;S.sx=S.ox;S.sy=S.oy;S.ph=1;wnSwoosh();}}
+      else if(S.ph===1){S.ox+=S.vx*dt;S.oy+=S.vy*dt;let boom=S.ox<0||S.ox>W||S.oy<0||S.oy>H||S.t>1.5;for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;if(Math.hypot(o.x-S.ox,o.y-S.oy)<o.r+10)boom=true;}
+        if(boom){S.ph=2;S.pt=0;scrFlash=Math.max(scrFlash,.35);shk=Math.max(shk,.7);sfx('ult');wnFx.push({type:'redBoom',x:S.ox,y:S.oy,t:0,life:.55});wnFx.push({type:'rstreak',sx:S.sx,sy:S.sy,ex:S.ox,ey:S.oy,t:0,life:.35});
+          for(let k=0;k<26;k++){const a=Math.random()*6.283,d=Math.random()*80;wnFx.push({type:'scar',x:S.ox+Math.cos(a)*d,y:S.oy+Math.sin(a)*d,t:0,life:2.2,s:6+Math.random()*10,rot:Math.random()*6.28});}
+          for(const o of balls){if(!o.alive||o.team===b.team)continue;const dx=o.x-S.ox,dy=o.y-S.oy,d=Math.hypot(dx,dy)||1;if(d<95+o.r){const prev=curAtk;curAtk=b;hurt(o,16);curAtk=prev;o.vx=dx/d*750;o.vy=dy/d*750;o.kbT=.7;o.kbWb=o.wb||0;burst(o.x,o.y,'#ff3040',16,320);}}}}
+      else{S.pt+=dt;if(S.pt>.2)b.wnS=null;}}
+    else if(S.type==='flurry'){ // 걷어차고 → 주먹 연타
+      if(S.ph===0){S.pt=(S.pt||0)+dt;const d=dashTo(T,850);if(d<b.r+T.r+8||S.pt>.6){S.ph=1;S.pt=0;S.n=0;hit(T,8);wnFx.push({type:'kick',x:b.x,y:b.y,a:Math.atan2(T.y-b.y,T.x-b.x),t:0,life:.25});T.vx*=.2;T.vy*=.2;}}
+      else{S.pt+=dt;b.vx=b.vy=0;const a=Math.atan2(T.y-b.y,T.x-b.x),dd=Math.hypot(T.x-b.x,T.y-b.y);if(dd>b.r+T.r+10){T.x+=(b.x+Math.cos(a)*(b.r+T.r+6)-T.x)*.3;T.y+=(b.y+Math.sin(a)*(b.r+T.r+6)-T.y)*.3;}T.vx*=.5;T.vy*=.5;
+        if(S.pt>=.09){S.pt=0;S.n++;hit(T,3);wnFx.push({type:'fist',x:b.x,y:b.y,a:a+(Math.random()-.5)*.6,t:0,life:.12});if(S.n>=7){T.vx=Math.cos(a)*520;T.vy=Math.sin(a)*520;T.kbT=.4;T.kbWb=T.wb||0;b.wnS=null;}}}}
+    else if(S.type==='dkick'){ // 두 번 걷어차기
+      if(S.ph===0){S.pt=(S.pt||0)+dt;const d=dashTo(T,850);if(d<b.r+T.r+8||S.pt>.6){S.ph=1;S.pt=0;hit(T,9);wnFx.push({type:'kick',x:b.x,y:b.y,a:Math.atan2(T.y-b.y,T.x-b.x),t:0,life:.25});T.vx*=.2;T.vy*=.2;b.vx=b.vy=0;}}
+      else if(S.ph===1){S.pt+=dt;b.vx=b.vy=0;if(S.pt>=.28){const a=Math.atan2(T.y-b.y,T.x-b.x);hit(T,13);wnFx.push({type:'kick',x:b.x,y:b.y,a,t:0,life:.3,big:1});T.vx=Math.cos(a)*720;T.vy=Math.sin(a)*720;T.kbT=.6;T.kbWb=T.wb||0;shk=Math.max(shk,.5);b.wnS=null;}}}
+    if(b.wnS&&S.t>4)b.wnS=null;}
   // 필살기: 안대를 벗고 ① 파란 구슬(끌어당기며 유도) / ② 빨간 구슬(일직선으로 길쭉하게 날아가 맞으면 끌고 옴) 번갈아
   if(b.wnUlt){const U=b.wnUlt;U.t+=dt;b.vx*=.85;b.vy*=.85;if(U.streak)U.streak.t+=dt;
     const T0=()=>{let T=null,m=1e9;for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<m){m=d;T=o;}}return T;};
@@ -4985,6 +5013,14 @@ function wnDrawBand(w,h){ctx.fillStyle='rgba(15,10,20,.95)';ctx.beginPath();ctx.
   ctx.strokeStyle='rgba(90,80,110,.8)';ctx.lineWidth=1;for(let i=0;i<7;i++){const x=-w/2+w*(i+.5)/7;ctx.beginPath();ctx.arc(x,0,h*.25,0,6.283);ctx.stroke();}
   ctx.strokeStyle='rgba(15,10,20,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w/2,0);ctx.quadraticCurveTo(w*.75,h*.6,w*.9,h*1.4);ctx.stroke();}
 function drawWngLeft(){const now=performance.now()/1000;
+  for(const b of balls){if(!b.alive||!b.wnS)continue;const S=b.wnS;ctx.save();
+    if(S.type==='sblue'&&S.ph===1){const r=14,ox=S.ox,oy=S.oy;const g=ctx.createRadialGradient(ox,oy,0,ox,oy,r*3);g.addColorStop(0,'#fff');g.addColorStop(.3,'rgba(120,200,255,.95)');g.addColorStop(.6,'rgba(20,60,255,.55)');g.addColorStop(1,'rgba(10,30,200,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ox,oy,r*3,0,6.283);ctx.fill();
+      for(let k=0;k<7;k++){const a=k*.9+now*6,d=r*(.8+.4*Math.sin(now*12+k));ctx.fillStyle='rgba(20,50,230,.85)';ctx.beginPath();ctx.arc(ox+Math.cos(a)*d,oy+Math.sin(a)*d,r*.35,0,6.283);ctx.fill();}
+      ctx.strokeStyle='rgba(150,210,255,.6)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ox,oy,190*(1-((now*1.5)%1)),0,6.283);ctx.stroke();}
+    if(S.type==='sred'&&S.ph===0){const k=Math.min(1,S.t/.3),T=S.T;if(T){const a=Math.atan2(T.y-b.y,T.x-b.x),ox=b.x+Math.cos(a)*(b.r+6),oy=b.y+Math.sin(a)*(b.r+6);const g=ctx.createRadialGradient(ox,oy,0,ox,oy,14*k);g.addColorStop(0,'#fff');g.addColorStop(.4,'rgba(255,40,50,.95)');g.addColorStop(1,'rgba(200,0,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ox,oy,14*k,0,6.283);ctx.fill();}}
+    if(S.type==='sred'&&S.ph===1){const a=Math.atan2(S.vy,S.vx);ctx.lineCap='round';ctx.strokeStyle='rgba(255,30,50,.8)';ctx.lineWidth=8;ctx.shadowColor='#ff1030';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(S.sx,S.sy);ctx.lineTo(S.ox,S.oy);ctx.stroke();ctx.shadowBlur=0;
+      ctx.translate(S.ox,S.oy);ctx.rotate(a);ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(0,0,16,5,0,0,6.283);ctx.fill();}
+    ctx.restore();}
   for(const q of wnBlues){const r=22*(1+.06*Math.sin(now*6)),ox=q.x,oy=q.y,a=Math.min(1,(q.life-q.t)/.6);ctx.save();ctx.globalAlpha=a;
     const g=ctx.createRadialGradient(ox,oy,0,ox,oy,r*2.6);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(120,200,255,.95)');g.addColorStop(.55,'rgba(20,60,255,.6)');g.addColorStop(1,'rgba(10,30,200,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ox,oy,r*2.6,0,6.283);ctx.fill();
     for(let k=0;k<9;k++){const aa=k*.7+now*5,d=r*(.7+.5*Math.sin(now*13+k));ctx.fillStyle=k%3?'rgba(10,30,220,.9)':'rgba(40,90,255,.85)';ctx.beginPath();ctx.arc(ox+Math.cos(aa)*d,oy+Math.sin(aa)*d,r*(.3+.15*Math.sin(now*9+k*2)),0,6.283);ctx.fill();}
@@ -5054,6 +5090,9 @@ function drawWngFx(){
     else if(f.type==='tether'&&f.o&&f.b){ctx.strokeStyle='rgba(255,40,60,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(f.b.x,f.b.y);ctx.lineTo(f.o.x,f.o.y);ctx.stroke();}
     else if(f.type==='awake'&&f.o){const o=f.o,R=o.r+20+160*u;ctx.strokeStyle='rgba(255,40,60,.9)';ctx.lineWidth=8*(1-u)+2;ctx.beginPath();ctx.arc(o.x,o.y,R,0,6.283);ctx.stroke();
       const g=ctx.createRadialGradient(o.x,o.y,o.r,o.x,o.y,R);g.addColorStop(0,'rgba(255,30,50,.35)');g.addColorStop(1,'rgba(255,30,50,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,o.y,R,0,6.283);ctx.fill();}
+    else if(f.type==='pow'){ctx.fillStyle='#fff8d0';ctx.strokeStyle='#ffb020';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<10;i++){const a=i/10*6.283,rr=(i%2?7:16)*(1+u);ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr);}ctx.closePath();ctx.fill();ctx.stroke();}
+    else if(f.type==='fist'){const d=26+u*22;ctx.fillStyle='#e6b48a';ctx.strokeStyle='#5a3420';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(f.x+Math.cos(f.a)*d,f.y+Math.sin(f.a)*d,7,0,6.283);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(f.x+Math.cos(f.a)*(d-14),f.y+Math.sin(f.a)*(d-14));ctx.lineTo(f.x+Math.cos(f.a)*(d-26),f.y+Math.sin(f.a)*(d-26));ctx.stroke();}
+    else if(f.type==='kick'){const R=34*(f.big?1.3:1);ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=(f.big?7:5)*(1-u)+1;ctx.lineCap='round';ctx.beginPath();ctx.arc(f.x,f.y,R,f.a-1.2+u*.6,f.a+.6+u*.6);ctx.stroke();ctx.strokeStyle='rgba(255,200,120,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x,f.y,R+6,f.a-1+u*.6,f.a+.4+u*.6);ctx.stroke();}
     else if(f.type==='purpleFlash'){const R=30+200*u;const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.4,'rgba(220,90,255,.7)');g.addColorStop(1,'rgba(150,0,200,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,R,0,6.283);ctx.fill();}
     else if(f.type==='rstreak'){ctx.lineCap='round';ctx.strokeStyle='rgba(255,30,50,.8)';ctx.lineWidth=12*(1-u)+1;ctx.beginPath();ctx.moveTo(f.sx,f.sy);ctx.lineTo(f.ex,f.ey);ctx.stroke();}
     else if(f.type==='redBoom'){const R=20+110*u;const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.4,'rgba(255,40,60,.75)');g.addColorStop(1,'rgba(180,0,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,R,0,6.283);ctx.fill();}
