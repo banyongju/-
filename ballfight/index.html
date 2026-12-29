@@ -251,7 +251,31 @@ let shatterFx=null;
 let proj=[];let kwaves=[];let kfields=[];let gifts=[];let trees=[];let moneyThrows=[];
 const TREE_GROW=3.0,TREE_FALL=0.6,TREE_LEN=120,TREE_HIT_R=90,TREE_MAX_LIFE=20; // 새싹이 버프: 크기 키움(85->120), 아무도 안 맞으면 안전장치(TREE_MAX_LIFE)로만 사라짐
 const DONGDEOK_FINISH_DMG=18,DONGDEOK_FINISH_R=70; // 동덕이 연참베기 마무리 일격
-let gfields=[];
+let gfields=[];var tgDrops=[],tgWhips=[];
+function tgStep(dt){
+  for(const q of tgDrops){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=Math.pow(.35,dt);q.vy*=Math.pow(.35,dt);
+    if(!q.dead)for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+q.r){const prev=curAtk;curAtk=q.src;hurt(o,q.dmg);curAtk=prev;o.slowT=Math.max(o.slowT||0,.4);q.dead=1;q.land=1;break;}}
+    if(q.t>=q.life||q.x<0||q.x>W||q.y<0||q.y>H){q.dead=1;q.land=1;}
+    if(q.land&&!q.puddled){q.puddled=1;const near=gfields.some(g=>g.tg&&Math.hypot(g.x-q.x,g.y-q.y)<26);if(!near&&Math.random()<.5){gfields.push({x:Math.max(0,Math.min(W,q.x)),y:Math.max(0,Math.min(H,q.y)),r:30+Math.random()*10,life:3.5,maxLife:3.5,team:q.team,tg:1});const mine=gfields.filter(g=>g.tg);if(mine.length>40)mine[0].life=Math.min(mine[0].life,.3);}}}
+  tgDrops=tgDrops.filter(q=>!q.dead);
+  // 모잉 채찍: 통깡이를 때리면서 그 줄에 걸린 적도 때림, 맞은 통깡이는 공속·공격력 강화
+  for(const b of balls){if(b.skill!=='moing'||!b.alive||b.dummy)continue;const A=b.ally;if(!A||!A.alive||A.hold2>0||b.show)continue;
+    b.whipT=(b.whipT||0)+dt;if(b.whipT<3)continue;b.whipT=0;
+    const dx=A.x-b.x,dy=A.y-b.y,d=Math.hypot(dx,dy)||1;const L=Math.min(320,d+40),ux=dx/d,uy=dy/d,ex=b.x+ux*L,ey=b.y+uy*L;
+    tgWhips.push({b,a:Math.atan2(dy,dx),L,t:0,life:.35,side:Math.random()<.5?-1:1});
+    setTimeout(()=>{if(!A.alive)return;if(d<=L+A.r){A.hp=Math.max(1,A.hp-3);A.flash=.15;A.tgBuffT=4;fl.push({x:A.x,y:A.y-A.r,life:.6,t:'-3',col:'#ff5a4a'});burst(A.x,A.y,'#ff4a6a',12,220);}
+      for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;if(segDist(o.x,o.y,b.x,b.y,ex,ey)<o.r+14){const prev=curAtk;curAtk=b;hurt(o,7);curAtk=prev;o.vx+=ux*300;o.vy+=uy*300;}}
+      burst(ex,ey,'#fff2c0',8,260);shk=Math.max(shk,.15);whipSnd();},150);}
+  for(const w of tgWhips)w.t+=dt;tgWhips=tgWhips.filter(w=>w.t<w.life);}
+function whipSnd(){try{const t=AC.currentTime,n=AC.createBufferSource(),bf=AC.createBuffer(1,AC.sampleRate*.06,AC.sampleRate),d=bf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);n.buffer=bf;const f=AC.createBiquadFilter(),g=AC.createGain();f.type='highpass';f.frequency.value=2500;g.gain.value=.9;n.connect(f);f.connect(g);g.connect(AC.destination);n.start(t);}catch(e){}}
+function drawTg(){
+  ctx.save();for(const q of tgDrops){const a=1-q.t/q.life*.4;ctx.fillStyle='rgba(215,228,240,'+a+')';ctx.strokeStyle='rgba(150,170,195,'+a+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(q.x,q.y,q.r*1.6,q.r,Math.atan2(q.vy,q.vx),0,6.283);ctx.fill();ctx.stroke();}ctx.restore();
+  for(const b of balls){if(b.ally&&b.alive&&b.tgBuffT>0){ctx.save();ctx.globalAlpha=.5+.3*Math.sin(performance.now()/60);ctx.strokeStyle='#ff3a5a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,b.r+5,0,6.283);ctx.stroke();ctx.restore();}}
+  for(const w of tgWhips){const b=w.b,u=w.t/w.life,ext=Math.sin(Math.min(1,u*1.6)*Math.PI/2)*(u>.75?1-(u-.75)*4:1);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(w.a);ctx.lineCap='round';
+    const L=w.L*ext,bend=w.side*40*(1-u);ctx.strokeStyle='#5a3418';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(b.r*.6,0);ctx.quadraticCurveTo(L*.5,bend,L,0);ctx.stroke();ctx.strokeStyle='#8a5a30';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.strokeStyle='#3a2010';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(b.r*.3,0);ctx.lineTo(b.r*.9,0);ctx.stroke();
+    if(u>.35&&u<.6){ctx.strokeStyle='#fff6c8';ctx.lineWidth=2;for(let k=0;k<5;k++){const a=k*1.256;ctx.beginPath();ctx.moveTo(L+Math.cos(a)*4,Math.sin(a)*4);ctx.lineTo(L+Math.cos(a)*12,Math.sin(a)*12);ctx.stroke();}}
+    ctx.restore();}}
 let items=[],itemSpawnT=3;
 const ITEM_TYPES=[
   {k:'dmg',col:'#ff5a4a',label:'⚔',name:'공격력 증가'},
@@ -1532,7 +1556,7 @@ function reset(){
     if(practice&&!raidMode&&slot===1){b.dummy=true;b.skill=null;b.name='루아녹스';b.img=ruaImg;b.x=430;b.y=300;b.vx=b.vy=0;}
     if(c===25&&!b.dummy&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
     return b});
-  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];rnFx=[];rnWaves=[];rnSnots=[];rnKisses=[];rnStamps=[];rnTears=[];rnHairs=[];rnBoogers=[];hbsLeapFx=[];fpIgnQ=[];evPoops=[];evCorn=[];evHoles=[];evHearts=[];evFx=[];wnFx=[];wnBlues=[];wnCombos=[];evBlades=[];evPortals=[];evLasers=[];evBlood=[];evSplats=[];fpClouds=[];fpFx=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omSlashes=[];omPlants=[];omSeeds=[];omGrains=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
+  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];rnFx=[];rnWaves=[];rnSnots=[];rnKisses=[];rnStamps=[];rnTears=[];rnHairs=[];rnBoogers=[];hbsLeapFx=[];fpIgnQ=[];evPoops=[];evCorn=[];tgDrops=[];tgWhips=[];gfields=[];evHoles=[];evHearts=[];evFx=[];wnFx=[];wnBlues=[];wnCombos=[];evBlades=[];evPortals=[];evLasers=[];evBlood=[];evSplats=[];fpClouds=[];fpFx=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omSlashes=[];omPlants=[];omSeeds=[];omGrains=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
   bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;buildUI();
   try{fuSrc&&fuSrc.stop()}catch(e){}fuSrc=null;
   dkT0=performance.now();
@@ -1960,7 +1984,7 @@ function step(dt){
 for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+(q.spark?5:(q.glove?14:(q.soundwave?24:12)))){hurt(o,q.dmg||6);burst(q.x,q.y,q.col||(q.soundwave?'#ffb14a':'#ffffff'),q.fire?16:6,q.fire?200:120);if(q.nailYank){applyBleed(o,(q.bleedAmt||3)*(q.dmgMul||1),3);o.hbsPullT=.25;o.hbsPullAng=o.pinAng||-1.5708;o.hbsPullCount=Math.max(1,Math.min(8,o.hbsStack||1));o.pinT=0;o.stun=0;o.hbsStack=0;burst(o.x,o.y-o.r*.8,'#c0334d',10,170);}q.life=0;break;}}}
   proj=proj.filter(q=>q.life>0&&q.x>-20&&q.x<W+20&&q.y>-20&&q.y<H+20);
   for(const gf of gfields){gf.life-=dt;for(const o of balls){if(!o.alive||o.team===gf.team||air(o))continue;if(Math.hypot(o.x-gf.x,o.y-gf.y)<gf.r+o.r)o.slowT=Math.max(o.slowT||0,.25);}}
-  gfields=gfields.filter(gf=>gf.life>0);
+  gfields=gfields.filter(gf=>gf.life>0);tgStep(dt);
   wpStep(dt);camFxStep(dt);biaFxStep(dt);fireFbStep(dt);bpelStep(dt);ppeunProjStep(dt);itemsStep(dt);banyongThrowsStep(dt);banyongPetsStep(dt);banyongBulletsStep(dt);kingcarCombsStep(dt);kingcarMirrorsStep(dt);stanleyFiresStep(dt);naengGlobalStep(dt);omaeGlobalStep(dt);rangoGlobalStep(dt);fartGlobalStep(dt);hbsWifeStep(dt);evoltoGlobalStep(dt);wngGlobalStep(dt);rgGlobalStep(dt);wonkaFxStep(dt);omegaBombStep(dt);jamesThrowsStep(dt);kwaveStep(dt);giftStep(dt);treeStep(dt);kfieldStep(dt);
   for(const k in cd){cd[k]-=dt;if(cd[k]<=0)delete cd[k];}
   for(const b of balls){
@@ -1986,7 +2010,11 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
     if(b.dummy){b.vx=0;b.vy=0;}
     if(b.ally){
       b.th=(b.th||0)-dt;
-      if(b.th<=0&&!(b.stun>0)&&!(b.hold2>0)){b.th=1.6;const T=nearest(b);if(T){const dx=T.x-b.x,dy=T.y-b.y,d=Math.hypot(dx,dy)||1;proj.push({x:b.x,y:b.y,vx:dx/d*420,vy:dy/d*420,team:b.team,life:2.5,rot:0});}}
+      if(b.th<=0&&!(b.stun>0)&&!(b.hold2>0)){const bf=b.tgBuffT>0;b.th=bf?.8:1.6;const T=nearest(b);if(T)b.tgJet={t:0,dur:bf?.8:.6,em:0};}
+      if(b.tgJet){const J=b.tgJet,T=nearest(b);J.t+=dt;if(T){const a=Math.atan2(T.y-b.y,T.x-b.x);J.a=J.a===undefined?a:J.a+Math.atan2(Math.sin(a-J.a),Math.cos(a-J.a))*Math.min(1,dt*6);}
+        J.em+=dt;while(J.em>.025&&J.a!==undefined){J.em-=.025;const sp=560+Math.random()*80,aa=J.a+(Math.random()-.5)*.08+Math.sin(J.t*18)*.05;tgDrops.push({x:b.x+Math.cos(J.a)*b.r,y:b.y+Math.sin(J.a)*b.r,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,t:0,life:.55+Math.random()*.15,team:b.team,src:b,dmg:b.tgBuffT>0?2:1.2,r:3+Math.random()*2.5});}
+        if(J.t>=J.dur)b.tgJet=null;}
+      if(b.tgBuffT>0)b.tgBuffT-=dt;
       if(b.hold2>0){b.hold2-=dt;b.vx=0;b.vy=0;if(b.hold2<=0){const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;
         gfields.push({x:b.x,y:b.y,r:95,life:4,maxLife:4,team:b.team});
         0;burst(b.x,b.y,'#ffffff',16,160);
@@ -10539,7 +10567,7 @@ function draw(){
   updUI();
   {const d=Math.min(2,window.devicePixelRatio||1),n=Math.round(Math.max(W,(cv.clientWidth||W)*d));if(cv.width!==n){cv.width=n;cv.height=n;}const k=cv.width/W;ctx.setTransform(k,0,0,k,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';}
   ctx.clearRect(0,0,W,H);drawOmegaBg();drawRangoBg();drawEvoltoBg();glowA+=((anyGlow()?1:0)-glowA)*.06;if(glowA>.01)drawGlowMap();roofA+=((anyRooftop()?1:0)-roofA)*.08;if(roofA>.01)drawRooftop();drawBloodStains();drawStanleyGlass();drawNaengIce();drawRangoUlt();drawFartClouds();drawEvoltoHoles();drawWngScars();drawBeds();drawAquas();drawBooks();drawSeths();drawYellows();drawGreens();drawBlues();drawOranges();
-  for(const gf of gfields){const a=Math.min(1,gf.life/.6)*.4;ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#c9ccd1';ctx.beginPath();ctx.ellipse(gf.x,gf.y,gf.r,gf.r*.62,0,0,6.283);ctx.fill();ctx.globalAlpha=Math.min(1,a*2.2);ctx.strokeStyle='#9aa0a8';ctx.lineWidth=2.5;ctx.stroke();ctx.restore();}
+  drawTg();for(const gf of gfields){const a=Math.min(1,gf.life/.6)*.4;ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#c9ccd1';ctx.beginPath();ctx.ellipse(gf.x,gf.y,gf.r,gf.r*.62,0,0,6.283);ctx.fill();ctx.globalAlpha=Math.min(1,a*2.2);ctx.strokeStyle='#9aa0a8';ctx.lineWidth=2.5;ctx.stroke();ctx.restore();}
   const drawOrder=balls.some(x=>x.ally===true)?balls.slice().sort((a,b2)=>(a.ally===true?0:1)-(b2.ally===true?0:1)):balls;
   for(const b of drawOrder){
     if(!b.alive)continue;
