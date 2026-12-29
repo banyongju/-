@@ -268,8 +268,7 @@ function moWhip(b){
         if(isAlly&&A.alive&&d<=L+A.r){A.flash=.15;A.tgBuffT=4;burst(A.x,A.y,'#ff4a6a',12,220);}
         for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;if(segDist(o.x,o.y,b.x,b.y,ex,ey)<o.r+14){const prev=curAtk;curAtk=b;const h0=o.hp;hurt(o,isAlly?7:10);curAtk=prev;const got=Math.max(0,h0-o.hp)*.3;if(got>0){b.hp=Math.min(300,b.hp+got);fl.push({x:b.x,y:b.y-b.r,life:.5,t:'+'+Math.ceil(got),col:'#4ade80'});}o.vx+=ux*300;o.vy+=uy*300;}}
         burst(ex,ey,'#fff2c0',8,260);shk=Math.max(shk,.15);whipSnd();},150);},delay);};
-  if(T)lash(T.x,T.y,false,0);
-  if(A)lash(A.x,A.y,true,T?380:0);}
+  if(A)lash(A.x,A.y,true,0);}
 function whipSnd(){try{const t=AC.currentTime,n=AC.createBufferSource(),bf=AC.createBuffer(1,AC.sampleRate*.06,AC.sampleRate),d=bf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);n.buffer=bf;const f=AC.createBiquadFilter(),g=AC.createGain();f.type='highpass';f.frequency.value=2500;g.gain.value=.9;n.connect(f);f.connect(g);g.connect(AC.destination);n.start(t);}catch(e){}}
 function drawTg(){
   ctx.save();for(const q of tgDrops){const a=1-q.t/q.life*.4;ctx.fillStyle='rgba(215,228,240,'+a+')';ctx.strokeStyle='rgba(150,170,195,'+a+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(q.x,q.y,q.r*1.6,q.r,Math.atan2(q.vy,q.vx),0,6.283);ctx.fill();ctx.stroke();}ctx.restore();
@@ -1926,7 +1925,7 @@ function useSkill(b){
   if(b.skill==='evolto'){evoltoSkill(b);return;}
   if(b.skill==='wng'){wngSkill(b);return;}
   if(b.skill==='ramen'){rgSkill(b);return;}
-  if(b.skill==='moing'){b.cnt=(b.cnt||0)+1;if(b.cnt%b.ult===0){startBed(b);return;}startMoing(b);moWhip(b);return;}
+  if(b.skill==='moing'){b.cnt=(b.cnt||0)+1;if(b.cnt%b.ult===0){startBed(b);return;}startMoing(b);if(b.ally&&b.ally.alive)moWhip(b);return;}
   if(b.skill==='seq'){
     if(!b.clone){b.cnt=(b.cnt||0)+1;if(b.cnt%b.ult===0){b.fast=false;startFinal(b);return;}}
     const k=b.seq[b.si++%b.seq.length],bf=k!=='buff'&&k!=='shield'&&b.buffLeft>0;
