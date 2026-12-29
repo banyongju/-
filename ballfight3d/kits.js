@@ -27,7 +27,7 @@ function beam(u,o={}){const L=o.L||60,W=o.w||.7;an(u,'cast',(o.t||.5)+.15);u.slo
 function dash(u,o={}){const a=o.dir||face(u),t=o.t||.25,v=o.v||70;u.dash={t,x:a.x*v,z:a.z*v,y:o.y};u.inv=Math.max(u.inv,o.inv||0);an(u,o.an||'hitR',t+.1);snd('dash');const hit=new Set();const n=Math.ceil(t/.03);every(n,.03,u,i=>{if(i%2===0)ghost(u,o.c||'#fff');for(const f of foes(u))if(!hit.has(f)&&D(u,f)<(o.r||4)){hit.add(f);hurt(f,o.d||12,u,{k:o.k==null?22:o.k,up:o.up,st:o.st,dot:o.dot});if(o.heal)heal(u,o.heal);o.on&&o.on(f);arcFx(u,o.c||'#fff',4.5,rnd(-.6,.6));}});}
 function ghost(u,c){const m=new T.Mesh(gB,mb(c,.4));m.scale.set(2.2,5.4,1.3);m.position.set(u.p.x,u.p.y+2.8,u.p.z);m.rotation.y=u.yaw;fx(m,.3,(o,k)=>{o.material.opacity=.35*(1-k);});}
 function slam(u,o={}){u.v.y=o.jump||34;an(u,'slam',.75);u.inv=Math.max(u.inv,.3);const t=tgt(u,34);if(t){u.dash={t:.4,x:(t.p.x-u.p.x)/.5,z:(t.p.z-u.p.z)/.5};}after(.4,u,()=>{u.v.y=-80;u.slamming=()=>{boom(u,u.p.clone(),o.r||10,o.d||20,o.c||'#ffd21f',{k:o.k||26,up:16,st:o.st});o.done&&o.done();};});}
-function boom(u,p,r,d,c,o={}){ballFx(p.clone().add(V(0,1,0)),c,r*.8);ringFx(p,c,r);bits(p.clone().add(V(0,1,0)),[c,'#fff'],14,18);area(u,p,r,d,{k:20,up:12,...o});snd('boom');shake(p,.7);smash(p.clone().add(V(0,2,0)),Math.min(13,r*.6));if(r>=9)crater(p,Math.min(9,r*.55));}
+function boom(u,p,r,d,c,o={}){ballFx(p.clone().add(V(0,1,0)),c,r*.8);ringFx(p,c,r);bits(p.clone().add(V(0,1,0)),[c,'#fff'],14,18);area(u,p,r,d,{k:20,up:12,...o});snd('boom');shake(p,.7);glowFx(p,c,r*1.3);smash(p.clone().add(V(0,2,0)),Math.min(13,r*.6));if(r>=9)crater(p,Math.min(9,r*.55));}
 function zone(u,p,o){const m=new T.Mesh(o.ball?gS:new T.CylinderGeometry(1,1,1,24),mb(o.c,o.o||.35)),y=Math.max(floorAt(p.x,p.y+1,p.z),-90);if(y<-50)return;m.position.set(p.x,y+(o.ball?1.4:.18),p.z);m.scale.set(o.r,o.ball?2.6:.12,o.r);scene.add(m);ZN.push({m,u,p:V(p.x,y,p.z),t:0,tk:0,...o});}
 function lift(u,o){const t=tgt(u,o.R||16)||near(u,o.R||16);return t;}
 function fall(u,p,o){const q=V(p.x,p.y+34,p.z),m=model(o.k||'ball',o.c,o.s||1.6);m.position.copy(q);const y=Math.max(floorAt(p.x,p.y+2,p.z),p.y-6);ringFx(V(p.x,y,p.z),'#ff3b30',o.r||5,.55);fx(m,.55,(g,k)=>{g.position.y=q.y+(y-q.y)*k*k;g.rotation.x+=.1;});after(.55,u,()=>boom(u,V(p.x,y,p.z),o.r||5,o.d||12,o.c||'#ffd21f',{st:o.st,dot:o.dot,hy:8}));}
@@ -97,4 +97,3 @@ ramen:{rg:24,e:u=>{dash(u,{c:'#ffb84a',d:13,t:.22,v:80});after(.3,u,()=>every(5,
 };
 function peel(u,p){const y=floorAt(p.x,p.y+2,p.z);if(y<-50)return;const m=model('peel','',1.3);m.position.set(p.x,y+.1,p.z);scene.add(m);ZN.push({m,u,p:V(p.x,y,p.z),t:0,tk:0,r:1.8,life:12,slip:1,c:'#ffd21f'});}
 
-initProps();stepWorld(0);

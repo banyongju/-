@@ -43,7 +43,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   <div id="who"></div>
   <div id="panel">
     <div id="grid"></div>
-    <div id="keys"><b>WASD</b> 이동 <b>W W</b> 달리기 <b>Shift</b> 시점 고정 <b>Space</b> 점프·벽타기 <b>좌클릭</b> 평타 <b>1</b> 스킬 <b>G</b> 필살기 <b>F</b> 가드 <b>Q</b> 앞대시 공격 / 옆·뒤 회피 / 다운 탈출 <b>T</b> 춤<br><b>평타×4</b> 밀쳐내기 <b>평타×3 → 점프 + 평타</b> 어퍼컷 <b>점프 + 평타</b> 내려찍기</div>
+    <div id="keys"><b>WASD</b> 이동 <b>W W</b> 달리기 <b>Shift</b> 시점 고정 <b>Space</b> 점프·벽타기 <b>좌클릭</b> 평타 <b>1 2 3 4</b> 스킬 <b>R</b> 특수기 <b>G</b> 각성·필살기 <b>F</b> 가드 <b>Q</b> 앞대시 공격 / 옆·뒤 회피 / 다운 탈출 <b>T</b> 춤<br><b>평타×4</b> 밀쳐내기 <b>평타×3 → 점프 + 평타</b> 어퍼컷 <b>점프 + 평타</b> 내려찍기</div>
     <div class="go"><button id="play">난투 시작</button><button id="free">연습</button></div>
   </div>
 </div>
@@ -58,7 +58,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .slot{position:relative;width:62px;height:62px;border-radius:8px;background:rgba(10,12,16,.65);overflow:hidden;display:grid;place-items:center;text-align:center;font-size:13px;line-height:1.25;font-weight:900}
 .slot kbd{font:inherit;font-size:20px;display:block}
 .slot u{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62)}
-.slot.rdy{background:var(--red)}#sE.rdy{background:var(--blu)}#sV{position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}#sV.on{background:var(--yel)}#sQ.rdy,#sF.rdy,#tQ.rdy,#tF.rdy{background:#3a424e}
+.slot em,.tb em{font-style:normal;position:relative;word-break:keep-all}.slot{font-size:12.5px;width:66px;padding:0 3px}.sk.rdy{background:var(--blu)}#sS.rdy{background:#7a4fd0}#ug{position:relative;width:100%;height:20px;border-radius:5px;background:rgba(10,12,16,.6);overflow:hidden}#ug i{position:absolute;inset:0 auto 0 0;background:#8f1512}#ug b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:900;opacity:.45}#ug.full i{background:var(--red)}#ug.full b,#ug.aw b{opacity:1}#ug.full{box-shadow:0 0 0 2px #fff}#ug.aw i{background:var(--yel)}#ug.aw b{color:var(--ink)}#sV{position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}#sV.on{background:var(--yel)}#sQ.rdy,#sF.rdy,#tQ.rdy,#tF.rdy{background:#3a424e}
 #pips{display:flex;gap:3px;justify-content:center;margin-top:3px}#pips i{width:9px;height:5px;border-radius:2px;background:rgba(255,255,255,.3)}#pips i.on{background:var(--yel)}
 #board{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top));width:200px;background:rgba(10,12,16,.6);border-radius:8px;padding:8px;font-size:14px}
 #clock{font-size:20px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin-bottom:4px}
@@ -76,7 +76,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #stick i{position:absolute;left:32px;top:32px;width:54px;height:54px;border-radius:50%;background:#fff;opacity:.9}
 .tb{position:absolute;border-radius:50%;pointer-events:auto;touch-action:none;color:#fff;background:rgba(10,12,16,.6);width:64px;height:64px;font-size:14px;overflow:hidden;padding:0}
 .tb.rdy{background:var(--red)}#tE.rdy{background:var(--blu)}.tb u{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6)}.tb span{position:relative}
-#tA{width:86px;height:86px;right:18px;bottom:calc(24px + env(safe-area-inset-bottom));font-size:17px}#tJ{right:114px;bottom:calc(20px + env(safe-area-inset-bottom))}#tE{right:100px;bottom:calc(96px + env(safe-area-inset-bottom))}#tR{right:22px;bottom:calc(122px + env(safe-area-inset-bottom))}#tL{right:28px;bottom:calc(196px + env(safe-area-inset-bottom));width:52px;height:52px}#tL.rdy{background:var(--blu)}#tF{right:174px;bottom:calc(84px + env(safe-area-inset-bottom));width:54px;height:54px}#tQ{right:182px;bottom:calc(20px + env(safe-area-inset-bottom));width:54px;height:54px}
+#tA{width:86px;height:86px;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));font-size:17px}#tJ{width:60px;height:60px;right:108px;bottom:calc(16px + env(safe-area-inset-bottom))}#tQ{width:54px;height:54px;right:174px;bottom:calc(16px + env(safe-area-inset-bottom))}#tF{width:54px;height:54px;right:108px;bottom:calc(84px + env(safe-area-inset-bottom))}#tS{right:170px;bottom:calc(78px + env(safe-area-inset-bottom))}#tS.rdy{background:#7a4fd0}.sm{width:52px;height:52px;font-size:12px;line-height:1.1;font-weight:900}.sm.rdy{background:var(--blu)}#t1{right:180px;bottom:calc(146px + env(safe-area-inset-bottom))}#t2{right:124px;bottom:calc(146px + env(safe-area-inset-bottom))}#t3{right:68px;bottom:calc(146px + env(safe-area-inset-bottom))}#t4{right:12px;bottom:calc(146px + env(safe-area-inset-bottom))}#tG{width:60px;height:60px;right:12px;bottom:calc(206px + env(safe-area-inset-bottom))}#tL{width:52px;height:52px;right:80px;bottom:calc(210px + env(safe-area-inset-bottom))}#tL.rdy{background:var(--blu)}#tQ.rdy,#tF.rdy{background:#3a424e}
 @media(max-width:760px){#board{width:132px;font-size:13px;padding:5px}#board img{width:16px;height:16px}#clock{font-size:16px}.touch #me{left:62px;transform:none;width:calc(100vw - 214px)}#feed div{font-size:13px}#feed span{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 .dlg{position:fixed;inset:0;background:rgba(8,12,18,.55);display:grid;place-items:center;padding:16px}
 .dlg>div{background:#fff;border-radius:10px;padding:20px;width:min(420px,100%);display:grid;gap:12px;max-height:94vh;overflow:auto}
@@ -90,12 +90,15 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   <div id="board"><div id="clock"></div><div id="rows"></div></div>
   <div id="me"><div id="slots">
     <div class="slot" id="sF"><u></u><div><kbd>F</kbd>가드</div></div><div class="slot" id="sQ"><u></u><div><kbd>Q</kbd>대시</div><em id="sV"></em></div>
-    <div class="slot" id="sE"><u></u><div><kbd>1</kbd>스킬</div></div>
-    <div class="slot" id="sR"><u></u><div><kbd>G</kbd>필살기<div id="pips"><i></i><i></i><i></i></div></div></div>
-  </div><div id="hp"><i></i><b></b></div><div id="ev"><i></i></div></div>
+    <div class="slot sk" id="s1"><u></u><div><kbd>1</kbd><em></em></div></div>
+    <div class="slot sk" id="s2"><u></u><div><kbd>2</kbd><em></em></div></div>
+    <div class="slot sk" id="s3"><u></u><div><kbd>3</kbd><em></em></div></div>
+    <div class="slot sk" id="s4"><u></u><div><kbd>4</kbd><em></em></div></div>
+    <div class="slot" id="sS"><u></u><div><kbd>R</kbd><em></em></div></div>
+  </div><div id="ug"><i></i><b>G</b></div><div id="hp"><i></i><b></b></div><div id="ev"><i></i></div></div>
   <div id="dead" hidden></div>
   <div id="touch"><div id="stick"><i></i></div>
-    <button class="tb rdy" id="tA"><span>평타</span></button><button class="tb" id="tL"><span>고정</span></button><button class="tb" id="tJ"><span>점프</span></button><button class="tb" id="tQ"><u></u><span>대시</span></button><button class="tb rdy" id="tF"><u></u><span>가드</span></button><button class="tb" id="tE"><u></u><span>스킬</span></button><button class="tb" id="tR"><u></u><span>필살기</span></button></div>
+    <button class="tb rdy" id="tA"><span>평타</span></button><button class="tb" id="tL"><span>고정</span></button><button class="tb" id="tJ"><span>점프</span></button><button class="tb" id="tQ"><u></u><span>대시</span></button><button class="tb rdy" id="tF"><u></u><span>가드</span></button><button class="tb sm" id="t1"><u></u><em></em></button><button class="tb sm" id="t2"><u></u><em></em></button><button class="tb sm" id="t3"><u></u><em></em></button><button class="tb sm" id="t4"><u></u><em></em></button><button class="tb sm" id="tS"><u></u><em></em></button><button class="tb" id="tG"><u></u><span>각성</span></button></div>
 </div>
 <div class="dlg" id="menu" hidden><div><h2>잠깐 멈춤</h2><label>시점 감도<input type="range" id="sens" min="20" max="300" value="100"></label><label>소리<input type="range" id="vol" min="0" max="100" value="60"></label><button id="mGo">계속하기</button><button id="mHome">캐릭터 고르기</button></div></div>
 <div class="dlg" id="end" hidden><div><h2 id="endT"></h2><div id="rank"></div><button id="again">한 판 더</button><button id="home">캐릭터 고르기</button></div></div>
@@ -103,6 +106,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <script src="chars.js"></script>
 <script src="world.js"></script>
 <script src="kits.js"></script>
+<script src="kits2.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
