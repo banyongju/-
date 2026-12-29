@@ -4894,17 +4894,33 @@ function wngStep(b,dt){
   b.wnCd=(b.wnCd||0)-dt;
   if(b.wnCd<=0&&!(b.stun>0)&&!b.wnUlt){for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;
     if(d<b.r+o.r+70){b.wnCd=3;wnSay(b);const prev=curAtk;curAtk=b;hurt(o,b.wnBig>0?12:8);curAtk=prev;o.vx+=dx/d*520;o.vy+=dy/d*520;o.kbT=.5;o.kbWb=o.wb||0;
-      wnFx.push({type:'flex',x:b.x,y:b.y,t:0,life:.45,R:b.r+80});shk=Math.max(shk,.3);sfx('hit');break;}}}
+      wnFx.push({type:'flex',x:b.x,y:b.y,t:0,life:.45,R:b.r+80});wnFx.push({type:'arms',o:b,t:0,life:.7});shk=Math.max(shk,.3);sfx('hit');break;}}}
   // 필살기: 방이 어두워지고 → 적 앞에 순간이동 "왔는가." → 근육으로 짓누름
   if(b.wnUlt){const U=b.wnUlt;U.t+=dt;b.vx*=.9;b.vy*=.9;
     if(U.t>=1&&!U.tp){U.tp=1;let T=null,m=1e9;for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<m){m=d;T=o;}}
       if(T){const a=Math.random()*6.283;b.x=T.x+Math.cos(a)*(T.r+b.r+2);b.y=T.y+Math.sin(a)*(T.r+b.r+2);b.vx=b.vy=0;U.T=T;}b.wnSaid=0;wnSay(b);}
-    if(U.t>=1.5&&!U.hit){U.hit=1;const T=U.T;scrFlash=Math.max(scrFlash,.5);shk=Math.max(shk,.9);sfx('ult');wnFx.push({type:'flex',x:b.x,y:b.y,t:0,life:.6,R:b.r+150});
+    if(U.t>=1.5&&!U.hit){U.hit=1;const T=U.T;scrFlash=Math.max(scrFlash,.5);shk=Math.max(shk,.9);sfx('ult');wnFx.push({type:'flex',x:b.x,y:b.y,t:0,life:.6,R:b.r+150});wnFx.push({type:'arms',o:b,t:0,life:.9,big:1.3});
       for(const o of balls){if(!o.alive||o.team===b.team)continue;const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;if(o===T||d<b.r+o.r+90){const prev=curAtk;curAtk=b;hurt(o,o===T?25:10);curAtk=prev;o.stun=Math.max(o.stun||0,o===T?1:.4);o.vx+=dx/d*300;o.vy+=dy/d*300;burst(o.x,o.y,'#c8c0ff',18,300);}}}
     if(U.t>=2.1){b.wnUlt=null;const a=Math.random()*6.283;b.vx=Math.cos(a)*235;b.vy=Math.sin(a)*235;}}
 }
 function wngGlobalStep(dt){for(const f of wnFx)f.t+=dt;wnFx=wnFx.filter(f=>f.t<f.life);}
+function wnDrawArm(s){ // 알통 자랑하는 팔 (오른쪽 기준, s=크기)
+  const skin='#e6b48a',shade='#b97d55',hi='rgba(255,235,210,.8)';ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.fillStyle=skin;ctx.strokeStyle='#5a3420';ctx.lineWidth=1.6;
+  // 어깨~위팔(알통)
+  ctx.beginPath();ctx.moveTo(0,-s*.18);ctx.bezierCurveTo(s*.35,-s*.55,s*.95,-s*.55,s*1.1,-s*.05);ctx.lineTo(s*1.05,s*.2);ctx.bezierCurveTo(s*.7,s*.3,s*.3,s*.28,0,s*.22);ctx.closePath();ctx.fill();ctx.stroke();
+  // 아래팔(위로 접힘)
+  ctx.beginPath();ctx.moveTo(s*.85,-s*.05);ctx.bezierCurveTo(s*.8,-s*.6,s*.9,-s*.95,s*1.05,-s*1.15);ctx.lineTo(s*1.35,-s*1.05);ctx.bezierCurveTo(s*1.3,-s*.7,s*1.3,-s*.3,s*1.12,s*.12);ctx.closePath();ctx.fill();ctx.stroke();
+  // 주먹
+  ctx.beginPath();ctx.ellipse(s*1.2,-s*1.22,s*.22,s*.18,-.3,0,6.283);ctx.fill();ctx.stroke();
+  // 알통 하이라이트/그림자
+  ctx.fillStyle=hi;ctx.beginPath();ctx.ellipse(s*.6,-s*.3,s*.2,s*.08,-.2,0,6.283);ctx.fill();
+  ctx.strokeStyle=shade;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(s*.35,s*.12);ctx.quadraticCurveTo(s*.6,s*.02,s*.85,s*.1);ctx.stroke();}
 function drawWngFx(){
+  for(const f of wnFx){if(f.type!=='arms'||!f.o||!f.o.alive)continue;const o=f.o,u=f.t/f.life,pop=u<.2?u/.2:u>.75?Math.max(0,(1-u)/.25):1,bulge=1+.12*Math.sin(f.t*30)*(u<.6?1:0);
+    const sz=o.r*1.05*(f.big||1)*pop*bulge;if(sz<1)continue;
+    for(const sd of [1,-1]){ctx.save();ctx.translate(o.x+sd*o.r*.75,o.y+o.r*.1);ctx.scale(sd,1);ctx.rotate(-.15);wnDrawArm(sz);ctx.restore();}
+    if(u<.5){ctx.save();ctx.strokeStyle='rgba(255,255,255,'+(1-u*2)+')';ctx.lineWidth=2;for(const sd of [1,-1])for(let k=0;k<3;k++){const ax=o.x+sd*(o.r+sz*1.3),ay=o.y-sz*1.25,a=-Math.PI/2+sd*(.3+k*.35);ctx.beginPath();ctx.moveTo(ax+Math.cos(a)*sz*.35,ay+Math.sin(a)*sz*.35);ctx.lineTo(ax+Math.cos(a)*sz*.6,ay+Math.sin(a)*sz*.6);ctx.stroke();}ctx.restore();}}
   for(const b of balls){if(!b.alive||b.skill!=='wng')continue;
     if(b.wnUlt&&b.wnUlt.t<2){const U=b.wnUlt,a=Math.min(1,U.t/.4)*(U.t>1.6?Math.max(0,(2-U.t)/.4):1);ctx.save();
       const g=ctx.createRadialGradient(b.x,b.y,b.r*1.2,b.x,b.y,Math.hypot(W,H)*.6);g.addColorStop(0,'rgba(20,14,60,0)');g.addColorStop(.25,'rgba(20,14,60,'+(.55*a)+')');g.addColorStop(1,'rgba(8,6,30,'+(.85*a)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
