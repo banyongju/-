@@ -5507,8 +5507,10 @@ function ctlStep(dt){if(!ctrlMode)return;
     if(I.jN!==b.ctlJ){b.ctlJ=I.jN;if(ready&&!ultR&&!b.show)ctlFire(b);}
     if(I.kN!==b.ctlK){b.ctlK=I.kN;if(ready&&ultR&&!b.show)ctlFire(b);}}}
 function ctlFire(b){b.ctlFire=true;b.ctlReady=false;b.g=0;try{useSkill(b);}finally{b.ctlFire=false;}}
-function ctlSteer(b,dt){if(b.show||b.stun>0)return;const I=ctlIn[b.ctl];if(!I)return;const sp=Math.hypot(b.vx,b.vy),S=320;
-  if(sp>560)return;
+function ctlSteer(b,dt){if(b.stun>0)return;const I=ctlIn[b.ctl];if(!I)return;const sp=Math.hypot(b.vx,b.vy),S=320;
+  const dashShow=b.show&&b.show.kind==='moing'&&!b.show.hit;if(b.show&&!dashShow)return;
+  // 돌진 중: 속도는 그대로, 방향만 입력 쪽으로 살짝 꺾음
+  if(sp>560||dashShow){if((I.x||I.y)&&sp>1){const a=Math.atan2(b.vy,b.vx),t=Math.atan2(I.y,I.x);let d=Math.atan2(Math.sin(t-a),Math.cos(t-a));const mx=2.6*dt;d=Math.max(-mx,Math.min(mx,d));const na=a+d;b.vx=Math.cos(na)*sp;b.vy=Math.sin(na)*sp;}return;}
   if(I.x||I.y){const k=Math.min(1,dt*10);b.vx+=(I.x*S-b.vx)*k;b.vy+=(I.y*S-b.vy)*k;}
   else{const f=Math.pow(.004,dt);b.vx*=f;b.vy*=f;}}
 function drawCtlHud(){if(!ctrlMode||mode!=='fight')return;for(const b of balls){if(!b.ctl||!b.alive)continue;const ready=b.ctlReady||b.g>=1;if(!ready)continue;const ult=ultPctOf(b)>=99.5;
