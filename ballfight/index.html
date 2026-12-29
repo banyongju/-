@@ -164,7 +164,7 @@ button:active{transform:scale(.96)}
   <div id="netRoom" style="display:none"><div style="font-size:13px;color:#888">방 코드</div><div id="netCodeShow" style="font-size:34px;font-weight:800;letter-spacing:6px;margin:4px 0 8px"></div></div>
   <div id="netCtlInfo" style="font-size:13px;color:#2e86e4;font-weight:700"></div>
   <div id="netStatus" style="font-size:14px;margin:10px 0;min-height:20px;color:#555"></div>
-  <div style="font-size:11px;color:#aaa;margin-bottom:6px">버전 12/29 22:40</div>
+  <div style="font-size:11px;color:#aaa;margin-bottom:6px">버전 12/29 23:10</div>
   <button id="netClose" class="ghost">닫기</button> <button id="netLeave" class="ghost" style="display:none">방 나가기</button>
  </div>
 </div>
@@ -180,6 +180,13 @@ body.netMode #o0 .opt.on::after{content:'1P 선택';background:#4aa3ff}
 body.netMode #o1 .opt.on::after{content:'2P 선택';background:#ff6a4a}
 body.netMode.netRole-host #o1,body.netMode.netRole-guest #o0,body.netMode.netRole-host #hidPanel1,body.netMode.netRole-guest #hidPanel0{pointer-events:none;opacity:.75}
 body.netMode #hidPanel0 .opt.on{animation:netGlow1 .8s ease-in-out infinite alternate}body.netMode #hidPanel1 .opt.on{animation:netGlow2 .8s ease-in-out infinite alternate}
+#netModal>div,#ctlModal>div,#hidModal>div{background:#fff!important;color:#222!important;color-scheme:light}
+#netModal>div *,#ctlModal>div *,#hidModal>div h3{color:inherit}
+#netModal input,#ctlModal input{background:#fff!important;color:#222!important;border:1.5px solid #ccc!important}
+#netModal button,#ctlModal button,#hidModal button{background:#222;color:#fff!important;border:0}
+#netModal button.ghost,#ctlModal button.ghost,#hidModal button.ghost{background:#fff!important;color:#222!important;border:1.5px solid #ccc!important}
+#ctlOnline{background:#2e86e4!important}
+#netVote{background:var(--card,#fff)!important;color:var(--fg,#222)}
 #netVote{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:260;gap:8px;background:rgba(255,255,255,.95);padding:8px 10px;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.2)}
 #netVote button.voted{background:#2e86e4;color:#fff}
 </style>
