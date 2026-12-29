@@ -11229,8 +11229,13 @@ function draw(){
   if(!started){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='700 24px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('화면을 터치하면 시작',W/2,H/2);}
 }
 let last=performance.now();
+// 저사양(모바일) 자동 감지: 프레임이 계속 느리면 그림자 효과 끄고 파티클 수 제한
+window.__lowFx=false;var __fEma=16,__slowT=0;
+(function(){try{const P=CanvasRenderingContext2D.prototype,D=Object.getOwnPropertyDescriptor(P,'shadowBlur');if(D&&D.set){Object.defineProperty(P,'shadowBlur',{configurable:true,get(){return D.get.call(this);},set(v){D.set.call(this,window.__lowFx?0:v);}});}}catch(e){}})();
 function loop(now){
-  const dt=Math.min(.033,(now-last)/1000)*speed;last=now;
+  const raw=now-last;__fEma+=(Math.min(raw,100)-__fEma)*.05;if(started&&!window.__lowFx){if(__fEma>24)__slowT+=raw;else __slowT=Math.max(0,__slowT-raw);if(__slowT>1500)window.__lowFx=true;}
+  if(window.__lowFx){if(parts.length>220)parts.splice(0,parts.length-220);if(fl.length>60)fl.splice(0,fl.length-60);if(typeof evSplats!=='undefined'&&evSplats.length>200)evSplats.splice(0,evSplats.length-200);if(typeof evBlood!=='undefined'&&evBlood.length>150)evBlood.splice(0,evBlood.length-150);}
+  const dt=Math.min(window.__lowFx?.05:.033,(now-last)/1000)*speed;last=now;
   if(started){step(dt/2);step(dt/2);}draw();requestAnimationFrame(loop);
 }
 showSelect();requestAnimationFrame(loop);
