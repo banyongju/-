@@ -5205,13 +5205,15 @@ function evoltoStep(b,dt){
     if(b.evPoopBurst){const P=b.evPoopBurst;P.t-=dt;if(P.t<=0&&P.n>0){P.n--;P.t=.16;const sp=Math.hypot(b.vx,b.vy),ux=sp>1?b.vx/sp:0,uy=sp>1?b.vy/sp:1;
         evPoops.push({x:b.x-ux*(b.r+6)+(Math.random()-.5)*10,y:b.y-uy*(b.r+6)+(Math.random()-.5)*10,t:0,fuse:10+Math.random()*10,team:b.team,src:b,s:.8+Math.random()*.4});evPoopSnd();b.vx*=.6;b.vy*=.6;}
       if(P.n<=0)b.evPoopBurst=null;}
-    if(b.evPoopBeam){const B=b.evPoopBeam;B.t+=dt;b.vx*=Math.pow(.05,dt);b.vy*=Math.pow(.05,dt);
+    if(b.evPoopBeam){const B=b.evPoopBeam;B.t+=dt;if(B.t<=.2){b.vx*=Math.pow(.05,dt);b.vy*=Math.pow(.05,dt);}
       const NT=evNearest(b);const bx=b.x,by=b.y+b.r*.95;if(NT&&B.t<.25)B.a=Math.atan2(NT.y-by,NT.x-bx);
       const ca=Math.cos(B.a),sa=Math.sin(B.a),sx=bx+ca*12,sy=by+sa*12,L=Math.hypot(W,H);
       if(B.t>.2){B.tick-=dt;
         if(Math.random()<dt*70){const sp=380+Math.random()*420,d=Math.random()*Math.min(L,600),j=(Math.random()-.5)*1.6;evCorn.push({x:sx+ca*d,y:sy+sa*d,vx:Math.cos(B.a+j)*sp*.5-sa*(Math.random()-.5)*300,vy:Math.sin(B.a+j)*sp*.5+ca*(Math.random()-.5)*300,z:4,vz:150+Math.random()*200,rot:Math.random()*6,vr:(Math.random()-.5)*20,t:0,brown:Math.random()<.35});}
         if(B.tick<=0){B.tick=.1;for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const rx=o.x-sx,ry=o.y-sy,along=rx*ca+ry*sa,perp=Math.abs(-rx*sa+ry*ca);if(along>-o.r&&perp<o.r+16){const prev=curAtk;curAtk=b;hurt(o,3);curAtk=prev;o.vx+=ca*60;o.vy+=sa*60;}}}}
-      b.vx-=ca*30*dt*60;b.vy-=sa*30*dt*60;
+      if(B.t>.2){if(!B.launched){B.launched=1;shk=Math.max(shk,.35);burst(sx,sy,'#7a4a22',20,380);}
+        const tv=950;b.vx+=(-ca*tv-b.vx)*Math.min(1,dt*10);b.vy+=(-sa*tv-b.vy)*Math.min(1,dt*10);
+        if(Math.random()<dt*40)parts.push({x:sx,y:sy,vx:ca*200+(Math.random()-.5)*120,vy:sa*200+(Math.random()-.5)*120,life:.4,col:Math.random()<.5?'#ffb340':'#6b3d14'});}
       if(B.t>=1.2)b.evPoopBeam=null;}
     // 헤이방껴처럼 움직일 때마다 뿌직: 똥이 바닥에 남아 있다가 10~20초 뒤 폭발
     if(b.evPx===undefined){b.evPx=b.x;b.evPy=b.y;}b.evPd=(b.evPd||0)+Math.min(60,Math.hypot(b.x-b.evPx,b.y-b.evPy));b.evPx=b.x;b.evPy=b.y;
