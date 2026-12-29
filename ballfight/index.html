@@ -2109,7 +2109,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
         }else{
           hold=true;b.vx=0;b.vy=0;
           if(bt>=kb.nextTick){
-            const frac=Math.min(1,bt/7),amt=1+frac*3;
+            const frac=Math.min(1,bt/7),amt=1+frac*3;if(!kb.reset){kb.reset=1;b.mgBed=0;}b.mgBed=Math.min(30,(b.mgBed||0)+1);
             const h0=ally.hp;ally.hp=Math.max(0,ally.hp-amt);const got=h0-ally.hp;
             if(got>0){b.hp=Math.min(300,b.hp+got);fl.push({x:b.x,y:b.y-b.r-10,life:.5,t:'+'+Math.ceil(got),col:'#4ade80'});}
             burst((b.x+ally.x)/2,(b.y+ally.y)/2,'#ff7aa8',6,120);
@@ -2129,15 +2129,16 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
         for(const o of balls){if(o===b||(o.team===b.team&&!(o.ally&&o.own===b))||!o.alive||air(o))continue;if(Math.hypot(o.x-b.x,o.y-b.y)<=b.r+o.r+2){km.target=o;km.hit=true;km.ht=performance.now();km.tk=0;break;}}
         const T=km.target;
         if(!T){b.show=null;}
-        else if(km.hit){b.vx=0;b.vy=0;}
+        else if(km.hit){b.vx=0;b.vy=0;km.mul=1+Math.min(1.5,(km.fly||0)/450);if(km.mul>1.4)burst(b.x,b.y,'#ff7aa8',Math.round(km.mul*8),260);}
         else if(!km.go){km.go=true;let d=Math.hypot(b.vx,b.vy);if(d<1){const a0=Math.random()*6.283;b.vx=Math.cos(a0);b.vy=Math.sin(a0);d=1;}b.vx=b.vx/d*(b.power>0?950:760);b.vy=b.vy/d*(b.power>0?950:760);}
+        if(km.go&&!km.hit)km.fly=(km.fly||0)+Math.hypot(b.vx,b.vy)*dt;
       }else{
         const T=km.target,t=(performance.now()-km.ht)/1000;
         b.vx=0;b.vy=0;
         if(T&&T.alive){
           const dx=b.x-T.x,dy=b.y-T.y,d=Math.hypot(dx,dy)||1,gap=b.r+T.r-2;
           b.x=T.x+dx/d*gap;b.y=T.y+dy/d*gap;
-          while(km.tk<4&&t>=(km.tk+1)*.25){km.tk++;drainHit(b,T);}
+          while(km.tk<4&&t>=(km.tk+1)*.25){km.tk++;drainHit(b,T,(km.mul||1)*(1+(b.mgBed||0)*.04));}
         }
         if(t>=1.0||!T||!T.alive){b.show=null;const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;}
       }
@@ -8988,8 +8989,8 @@ function drawCukuFx(){
   }
 }
 function mg(x){return !!(x.show&&x.show.kind==='moing')}
-function drainHit(b,T){
-  const h0=T.hp;hurt(T,6);const got=Math.max(0,h0-T.hp);
+function drainHit(b,T,m){m=m||1;
+  const h0=T.hp;hurt(T,6*m);const got=Math.max(0,h0-T.hp)*m;
   if(got>0){b.hp=Math.min(300,b.hp+got);fl.push({x:b.x,y:b.y-b.r,life:.6,t:'+'+Math.ceil(got),col:'#4ade80'});}
   burst(T.x,T.y,'#ff7aa8',8,160);
   impactRing(T.x,T.y,'#ff7aa8',T.r*.3,T.r*1.4,.22); // 체력 흡수가 눈에 더 잘 띄도록(전체 비주얼 업데이트: 캐릭터별 리워크)
