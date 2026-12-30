@@ -11,7 +11,9 @@ const cam=new T.PerspectiveCamera(65,1,.3,600);
 scene.add(new T.HemisphereLight('#fff1e0','#a39c98',2.15));
 const sun=new T.DirectionalLight('#ffe0b8',1.9);sun.castShadow=true;sun.shadow.mapSize.set(TOUCH?1024:2048,TOUCH?1024:2048);
 Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:10,far:220});sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;scene.add(sun,sun.target);
-function resize(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?78:65;cam.updateProjectionMatrix();}
+// 폰은 항상 가로: 세로로 들고 있으면 #stage를 90도 돌리고 좌표도 같이 돌림
+let VW=innerWidth,VH=innerHeight,ROT=false;const PX=e=>ROT?e.clientY:e.clientX,PY=e=>ROT?innerWidth-e.clientX:e.clientY;
+function resize(){ROT=TOUCH&&innerHeight>innerWidth;VW=ROT?innerHeight:innerWidth;VH=ROT?innerWidth:innerHeight;const R=document.documentElement;R.classList.toggle('rot',ROT);R.classList.toggle('pt',VW<=760&&VW<VH);R.classList.toggle('nw',VW<=900);R.classList.toggle('sh',VH<=480);R.classList.toggle('xs',VH<=350);R.style.setProperty('--vw',VW/100+'px');R.style.setProperty('--vh',VH/100+'px');const w=VW,h=VH;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?78:65;cam.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 
 // ---- 맵: 상자를 모아 한 번에 그림 (윗면은 블록 돌기) ----
