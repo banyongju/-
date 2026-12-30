@@ -1993,7 +1993,8 @@ function hurt(b,d){
   if(b.skill==='gakuya'&&b.gkEvoT>0&&!window.__dyP)return;
   if(b.skill==='gakuya'&&!b.dummy&&!b.gkFinal&&b.alive&&b.hp-d*(GK_MAGIC.has(typeof curAtk!=='undefined'&&curAtk?curAtk.skill:'')?.3:1)<=0){gkEvolve(b);return;}
   if(b.skill==='gakuya'&&typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&GK_MAGIC.has(curAtk.skill)){d*=.3;if(Math.random()<.5)burst(b.x,b.y,'#b9a8d8',5,140);}
-  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='naeng')d*=b.skill==='ramen'?2.4:1.5; // 냉면의 악마 데미지 50% 증가
+  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='naeng')d*=b.skill==='fire'?.85:1.5;
+  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='fire'&&b.skill==='naeng')d*=1.25; // 예저리 불꽃은 냉면을 녹임 // 냉면의 악마 데미지 50% 증가
   if(b.evInvT>0&&!duoU)return;
   if(b.wnBig>0)d*=.5; // 왔는가 근육 펌핑 중
   if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='wng'){d*=.75;if(curAtk.wnAwake)d*=1.2;else if(curAtk.wnS&&!curAtk.wnS.cnt&&b.team!==curAtk.team){curAtk.wnS.cnt=1;curAtk.wnHits=(curAtk.wnHits||0)+1;}}
