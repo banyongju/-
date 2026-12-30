@@ -1974,15 +1974,15 @@ function hurt(b,d){
   if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='omae')d*=.75*(1+Math.min(15,curAtk.omRice||0)*.01);
   if(b.skill==='flower'&&!b.dummy)d*=2.75; // 플라워리: 체력 999 대신 받는 피해 2.75배
   if(b.omegaSeq&&b.alive)d=Math.min(d,1); // 오메가 각성 중에는 어떤 공격이든 피해 1
-  if(b.rgShieldT>0&&!b.dummy){b.rgAbsorb=(b.rgAbsorb||0)+d;b.rgBlockFx=.18;burst(b.x,b.y,'#fff3d6',6,160);return;} // 라면가이더 라면실드: 모든 공격 막고 막은 만큼 반격 게이지
-  if(b.skill==='ramen'){if(b.rgHenshinT>0||(b.rgKick&&b.rgKick.phase==='rise'))return;d*=.85;} // 라면가이더 강화 장갑
+  if(b.rgShieldT>0&&!b.dummy&&!window.__dyP){b.rgAbsorb=(b.rgAbsorb||0)+d;b.rgBlockFx=.18;burst(b.x,b.y,'#fff3d6',6,160);return;} // 라면가이더 라면실드: 모든 공격 막고 막은 만큼 반격 게이지
+  if(b.skill==='ramen'){if(!window.__dyP&&(b.rgHenshinT>0||(b.rgKick&&b.rgKick.phase==='rise')))return;d*=.85;} // 라면가이더 강화 장갑
   if(b.skill==='ramen'&&(b.nmChill>0||b.nmFrozenT>0))d*=1.3; // 라면가이더 약점: 찬물(냉기)에 닿으면 면이 불어 약해짐
   if(b.kayPet&&b.mega)d*=.4; // 메가 각성: 받는 대미지 0.4배
   if(b.kfieldBuff)d*=.8; // 케이 장판 버프: 받는 대미지 0.8배
   if(b.slapVulnT>0)d*=1.5;
-  const DUO=fevDuo(),duoU=DUO&&(b.skill==='fart'||b.skill==='evolto'||(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&(curAtk.skill==='fart'||curAtk.skill==='evolto')));
+  const DUO=fevDuo(),duoU=!!window.__dyP||DUO&&(b.skill==='fart'||b.skill==='evolto'||(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&(curAtk.skill==='fart'||curAtk.skill==='evolto')));
   if(b.skill==='doyun'&&b.dyInv>0)return;
-  if(b.skill==='gakuya'&&b.gkEvoT>0)return;
+  if(b.skill==='gakuya'&&b.gkEvoT>0&&!window.__dyP)return;
   if(b.skill==='gakuya'&&!b.dummy&&!b.gkFinal&&b.alive&&b.hp-d*(GK_MAGIC.has(typeof curAtk!=='undefined'&&curAtk?curAtk.skill:'')?.3:1)<=0){gkEvolve(b);return;}
   if(b.skill==='gakuya'&&typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&GK_MAGIC.has(curAtk.skill)){d*=.3;if(Math.random()<.5)burst(b.x,b.y,'#b9a8d8',5,140);}
   if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='naeng')d*=1.5; // 냉면의 악마 데미지 50% 증가
@@ -1993,8 +1993,8 @@ function hurt(b,d){
   if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b){if(curAtk.evWeakT>0)d*=.8;if(curAtk.skill==='evolto')d*=1+.06*(curAtk.evPow||0);}
   if(b.nmFrozenT>0)d*=1.15; // 냉면의 악마: 얼어붙은 적은 받는 피해 1.15배 // 찰싹용주 따귀 맞은 적: 받는 피해 1.5배
   if(b.hardenT>0)d*=.6; // 동덕이(아노리스): 집게 연타 직후 잠깐 굳기(battle armor 모티브) - 받는 대미지 0.6배
-  if(isApo(b))return;
-  if(b.bossTransformT>0)return; // 보스레이드 송규호: 1→2페이즈 전환 연출 중엔 짧게 무적
+  if(isApo(b)&&!window.__dyP)return;
+  if(b.bossTransformT>0&&!window.__dyP)return; // 보스레이드 송규호: 1→2페이즈 전환 연출 중엔 짧게 무적
   if(!b.dummy&&b.skill==='bia'&&!b.apo&&!b.apoDone&&b.hp-d<=1){b.hp=1;startBiaApo(b);return;}
   const fpPierce=(typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='fart'&&curAtk!==b)||duoU; // 헤이방껴 방귀는 무적 무시
   if(air(b)&&!fpPierce){if(!b.ivc||performance.now()-b.ivc>400){b.ivc=performance.now();fl.push({x:b.x,y:b.y-b.r,life:.6,t:'무적',col:'#9fe3ff'});}return;}
@@ -5519,8 +5519,26 @@ function dyBeamHit(b,x0,y0,a0,L0,w,dmg,used){let n=0;const hitNow=new Set();for(
 function dySegHit(b,x,y,a,L,w,dmg,used,hitNow){const ca=Math.cos(a),sa=Math.sin(a);let n=0;
   for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;if(used&&used.has(o))continue;if(hitNow.has(o))continue;const rx=o.x-x,ry=o.y-y,al=rx*ca+ry*sa,pp=Math.abs(-rx*sa+ry*ca);
     if(al>-o.r&&al<L&&pp<o.r+w){const prev=curAtk;curAtk=b;hurt(o,dmg);curAtk=prev;burst(o.x,o.y,'#ff3030',4,140);if(used)used.add(o);hitNow.add(o);n++;}}return n;}
+function dyUltSnd(k){try{if(typeof AC==='undefined'||!AC)return;AC.resume&&AC.resume();const t=AC.currentTime;
+  const comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=6;const master=AC.createGain();master.gain.value=.9;master.connect(comp);comp.connect(AC.destination);
+  const noise=len=>{const n=AC.createBufferSource(),bf=AC.createBuffer(1,Math.floor(AC.sampleRate*len),AC.sampleRate),d=bf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=bf;return n;};
+  if(k==='charge'){ // 기 모으는 상승음
+    const o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o2.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(620,t+1.2);o2.frequency.setValueAtTime(72,t);o2.frequency.exponentialRampToValueAtTime(940,t+1.2);
+    f.type='lowpass';f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(5000,t+1.2);f.Q.value=8;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+1.1);g.gain.exponentialRampToValueAtTime(.0001,t+1.25);
+    o.connect(f);o2.connect(f);f.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+1.3);o2.stop(t+1.3);
+    const n=noise(1.2),nf=AC.createBiquadFilter(),ng=AC.createGain();nf.type='bandpass';nf.frequency.setValueAtTime(400,t);nf.frequency.exponentialRampToValueAtTime(6000,t+1.2);ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.25,t+1.15);ng.gain.exponentialRampToValueAtTime(.0001,t+1.2);n.connect(nf);nf.connect(ng);ng.connect(master);n.start(t);return;}
+  // 발사: 첫 폭음 + 3초간 압도적인 광선 굉음
+  const D=3.1,end=t+D;
+  const cr=noise(.5),cf=AC.createBiquadFilter(),cg=AC.createGain();cf.type='lowpass';cf.frequency.value=2500;cg.gain.setValueAtTime(1,t);cg.gain.exponentialRampToValueAtTime(.0001,t+.5);cr.connect(cf);cf.connect(cg);cg.connect(master);cr.start(t);
+  const sub=AC.createOscillator(),sg=AC.createGain();sub.type='sine';sub.frequency.setValueAtTime(90,t);sub.frequency.exponentialRampToValueAtTime(42,t+.4);sg.gain.setValueAtTime(.9,t);sg.gain.setValueAtTime(.7,end-.6);sg.gain.exponentialRampToValueAtTime(.0001,end);sub.connect(sg);sg.connect(master);sub.start(t);sub.stop(end);
+  const bf=AC.createBiquadFilter();bf.type='lowpass';bf.frequency.setValueAtTime(3200,t);bf.frequency.exponentialRampToValueAtTime(1400,end);bf.Q.value=2;const bg=AC.createGain();bg.gain.setValueAtTime(.0001,t);bg.gain.exponentialRampToValueAtTime(.32,t+.08);bg.gain.setValueAtTime(.3,end-.6);bg.gain.exponentialRampToValueAtTime(.0001,end);
+  const trem=AC.createOscillator(),tg=AC.createGain();trem.frequency.value=18;tg.gain.value=.08;trem.connect(tg);tg.connect(bg.gain);trem.start(t);trem.stop(end);
+  for(const f0 of [110,110.8,164.8,220.6]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f0*1.5,t);o.frequency.exponentialRampToValueAtTime(f0,t+.25);o.connect(bf);o.start(t);o.stop(end);}
+  bf.connect(bg);bg.connect(master);
+  const n=noise(D),nf=AC.createBiquadFilter(),ng=AC.createGain();nf.type='bandpass';nf.frequency.value=900;nf.Q.value=.6;ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.45,t+.05);ng.gain.setValueAtTime(.38,end-.6);ng.gain.exponentialRampToValueAtTime(.0001,end);n.connect(nf);nf.connect(ng);ng.connect(master);n.start(t);
+  const hiss=noise(D),hf=AC.createBiquadFilter(),hg=AC.createGain();hf.type='highpass';hf.frequency.value=5000;hg.gain.setValueAtTime(.12,t);hg.gain.exponentialRampToValueAtTime(.0001,end);hiss.connect(hf);hf.connect(hg);hg.connect(master);hiss.start(t);}catch(e){}}
 function doyunSkill(b){if(b.dyBeam||b.dyUlt){b.g=.9;return;}b.cnt=(b.cnt||0)+1;const T=nearest(b);if(!T){b.g=.9;return;}
-  if(b.cnt%3===0){b.dyUlt={k:'rude',t:0,acc:0,sx:b.x,sy:b.y,hit:new Set()};b.dyInv=6.2;return;}
+  if(b.cnt%3===0){b.dyUlt={k:'rude',t:0,acc:0,sx:b.x,sy:b.y,hit:new Set()};b.dyInv=7;return;}
   const a0=Math.atan2(T.y-b.y,T.x-b.x);b.dyBeam={t:0,a0,dir:Math.random()<.5?1:-1,acc:0};dySnd('sweep');}
 function doyunStep(b,dt){if(!b.alive)return;const T=nearest(b);if(b.dyInv>0)b.dyInv-=dt;
   // 평상시: 3초마다 짧은 눈 레이저
@@ -5533,15 +5551,17 @@ function doyunStep(b,dt){if(!b.alive)return;const T=nearest(b);if(b.dyInv>0)b.dy
     if(B.t>=1.5)b.dyBeam=null;}
   // 필살기
   if(b.dyUlt){const U=b.dyUlt;U.t+=dt;U.acc+=dt;b.dyInv=Math.max(b.dyInv||0,.1);
-    // 0~0.4초: 맵 맨 오른쪽으로 이동
+    // 필살기 끝날 때까지 상대 전원 스턴
+    for(const o of balls){if(!o.alive||o.team===b.team)continue;o.stun=Math.max(o.stun||0,.12);o.vx*=.2;o.vy*=.2;}
     const tx=W-b.r-4,ty=H/2;
     if(U.t<.4){const k=U.t/.4,e=k*k*(3-2*k);b.x=U.sx+(tx-U.sx)*e;b.y=U.sy+(ty-U.sy)*e;b.vx=b.vy=0;}
     else{b.x=tx;b.y=ty;b.vx=b.vy=0;}
-    // 1.4~4.4초: 광선 (0.1초마다 지속 피해)
-    if(U.t>=1.4&&U.t<4.4){if(!U.fired){U.fired=true;shk=Math.max(shk,1.2);}shk=Math.max(shk,.35);
-      if(U.acc>=.1){U.acc=0;for(const o of balls){if(!o.alive||o.team===b.team)continue;if(dyInRude(b,o.x,o.y,o.r)){const prev=curAtk;curAtk=b;hurt(o,3);curAtk=prev;U.hit.add(o);}}}}
-    if(U.t>=2.6&&U.t<5.9){fl=fl.filter(f=>!(typeof f.t==='string'&&/^-/.test(f.t)));parts=parts.filter(p=>p.col==='#000'||p.col==='#000000');}
-    if(U.t>=5.9)b.dyUlt=null;}}
+    if(U.t>=.4&&!U.sc){U.sc=1;dyUltSnd('charge');}
+    // 1.6~4.6초: 광선 (0.1초마다 지속 피해, 무적 무시)
+    if(U.t>=1.6&&U.t<4.6){if(!U.fired){U.fired=true;shk=Math.max(shk,1.4);dyUltSnd('fire');}shk=Math.max(shk,.45);
+      if(U.acc>=.1){U.acc=0;window.__dyP=true;try{for(const o of balls){if(!o.alive||o.team===b.team)continue;if(dyInRude(b,o.x,o.y,o.r)){const prev=curAtk;curAtk=b;hurt(o,3);curAtk=prev;U.hit.add(o);}}}finally{window.__dyP=false;}}}
+    if(U.t>=2.6&&U.t<6.7){fl=fl.filter(f=>!(typeof f.t==='string'&&/^-/.test(f.t)));parts=parts.filter(p=>p.col==='#000'||p.col==='#000000');}
+    if(U.t>=6.7)b.dyUlt=null;}}
 // 무례한 것, 죽어라 광선 모양: 도윤이(오른쪽 끝)에서 왼쪽으로 갈수록 넓어져서 맵 전체를 덮음
 function dyRudeHW(b,x){const px=b.x-b.r*.3;if(x>px)return 0;const u=Math.min(1,(px-x)/(px*.62));return (H/2+30)*Math.sqrt(u);}
 function dyInRude(b,x,y,r){return Math.abs(y-b.y)<dyRudeHW(b,x)+r*.6&&x<b.x;}
@@ -5563,28 +5583,43 @@ function drawDoyunFx(){const now=performance.now()/1000;
     if(b.dyBeam&&b.dyBeam.a!=null){const B=b.dyBeam;const w=B.t<.25?2:6;for(const [x,y] of eyes(B.a))dyDrawBeam(x,y,B.a,720,w,B.t<.25?.5:1);}
     if(b.dyUlt&&b.dyUlt.k==='rude'){const U=b.dyUlt,t=U.t;
       // 대사
-      if(t>=.4&&t<2.2){ctx.save();ctx.font='bold 17px sans-serif';ctx.textAlign='right';const tw=ctx.measureText('무례한 것, 죽어라.').width;const bx=b.x-b.r-14,by=b.y-b.r-22;
+      if(t>=.4&&t<2.4){ctx.save();ctx.font='bold 17px sans-serif';ctx.textAlign='right';const tw=ctx.measureText('무례한 것, 죽어라.').width;const bx=b.x-b.r-14,by=b.y-b.r-22;
         ctx.fillStyle='rgba(20,0,0,.82)';ctx.beginPath();ctx.roundRect?ctx.roundRect(bx-tw-12,by-18,tw+24,28,10):ctx.rect(bx-tw-12,by-18,tw+24,28);ctx.fill();ctx.fillStyle='#ff3a3a';ctx.fillText('무례한 것, 죽어라.',bx,by+1);ctx.restore();}
-      // 기 모으기
-      if(t>=.4&&t<1.4){const k=(t-.4)/1;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r+60*k);g.addColorStop(0,'rgba(255,80,80,.9)');g.addColorStop(1,'rgba(255,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r+60*k,0,6.283);ctx.fill();ctx.restore();}
-      // 광선 + 흑백 전환
-      if(t>=1.4&&t<4.4){const m=Math.max(0,Math.min(1,(t-2.4)/1));const pul=Math.sin(now*40)*6;
-        ctx.save();dyRudePath(b,26+pul);ctx.fillStyle='rgba(255,0,0,.35)';ctx.fill();dyRudePath(b,10+pul*.5);ctx.fillStyle='rgba(255,40,40,.85)';ctx.fill();
-        ctx.save();dyRudePath(b,-40);ctx.fillStyle='rgba(255,220,220,.9)';ctx.fill();ctx.restore();
-        for(let i=0;i<14;i++){const yy=b.y+(Math.random()-.5)*H*.9;ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.beginPath();const x0=Math.random()*b.x;ctx.moveTo(x0,yy);ctx.lineTo(x0-60-Math.random()*80,yy);ctx.stroke();}ctx.restore();
+      // 기 모으기: 두 눈에서 거대한 십자 안광이 빠르게 회전
+      if(t>=.4&&t<1.75){const k=Math.min(1,(t-.4)/1.1),fade=t>1.6?1-(t-1.6)/.15:1;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.max(0,fade);
+        for(const [ex,ey2] of eyes(0)){const rot=now*14+ex*.01;const L=24+k*150,L2=L*.45;
+          const g=ctx.createRadialGradient(ex,ey2,0,ex,ey2,18+k*40);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,90,90,.9)');g.addColorStop(1,'rgba(255,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ex,ey2,18+k*40,0,6.283);ctx.fill();
+          for(let i=0;i<8;i++){const a=rot+i*Math.PI/4,len=i%2?L2:L,wd=(i%2?2.5:5)+k*(i%2?2:5);ctx.fillStyle=i%2?'rgba(255,120,120,.8)':'rgba(255,235,235,.95)';
+            ctx.beginPath();ctx.moveTo(ex+Math.cos(a)*len,ey2+Math.sin(a)*len);ctx.lineTo(ex+Math.cos(a+Math.PI/2)*wd,ey2+Math.sin(a+Math.PI/2)*wd);ctx.lineTo(ex-Math.cos(a)*2,ey2-Math.sin(a)*2);ctx.lineTo(ex+Math.cos(a-Math.PI/2)*wd,ey2+Math.sin(a-Math.PI/2)*wd);ctx.closePath();ctx.fill();}}
+        for(let i=0;i<18;i++){const a=i*.349+now*3,r=(1-((now*1.7+i*.13)%1))*(140*k+30);ctx.fillStyle='rgba(255,80,80,.8)';ctx.fillRect(b.x+Math.cos(a)*r,b.y+Math.sin(a)*r,3,3);}
+        ctx.restore();}
+      // 광선
+      if(t>=1.6&&t<4.6){const m=Math.max(0,Math.min(1,(t-2.6)/1));const pul=Math.sin(now*46)*7,boot=Math.min(1,(t-1.6)/.15);
+        ctx.save();ctx.globalAlpha=boot;
+        ctx.globalCompositeOperation='lighter';dyRudePath(b,46+pul);ctx.fillStyle='rgba(255,0,0,.22)';ctx.fill();dyRudePath(b,22+pul*.6);ctx.fillStyle='rgba(255,30,30,.35)';ctx.fill();ctx.globalCompositeOperation='source-over';
+        const gr=ctx.createLinearGradient(0,b.y-H/2,0,b.y+H/2);gr.addColorStop(0,'#c00010');gr.addColorStop(.22,'#ff2020');gr.addColorStop(.4,'#ff8a8a');gr.addColorStop(.5,'#ffffff');gr.addColorStop(.6,'#ff8a8a');gr.addColorStop(.78,'#ff2020');gr.addColorStop(1,'#c00010');
+        dyRudePath(b,6);ctx.fillStyle=gr;ctx.fill();
+        ctx.globalCompositeOperation='lighter';
+        for(let i=0;i<40;i++){const lane=((i*.618)%1)-.5,yy=b.y+lane*H*.95,sp=900+((i*137)%500),x0=b.x-((now*sp+i*97)%(b.x+200));const hw=dyRudeHW(b,x0);if(Math.abs(yy-b.y)>hw)continue;
+          ctx.strokeStyle='rgba(255,255,255,'+(.25+.35*(1-Math.abs(lane)*2))+')';ctx.lineWidth=1.5+3*(1-Math.abs(lane)*2);ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(x0-80-((i*53)%120),yy);ctx.stroke();}
+        ctx.strokeStyle='rgba(255,230,230,.7)';ctx.lineWidth=2;dyRudePath(b,4+Math.random()*4);ctx.stroke();
+        const fg=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,120);fg.addColorStop(0,'rgba(255,255,255,1)');fg.addColorStop(.35,'rgba(255,140,140,.8)');fg.addColorStop(1,'rgba(255,0,0,0)');ctx.fillStyle=fg;ctx.beginPath();ctx.arc(b.x,b.y,120,0,6.283);ctx.fill();
+        ctx.fillStyle='rgba(255,240,240,.8)';ctx.fillRect(b.x-260,b.y-3,520,6);ctx.fillRect(b.x-2,b.y-90,4,180);
+        ctx.restore();
         if(m>0){ctx.save();ctx.globalAlpha=m;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
           dyRudePath(b,10);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#000';ctx.stroke();
+          for(let i=0;i<22;i++){const lane=((i*.618)%1)-.5,yy=b.y+lane*H*.9,x0=b.x-((now*1100+i*131)%(b.x+200));if(Math.abs(yy-b.y)>dyRudeHW(b,x0))continue;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(x0-90,yy);ctx.stroke();}
           ctx.lineWidth=8;ctx.strokeRect(4,4,W-8,H-8);
-          // 1P, 2P는 검은색 / 피격된 상대는 아지랑이처럼 녹아 사라짐
-          const dis=Math.max(0,Math.min(1,(t-3.4)/1));
+          const dis=Math.max(0,Math.min(1,(t-3.6)/1));
           for(const o of balls){if(!o.alive)continue;
             if(o.team!==b.team&&U.hit.has(o)){const sl=10;for(let i=0;i<sl;i++){const yy=o.y-o.r+i*(o.r*2/sl),hh=o.r*2/sl+1,wave=Math.sin(now*14+i*1.3)*(3+dis*26),rise=dis*dis*40*(1-i/sl+.3);
                 const half=Math.sqrt(Math.max(0,o.r*o.r-(yy+hh/2-o.y)**2));ctx.globalAlpha=m*(1-dis);ctx.fillStyle='#000';ctx.fillRect(o.x-half+wave,yy-rise,half*2,hh);}
               ctx.globalAlpha=m*(dis<1?.8:0);for(let i=0;i<Math.floor(dis*24);i++){const a=i*2.4+now;ctx.fillRect(o.x+Math.sin(a*1.7)*o.r*(1+dis),o.y-o.r-dis*60-((i*13+now*80)%70),2.5,2.5);}ctx.globalAlpha=m;}
             else{ctx.fillStyle='#000';ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,6.283);ctx.fill();}}
           ctx.restore();}}
-      // 화면 전체 1.5초 하얗게
-      if(t>=4.4&&t<5.9){ctx.save();ctx.globalAlpha=t>5.7?(5.9-t)/.2:1;ctx.fillStyle='#fff';ctx.fillRect(-50,-50,W+100,H+100);ctx.restore();}}
+      // 화면이 점점 하얗게 → 1.5초간 완전한 백색 → 천천히 원래대로
+      {let wa=0;if(t>=3.9&&t<4.9){const k=(t-3.9)/1;wa=k*k*(3-2*k);}else if(t>=4.9&&t<6.1)wa=1;else if(t>=6.1&&t<6.7){const k=(t-6.1)/.6;wa=1-k*k*(3-2*k);}
+        if(wa>0){ctx.save();ctx.globalAlpha=wa;ctx.fillStyle='#fff';ctx.fillRect(-50,-50,W+100,H+100);ctx.restore();}}}
     else if(!b.dyBeam&&!b.dyShort){ctx.save();ctx.fillStyle='rgba(255,40,40,'+(.5+.4*Math.sin(now*6))+')';for(const [x,y] of eyes(b.fac||0)){ctx.beginPath();ctx.arc(x,y,2.5,0,6.283);ctx.fill();}ctx.restore();}}
   for(const f of dyFx){if(f.type==='omni'&&f.o){const u=f.t/f.life;ctx.save();ctx.globalAlpha=1-u;ctx.strokeStyle='#ffdf6a';ctx.lineWidth=4;for(let i=0;i<12;i++){const a=i*.5236+u;ctx.beginPath();ctx.moveTo(f.o.x+Math.cos(a)*(f.o.r+6),f.o.y+Math.sin(a)*(f.o.r+6));ctx.lineTo(f.o.x+Math.cos(a)*(f.o.r+30+u*80),f.o.y+Math.sin(a)*(f.o.r+30+u*80));ctx.stroke();}ctx.restore();}}}
 
