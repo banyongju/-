@@ -5343,25 +5343,25 @@ function bnSnd(k){try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.create
 function bnThrow(b,tx,ty,h){const d=Math.hypot(tx-b.x,ty-b.y);bnFly.push({x0:b.x,y0:b.y,x:b.x,y:b.y,tx:Math.max(14,Math.min(W-14,tx)),ty:Math.max(14,Math.min(H-14,ty)),t:0,dur:h?1:Math.max(.35,Math.min(.8,d/600)),team:b.team,src:b,rot:Math.random()*6,sky:!!h});}
 function bnEat(b,heal){b.bnEatT=.6;const h=Math.min((b.maxHp||300)-b.hp,heal);if(h>0){b.hp+=h;fl.push({x:b.x,y:b.y-b.r-8,life:.8,t:'+'+Math.round(h),col:'#4ade80'});}bnSnd('eat');burst(b.x,b.y-b.r*.3,'#ffe066',6,120);}
 function bananaSkill(b){if(b.bnRain){b.g=.9;return;}b.cnt=(b.cnt||0)+1;const T=nearest(b);
-  if(b.cnt%3===0){b.bnRain={t:0,n:0};bnEat(b,15);return;}
-  bnEat(b,7);if(!T)return;
+  if(b.cnt%3===0){b.bnRain={t:0,n:0};bnEat(b,10);return;}
+  bnEat(b,5);if(!T)return;
   for(let i=0;i<3;i++){setTimeout(()=>{if(!b.alive)return;const T2=nearest(b)||T,a=Math.atan2(T2.y-b.y,T2.x-b.x)+(i-1)*.35,d=Math.hypot(T2.x-b.x,T2.y-b.y)*(.7+Math.random()*.4);bnThrow(b,b.x+Math.cos(a)*d+T2.vx*.25,b.y+Math.sin(a)*d+T2.vy*.25);bnSnd('throw');},200+i*140);}}
 function bananaStep(b,dt){if(!b.alive)return;if(b.bnEatT>0)b.bnEatT-=dt;
   // 평소에도 2.5초마다 껍질 하나 던짐
-  b.bnAuto=(b.bnAuto||0)+dt;if(b.bnAuto>=4&&!b.bnRain){b.bnAuto=0;const T=nearest(b);if(T){bnThrow(b,T.x+T.vx*.3+(Math.random()-.5)*60,T.y+T.vy*.3+(Math.random()-.5)*60);bnSnd('throw');}}
-  if(b.bnRain){const R=b.bnRain;R.t+=dt;const k=Math.floor(R.t/.12);while(R.n<Math.min(12,k)){R.n++;const T=nearest(b);let x,y;if(T&&R.n%2){x=T.x+(Math.random()-.5)*160;y=T.y+(Math.random()-.5)*160;}else{x=30+Math.random()*(W-60);y=30+Math.random()*(H-60);}bnThrow(b,x,y,true);}
-    if(R.n>=12&&R.t>2.4)b.bnRain=null;}}
-function bnSlip(o,src){if(o.bnSlipT>0){o.bnSlipLv=Math.min(3,(o.bnSlipLv||0)+1);o.bnSlipT=Math.max(o.bnSlipT,1.6)+.6;const sp=Math.hypot(o.vx,o.vy)||1,v=900+o.bnSlipLv*200;o.vx=o.vx/sp*v;o.vy=o.vy/sp*v;bnSnd('slip');burst(o.x,o.y,'#ffe066',8+o.bnSlipLv*3,260);return;}o.bnSlipLv=0;o.bnSlipT=1.8;o.bnSlipWb=o.wb||0;o.bnSlipSrc=src;o.bnSpin=0;let sp=Math.hypot(o.vx,o.vy);if(sp<1){const a=Math.random()*6.283;o.vx=Math.cos(a);o.vy=Math.sin(a);sp=1;}o.vx=o.vx/sp*950;o.vy=o.vy/sp*950;bnSnd('slip');bnFx.push({type:'slipStar',o,t:0,life:2.2});}
+  b.bnAuto=(b.bnAuto||0)+dt;if(b.bnAuto>=5&&!b.bnRain){b.bnAuto=0;const T=nearest(b);if(T){bnThrow(b,T.x+T.vx*.3+(Math.random()-.5)*60,T.y+T.vy*.3+(Math.random()-.5)*60);bnSnd('throw');}}
+  if(b.bnRain){const R=b.bnRain;R.t+=dt;const k=Math.floor(R.t/.12);while(R.n<Math.min(10,k)){R.n++;const T=nearest(b);let x,y;if(T&&R.n%2){x=T.x+(Math.random()-.5)*160;y=T.y+(Math.random()-.5)*160;}else{x=30+Math.random()*(W-60);y=30+Math.random()*(H-60);}bnThrow(b,x,y,true);}
+    if(R.n>=10&&R.t>2.2)b.bnRain=null;}}
+function bnSlip(o,src){if(o.bnSlipT>0){o.bnSlipLv=Math.min(3,(o.bnSlipLv||0)+1);o.bnSlipT=Math.max(o.bnSlipT,1.6)+.6;const sp=Math.hypot(o.vx,o.vy)||1,v=900+o.bnSlipLv*200;o.vx=o.vx/sp*v;o.vy=o.vy/sp*v;bnSnd('slip');burst(o.x,o.y,'#ffe066',8+o.bnSlipLv*3,260);return;}o.bnSlipLv=0;o.bnSlipT=1.5;o.bnSlipWb=o.wb||0;o.bnSlipSrc=src;o.bnSpin=0;let sp=Math.hypot(o.vx,o.vy);if(sp<1){const a=Math.random()*6.283;o.vx=Math.cos(a);o.vy=Math.sin(a);sp=1;}o.vx=o.vx/sp*950;o.vy=o.vy/sp*950;bnSnd('slip');bnFx.push({type:'slipStar',o,t:0,life:2.2});}
 function bananaGlobalStep(dt){
   for(const f of bnFly){f.t+=dt;const u=Math.min(1,f.t/f.dur);f.x=f.x0+(f.tx-f.x0)*u;f.y=f.y0+(f.ty-f.y0)*u;f.rot+=dt*14;
     if(u>=1){f.done=1;if(f.sky){for(const o of balls){if(!o.alive||o.team===f.team||air(o))continue;if(Math.hypot(o.x-f.tx,o.y-f.ty)<o.r+16){const prev=curAtk;curAtk=f.src;hurt(o,4);curAtk=prev;}}burst(f.tx,f.ty,'#ffe066',6,140);}
-      bnPeels.push({x:f.tx,y:f.ty,t:0,life:9,team:f.team,src:f.src,rot:Math.random()*6.283,s:.9+Math.random()*.3});if(bnPeels.length>18)bnPeels.splice(0,bnPeels.length-18);}}
+      bnPeels.push({x:f.tx,y:f.ty,t:0,life:7,team:f.team,src:f.src,rot:Math.random()*6.283,s:.9+Math.random()*.3});if(bnPeels.length>12)bnPeels.splice(0,bnPeels.length-12);}}
   bnFly=bnFly.filter(f=>!f.done);
   for(const p of bnPeels){p.t+=dt;if(p.t<.15)continue;for(const o of balls){if(!o.alive||o.team===p.team||air(o)||o.ally===true&&false)continue;if(Math.hypot(o.x-p.x,o.y-p.y)<o.r+10){p.used=1;bnSlip(o,p.src);break;}}}
   bnPeels=bnPeels.filter(p=>!p.used&&p.t<p.life);
   for(const o of balls){if(!(o.bnSlipT>0))continue;if(!o.alive){o.bnSlipT=0;continue;}o.bnSlipT-=dt;o.bnSpin+=dt*20;
     const sp=Math.hypot(o.vx,o.vy)||1,tv=900+(o.bnSlipLv||0)*200;if(sp<tv*.9){o.vx=o.vx/sp*tv;o.vy=o.vy/sp*tv;}
-    if((o.wb||0)>o.bnSlipWb){o.bnSlipWb=o.wb;const prev=curAtk;curAtk=o.bnSlipSrc;hurt(o,5+(o.bnSlipLv||0)*2);curAtk=prev;burst(o.x,o.y,'#ffe066',10+(o.bnSlipLv||0)*4,240);shk=Math.max(shk,.15);sfx('hit');}
+    if((o.wb||0)>o.bnSlipWb){o.bnSlipWb=o.wb;const prev=curAtk;curAtk=o.bnSlipSrc;hurt(o,4+(o.bnSlipLv||0)*1.5);curAtk=prev;burst(o.x,o.y,'#ffe066',10+(o.bnSlipLv||0)*4,240);shk=Math.max(shk,.15);sfx('hit');}
     if(o.bnSlipT<=0){o.vx*=.35;o.vy*=.35;o.bnSlipLv=0;}}
   for(const f of bnFx)f.t+=dt;bnFx=bnFx.filter(f=>f.t<f.life&&(!f.o||f.o.bnSlipT>0));}
 function bnDrawPeel(x,y,rot,s,whole){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(s,s);
