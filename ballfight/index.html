@@ -5548,7 +5548,7 @@ function doyunStep(b,dt){if(!b.alive)return;const T=nearest(b);if(b.dyInv>0)b.dy
   // 스킬: 양눈 레이저 휩쓸기 (1.5초)
   if(b.dyBeam){const B=b.dyBeam;B.t+=dt;B.acc+=dt;b.vx*=Math.pow(.15,dt);b.vy*=Math.pow(.15,dt);
     if(B.t>.25){const u=(B.t-.25)/1.25;B.a=B.a0+B.dir*(-.7+1.4*u);if(B.acc>=.08){B.acc=0;for(const off of [-.06,.06])dyBeamHit(b,b.x,b.y,B.a+off,720,7,2.5);}}else B.a=B.a0-B.dir*.7;
-    if(B.t>=1.5)b.dyBeam=null;}
+    if(B.t>=1.5){b.dyBeam=null;const sp=Math.hypot(b.vx,b.vy);if(sp<200){const a0=sp>1?Math.atan2(b.vy,b.vx):Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;}}}
   // 필살기
   if(b.dyUlt){const U=b.dyUlt;U.t+=dt;U.acc+=dt;b.dyInv=Math.max(b.dyInv||0,.1);
     // 필살기 끝날 때까지 상대 전원 스턴
@@ -5561,7 +5561,7 @@ function doyunStep(b,dt){if(!b.alive)return;const T=nearest(b);if(b.dyInv>0)b.dy
     if(U.t>=1.6&&U.t<4.6){if(!U.fired){U.fired=true;shk=Math.max(shk,1.4);dyUltSnd('fire');}shk=Math.max(shk,.45);
       if(U.acc>=.1){U.acc=0;window.__dyP=true;try{for(const o of balls){if(!o.alive||o.team===b.team)continue;if(dyInRude(b,o.x,o.y,o.r)){const prev=curAtk;curAtk=b;hurt(o,3);curAtk=prev;U.hit.add(o);}}}finally{window.__dyP=false;}}}
     if(U.t>=2.6&&U.t<6.7){fl=fl.filter(f=>!(typeof f.t==='string'&&/^-/.test(f.t)));parts=parts.filter(p=>p.col==='#000'||p.col==='#000000');}
-    if(U.t>=6.7)b.dyUlt=null;}}
+    if(U.t>=6.7){b.dyUlt=null;const a0=Math.PI+(Math.random()-.5)*1.4;b.vx=Math.cos(a0)*240;b.vy=Math.sin(a0)*240;}}}
 // 무례한 것, 죽어라 광선 모양: 도윤이(오른쪽 끝)에서 왼쪽으로 갈수록 넓어져서 맵 전체를 덮음
 function dyRudeHW(b,x){const px=b.x-b.r*.3;if(x>px)return 0;const u=Math.min(1,(px-x)/(px*.62));return (H/2+30)*Math.sqrt(u);}
 function dyInRude(b,x,y,r){return Math.abs(y-b.y)<dyRudeHW(b,x)+r*.6&&x<b.x;}
