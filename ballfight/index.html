@@ -853,6 +853,14 @@ function flowerCombos(){
     {id:'leap',wind:flowerLeapImg,dash:flowerBalanceImg}
   ];
 }
+function flowerSpawnRandom(b){
+  const ks=['aquas','seths','yellows','greens','blues','oranges'].filter(k=>!(b[k]&&b[k].length));
+  if(!ks.length)return;
+  const k=ks[Math.floor(Math.random()*ks.length)],ang=Math.random()*6.283;
+  const mk={aquas:{throwT:.6+Math.random()*.4},seths:{throwT:1+Math.random()*.5},yellows:{phase:'idle',cd:1+Math.random()*.5},greens:{phase:'idle',atkT:1+Math.random()*.5},blues:{spawnT:1.5+Math.random()*.5},oranges:{}}[k];
+  (b[k]=b[k]||[]).push(Object.assign({ang,r:200,spd:1.6},mk));
+  burst(b.x,b.y,'#ffa0f0',18,260);
+}
 function flowerPickCombo(){
   const ok=flowerCombos().filter(c=>c.wind&&c.wind.complete&&c.dash&&c.dash.complete);
   if(!ok.length)return null;
@@ -10358,48 +10366,8 @@ function flowerStep(b,dt){
           const ult=b.cnt%b.ult===0;cs.ult=ult;
           0;
           burst(b.x,b.y,ult?'#ff6b6b':'#5fc8ff',ult?26:14,ult?320:220);if(ult)shk=.3;
-          if((b.cnt||0)%5===0&&!b.omega){ // 자로나 5회마다 여섯 꽃 하나 해금 (오메가 상태에서는 소환 안 됨)
-            (b.aquas=b.aquas||[]);
-            if(b.aquas.length<1){
-              b.aquas.push({ang:Math.random()*6.283,r:200,spd:1.6,throwT:.6+Math.random()*.4});
-              0;
-            }else{
-              (b.seths=b.seths||[]);
-              if(b.seths.length<1){
-                const aAng=(b.aquas[0]&&b.aquas[0].ang)||0;
-                b.seths.push({ang:aAng+1.0472,r:200,spd:1.6,throwT:1+Math.random()*.5});
-                0;
-              }else{
-                (b.yellows=b.yellows||[]);
-                if(b.yellows.length<1){
-                  const sAng=(b.seths[0]&&b.seths[0].ang)||0;
-                  b.yellows.push({ang:sAng+1.0472,r:200,spd:1.6,phase:'idle',cd:1+Math.random()*.5});
-                  0;
-                }else{
-  (b.greens=b.greens||[]);
-                  if(b.greens.length<1){
-                    const yAng=(b.yellows[0]&&b.yellows[0].ang)||0;
-                    b.greens.push({ang:yAng+1.0472,r:200,spd:1.6,phase:'idle',atkT:1+Math.random()*.5});
-                    0;
-                  }else{
-                    (b.blues=b.blues||[]);
-                    if(b.blues.length<1){
-                      const gAng=(b.greens[0]&&b.greens[0].ang)||0;
-                      b.blues.push({ang:gAng+1.0472,r:200,spd:1.6,spawnT:1.5+Math.random()*.5});
-                      0;
-                    }else{
-                      (b.oranges=b.oranges||[]);
-                      if(b.oranges.length<1){
-                        const blAng=(b.blues[0]&&b.blues[0].ang)||0;
-                        b.oranges.push({ang:blAng+1.0472,r:200,spd:1.6});
-                        0;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
+          b.flBasicN=(b.flBasicN||0)+1;
+          if(b.flBasicN%2===0&&!b.omega)flowerSpawnRandom(b); // 기본 자로나 2번마다 여섯 꽃 중 하나 랜덤 해금
         }else{const a0=Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;b.fcs=null;b.ft=.3;}
       }
     }else if(cs.phase==='dash'){
@@ -10410,7 +10378,8 @@ function flowerStep(b,dt){
       for(const o of balls){
         if(!o.alive||o.team===b.team||o.skill==='kay'||cs.hit[o.id])continue; // 케이는 무적이라 체인 타겟에서 제외(안 그러면 영원히 안 끝나는 연쇄로 이어짐)
         if(Math.hypot(o.x-b.x,o.y-b.y)<b.r*.75+o.r){
-          cs.hit[o.id]=1;flSelfHit=true;hurt(o,20);flSelfHit=false;
+          cs.nh=(cs.nh||0)+1;if(cs.nh>=2&&!b.omega){b.flChainN=(b.flChainN||0)+1;if(b.flChainN%5===0)flowerSpawnRandom(b);} // 연쇄 자로나 5번마다 꽃 하나 랜덤 해금
+          cs.hit[o.id]=1;flSelfHit=true;hurt(o,10);flSelfHit=false;
           if(!o.alive)cs.killed=true; // 이 타격으로 적을 실제로 죽였으면 체인을 끝낼 신호
           const d2=Math.hypot(o.x-b.x,o.y-b.y)||1;
           o.vx+=(o.x-b.x)/d2*420;o.vy+=(o.y-b.y)/d2*420;o.stun=Math.max(o.stun||0,.3);
