@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v2.43</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v2.44</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12526,8 +12526,8 @@ function drawTenJ(){const now=performance.now()/1000;for(const J of balls){if(!J
   ctx.save();ctx.translate(J.x,J.y);ctx.scale(sq,1/sq);
   /* 메카 볼: 금속 몸체 + 세로로 쌓은 슬롯 릴 3줄 (이마/인중/턱) → 멈추면 1010 한 명 얼굴 완성 */
   let g=ctx.createRadialGradient(-R*.35,-R*.4,R*.1,0,0,R);g.addColorStop(0,'#e6edf2');g.addColorStop(.6,'#9aa5ad');g.addColorStop(1,'#5f6a73');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fill();
-  const SW=R*1.12,SH=R*1.22,sx=-SW/2,sy=-SH/2,RH=SH/3;
-  ctx.fillStyle='#1b2329';tenRR(sx-4,sy-4,SW+8,SH+8,6);ctx.fill();ctx.fillStyle='#03141a';tenRR(sx,sy,SW,SH,4);ctx.fill();
+  const SR=R*.8,SW=SR*2,SH=SR*2,sx=-SR,sy=-SR,RH=SH/3; /* 원형 홀로그램 화면 */
+  ctx.fillStyle='#1b2329';ctx.beginPath();ctx.arc(0,0,SR+4,0,6.283);ctx.fill();ctx.fillStyle='#03141a';ctx.beginPath();ctx.arc(0,0,SR,0,6.283);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(0,0,SR,0,6.283);ctx.clip();
   const st=J.slotT||0,cyc=3.2,tc=st%cyc,cn=Math.floor(st/cyc),V=8,tgtM=(cn*3+1)%5;
   for(let k=0;k<3;k++){const sk=1.0+k*.4,seed=cn*5+k*2;let p,spin=tc<sk;
     if(spin)p=seed+V*tc;else{const p0=seed+V*sk;let tg=Math.floor(p0)+1;while(((tg%5)+5)%5!==tgtM)tg++;const u=Math.min(1,(tc-sk)/.3);p=p0+(tg-p0)*(1-Math.pow(1-u,3));}
@@ -12539,16 +12539,21 @@ function drawTenJ(){const now=performance.now()/1000;for(const J of balls){if(!J
     ctx.fillStyle='rgba(0,0,0,.25)';for(let y=y0;y<y0+RH;y+=3)ctx.fillRect(sx,y+((now*30)%3),SW,1.1);
     const sh=ctx.createLinearGradient(sx,0,sx+SW,0);sh.addColorStop(0,'rgba(0,0,0,.6)');sh.addColorStop(.22,'rgba(0,0,0,0)');sh.addColorStop(.78,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.6)');ctx.fillStyle=sh;ctx.fillRect(sx,y0,SW,RH);
     ctx.restore();}
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#2ee6ff';ctx.shadowBlur=10;ctx.strokeStyle='rgba(120,240,255,.9)';ctx.lineWidth=2;
-  for(let k=1;k<3;k++){ctx.beginPath();ctx.moveTo(sx,sy+k*RH);ctx.lineTo(sx+SW,sy+k*RH);ctx.stroke();}
-  tenRR(sx,sy,SW,SH,4);ctx.stroke();
-  if(tc>1.0+2*.4+.3){ctx.strokeStyle='rgba(255,79,216,'+(.6+.4*Math.sin(now*14))+')';ctx.lineWidth=3;tenRR(sx-2,sy-2,SW+4,SH+4,5);ctx.stroke();}
+  ctx.restore();ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#2ee6ff';ctx.shadowBlur=10;ctx.strokeStyle='rgba(120,240,255,.9)';ctx.lineWidth=2;
+  for(let k=1;k<3;k++){const yy=sy+k*RH,hx=Math.sqrt(Math.max(0,SR*SR-yy*yy));ctx.beginPath();ctx.moveTo(-hx,yy);ctx.lineTo(hx,yy);ctx.stroke();}
+  ctx.beginPath();ctx.arc(0,0,SR,0,6.283);ctx.stroke();
+  if(tc>1.0+2*.4+.3){ctx.strokeStyle='rgba(255,79,216,'+(.6+.4*Math.sin(now*14))+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,SR+2.5,0,6.283);ctx.stroke();}
   ctx.restore();
   ctx.shadowColor='#ffffff';ctx.shadowBlur=10;ctx.strokeStyle='#eef7ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,R-1.5,0,6.283);ctx.stroke();ctx.shadowBlur=0;
   if(J.flash>0){ctx.globalAlpha=Math.min(1,J.flash*5);ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fill();ctx.globalAlpha=1;}
   ctx.restore();const jy=J.y-R*sq;
+  /* 위에 조그만 네온 J 탑승 */
+  {const jr=R*.4,bob=Math.sin(now*5)*2+(J.jHop>0?-6*Math.sin((1-J.jHop/.35)*Math.PI):0),cy=jy-jr+3+bob;ctx.save();
+   ctx.strokeStyle='rgba(61,255,106,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(J.x,jy+1,jr*1.15,jr*.32,0,0,6.283);ctx.stroke();
+   ctx.beginPath();ctx.arc(J.x,cy,jr,0,6.283);ctx.fillStyle='#0a1420';ctx.fill();ctx.save();ctx.clip();if(neonJImg.complete&&neonJImg.naturalWidth)ctx.drawImage(neonJImg,J.x-jr,cy-jr,jr*2,jr*2);ctx.restore();
+   ctx.shadowColor='#3dff6a';ctx.shadowBlur=10;ctx.strokeStyle='#3dff6a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(J.x,cy,jr,0,6.283);ctx.stroke();ctx.restore();J._jTop=cy-jr;}
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 13px system-ui,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(String(Math.ceil(J.hp)),J.x,J.y+R+12);ctx.fillStyle='#fff';ctx.fillText(String(Math.ceil(J.hp)),J.x,J.y+R+12);
-  if(J.jSay){ctx.font='900 '+(J.jSay.txt.length>1?22:30)+'px system-ui,sans-serif';ctx.shadowColor='#ff4fd8';ctx.shadowBlur=16;ctx.lineWidth=5;ctx.strokeStyle='rgba(40,0,40,.8)';ctx.strokeText(J.jSay.txt,J.x,jy-22);ctx.fillStyle='#ff8ff0';ctx.fillText(J.jSay.txt,J.x,jy-22);}ctx.restore();}}
+  if(J.jSay){ctx.font='900 '+(J.jSay.txt.length>1?22:30)+'px system-ui,sans-serif';ctx.shadowColor='#ff4fd8';ctx.shadowBlur=16;ctx.lineWidth=5;ctx.strokeStyle='rgba(40,0,40,.8)';ctx.strokeText(J.jSay.txt,J.x,(J._jTop||jy)-16);ctx.fillStyle='#ff8ff0';ctx.fillText(J.jSay.txt,J.x,(J._jTop||jy)-16);}ctx.restore();}}
 function tenStageStart(){for(const b of balls){if(b.skill!=='seq'||b.clone||b.dummy||!b.alive)continue;spawnClones(b);playMusic();b.tenHidden=true;b.seq=['lor'];b.si=0;b.maxHp=250;b.hp=250;b.tenRev=false;b.tenMach=null;b.tenPh=null;b.tenPhN=0;b.tenRevAt=null;b.tenJball=null;b.tenPre=true;b.tenOrd=null;
   b.cl.forEach((c,i)=>{if(!c)return;c.tenIdx=i;c.form=true;c.hp=c.maxHp=50;c.shield=0;c.sx=W*(.18+[0,4,2,1,3][i]*.16); /* 무대 순서: 빨강 초록 하양 파랑 노랑 */c.sy=Math.max(40,H*.09);c.x=c.sx;c.y=c.sy;c.vx=c.vy=0;c.seq=['lor'];c.si=0;c.g=i*.18;});}}
 function tenStageRelease(b){if(!b.cl)return;b.tenFree=true;for(const c of b.cl){if(!c||!c.alive||!c.stage)continue;c.stage=false;c.seq=['lor','jam','sky','buff','shield'];const a=Math.random()*6.283;c.vx=Math.cos(a)*300;c.vy=Math.sin(a)*300;}}
