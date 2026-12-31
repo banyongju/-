@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v1</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v1.1</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -2032,6 +2032,7 @@ function hurt(b,d){
   if(b.kkAw&&b.skill==='cuku'&&kkPreEvade(b))return; // 쿠쿠치나 예지: 30회까지 모든 공격 회피
   if(b.kkAw&&b.skill==='cuku'&&b.hp<=50)d*=.75; // 체력 50 이하: 노란 오오라로 받는 피해 25% 경감
   d*=DMGX;
+  if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='doyun'&&curAtk.dyPerf>0)d*=1.15; /* 도윤이 '정확': 10초간 피해 15% 증가 */
   if(b.skill==='kay'){dpsRecord(b,10);b.hp=Math.max(1,b.hp-10);b.flash=.15;fl.push({x:b.x,y:b.y-b.r,life:.8,t:'-10',col:'#ff5a4a'});burst(b.x,b.y,b.c,8,170);sfx('hit');return;} // 케이는 무적 대신 모든 피해를 무조건 고정 10으로만 받는다(원래 들어오던 피해량 무시, 직접 공격으로는 죽지 않고 1까지만 깎임 - 사망은 펫 전멸 룰로만)
   if(typeof curAtk!=='undefined'&&curAtk&&curAtk.skill==='ramen'&&curAtk!==b)d*=.75; // 라면가이더 공격력 25% 너프
   if(typeof curAtk!=='undefined'&&curAtk&&curAtk!==b&&curAtk.skill==='flower'&&!curAtk.omega)d*=.95;
@@ -5623,6 +5624,30 @@ function ultPctOf(b){try{return (b.skill==='wonka'?Math.min(100,(b.wused||[]).le
 
 // ===== 전지전능 도윤이: 눈에서 레이저. 스킬은 양눈 레이저 휩쓸기, 필살기는 전지전능(시간정지/초거대 레이저/신의 가호 중 하나) =====
 var dyFx=[];
+const DY_AD_ORB=1.5;
+function dyAdSnd(k){try{if(typeof AC==='undefined'||!AC)return;const t=AC.currentTime;const f=k==='perf'?[880,1320]:k==='fast'?[990]:[660];
+  f.forEach((hz,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t+i*.07);g.gain.exponentialRampToValueAtTime(.18,t+i*.07+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.07+.25);o.connect(g);g.connect(AC.destination);o.start(t+i*.07);o.stop(t+i*.07+.3);});}catch(e){}}
+function dyAdTick(){try{if(typeof AC==='undefined'||!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=1500;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.07);}catch(e){}}
+/* 얼불춤 모티브: 빨간 공/파란 공이 한 박자씩 번갈아 축이 되어 공전한 뒤 판정 */
+function dyDrawAdofai(b){
+  if(b.dyPerf>0){const k=.5+.5*Math.sin(performance.now()/120);ctx.save();ctx.strokeStyle='rgba(120,255,140,'+(.35+.35*k)+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,b.r+5+k*2,0,6.283);ctx.stroke();ctx.restore();}
+  const A=b.dyAd;if(!A)return;const cx=b.x,cy=b.y-b.r-40,R=22,beat=.5;
+  ctx.save();
+  if(A.t<DY_AD_ORB){const fi=Math.min(1,A.t/.15);
+    const n=Math.floor(A.t/beat),u=(A.t%beat)/beat;
+    if(n!==A.lastN){A.lastN=n;dyAdTick();}
+    const pivRed=n%2===0,px=cx+(pivRed?-R/2:R/2),py=cy,base=pivRed?0:Math.PI,ang=base+u*6.283;
+    const ox=px+Math.cos(ang)*R,oy=py+Math.sin(ang)*R;
+    ctx.globalAlpha=fi*.6;ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(px,py,R,0,6.283);ctx.stroke();ctx.setLineDash([]);
+    const ball=(x,y,c)=>{ctx.shadowColor=c;ctx.shadowBlur=14;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,9.5,0,6.283);ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.arc(x-3,y-3,3,0,6.283);ctx.fill();};
+    const oc=pivRed?'#3a8bff':'#ff3b3b',pc=pivRed?'#ff3b3b':'#3a8bff';
+    for(let i=1;i<=6;i++){const a2=ang-i*.2;ctx.globalAlpha=fi*Math.max(0,.3-i*.045);ctx.fillStyle=oc;ctx.beginPath();ctx.arc(px+Math.cos(a2)*R,py+Math.sin(a2)*R,8-i*.8,0,6.283);ctx.fill();}
+    ctx.globalAlpha=fi;ball(px,py,pc);ball(ox,oy,oc);
+  }else{const k=(A.t-DY_AD_ORB)/1.1,txt=A.res==='perf'?'정확':A.res==='fast'?'빠름':'느림',col=A.res==='perf'?'#5dff6a':'#ff8f3a';
+    ctx.globalAlpha=Math.max(0,1-Math.max(0,k-.6)/.4);const sc=k<.12?.6+k/.12*.5:1.1-Math.min(.1,(k-.12));
+    ctx.translate(cx,cy-k*10);ctx.scale(sc,sc);ctx.font='900 26px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(txt,0,0);ctx.shadowColor=col;ctx.shadowBlur=12;ctx.fillStyle=col;ctx.fillText(txt,0,0);}
+  ctx.restore();}
 function dyUltPct(b){return b.dyUlt?100:((b.cnt||0)%3)/2*100;}
 function dySnd(k){return;try{const t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
   const len=k==='big'?1.6:k==='stop'?.8:k==='sweep'?1.5:.35;o.type='sawtooth';o2.type='square';
@@ -5662,17 +5687,25 @@ function dyUltSnd(k){try{if(typeof AC==='undefined'||!AC)return;AC.resume&&AC.re
   bf.connect(bg);bg.connect(master);
   const n=noise(D),nf=AC.createBiquadFilter(),ng=AC.createGain();nf.type='bandpass';nf.frequency.value=900;nf.Q.value=.6;ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.45,t+.05);ng.gain.setValueAtTime(.38,end-.6);ng.gain.exponentialRampToValueAtTime(.0001,end);n.connect(nf);nf.connect(ng);ng.connect(master);n.start(t);
   const hiss=noise(D),hf=AC.createBiquadFilter(),hg=AC.createGain();hf.type='highpass';hf.frequency.value=5000;hg.gain.setValueAtTime(.12,t);hg.gain.exponentialRampToValueAtTime(.0001,end);hiss.connect(hf);hf.connect(hg);hg.connect(master);hiss.start(t);}catch(e){}}
-function doyunSkill(b){if(b.dyBeam||b.dyUlt){b.g=.9;return;}b.cnt=(b.cnt||0)+1;const T=nearest(b);if(!T){b.g=.9;return;}
+function doyunSkill(b){if(b.dyBeam||b.dyUlt){b.g=.9;return;}const T=nearest(b);if(!T){b.g=.9;return;}b.cnt=(b.cnt||0)+1;
+  b.dyRhy=(b.dyRhy||0)+1;if(b.dyRhy%3===0)b.dyAd={t:0,res:['slow','perf','fast'][Math.floor(Math.random()*3)],done:false};
   if(b.cnt%3===0){b.dyUlt={k:'rude',t:0,acc:0,sx:b.x,sy:b.y,hit:new Set()};b.dyInv=7;return;}
   const a0=Math.atan2(T.y-b.y,T.x-b.x);b.dyBeam={t:0,a0,dir:Math.random()<.5?1:-1,acc:0};dySnd('sweep');}
-function doyunStep(b,dt){if(!b.alive)return;const T=nearest(b);if(b.dyInv>0)b.dyInv-=dt;
+function doyunStep(b,dt){if(!b.alive)return;const T=nearest(b);if(b.dyInv>0)b.dyInv-=dt;if(b.dyPerf>0)b.dyPerf-=dt;
+  if(b.dyAd){const A=b.dyAd;A.t+=dt;
+    if(A.t>=DY_AD_ORB&&!A.done){A.done=true;
+      if(A.res==='slow'){for(const o of balls)if(o.alive&&o.team!==b.team&&typeof o.g==='number')o.g=Math.max(0,o.g-.1);}
+      else if(A.res==='fast'){b.g=Math.min(1,(b.g||0)+.1);}
+      else b.dyPerf=10;
+      dyAdSnd(A.res);}
+    if(A.t>=DY_AD_ORB+1.1)b.dyAd=null;}
   // 평상시: 3초마다 짧은 눈 레이저
   if(!b.dyBeam&&!b.dyUlt){b.dyZap=(b.dyZap||0)+dt;if(T&&b.dyZap>=3){b.dyZap=0;const a=Math.atan2(T.y-b.y,T.x-b.x);b.dyShort={t:0,a,acc:0};dySnd('zap');}}
   if(b.dyShort){const Z=b.dyShort;Z.t+=dt;Z.acc+=dt;if(T)Z.a+=Math.atan2(Math.sin(Math.atan2(T.y-b.y,T.x-b.x)-Z.a),Math.cos(Math.atan2(T.y-b.y,T.x-b.x)-Z.a))*Math.min(1,dt*3);
     if(Z.acc>=.1){Z.acc=0;dyBeamHit(b,b.x,b.y,Z.a,700,6,2);}if(Z.t>=.45)b.dyShort=null;}
   // 스킬: 양눈 레이저 휩쓸기 (1.5초)
   if(b.dyBeam){const B=b.dyBeam;B.t+=dt;B.acc+=dt;b.vx*=Math.pow(.15,dt);b.vy*=Math.pow(.15,dt);
-    if(B.t>.25){const u=(B.t-.25)/1.25;B.a=B.a0+B.dir*(-.7+1.4*u);if(B.acc>=.08){B.acc=0;for(const off of [-.06,.06])dyBeamHit(b,b.x,b.y,B.a+off,720,7,2.5);}}else B.a=B.a0-B.dir*.7;
+    if(B.t>.25){if(B.a==null)B.a=B.a0-B.dir*.7;if(T){const ta=Math.atan2(T.y-b.y,T.x-b.x),da=Math.atan2(Math.sin(ta-B.a),Math.cos(ta-B.a));B.a+=Math.sign(da)*Math.min(Math.abs(da),1.25*dt);}if(B.acc>=.08){B.acc=0;for(const off of [-.06,.06])dyBeamHit(b,b.x,b.y,B.a+off,720,7,2.5);}}else B.a=B.a0-B.dir*.7;
     if(B.t>=1.5){b.dyBeam=null;const sp=Math.hypot(b.vx,b.vy);if(sp<200){const a0=sp>1?Math.atan2(b.vy,b.vx):Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;}}}
   // 필살기
   if(b.dyUlt){const U=b.dyUlt;U.t+=dt;U.acc+=dt;b.dyInv=Math.max(b.dyInv||0,.1);
@@ -5702,6 +5735,7 @@ function dyDrawSeg(x,y,a,L,w,alpha,first){const ca=Math.cos(a),sa=Math.sin(a),ex
 function drawDoyunFx(){const now=performance.now()/1000;
   // 시간정지: 화면 흑백 느낌 + 얼어붙은 적 표시
   if(balls.some(o=>o.dyFreeze>0)){ctx.save();ctx.fillStyle='rgba(60,70,110,.18)';ctx.fillRect(0,0,W,H);for(const o of balls){if(!(o.dyFreeze>0)||!o.alive)continue;ctx.strokeStyle='rgba(180,200,255,.9)';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(o.x,o.y,o.r+6,0,6.283);ctx.stroke();}ctx.restore();}
+  for(const b of balls){if(!b.alive||b.skill!=='doyun')continue;dyDrawAdofai(b);}
   for(const b of balls){if(!b.alive||b.skill!=='doyun')continue;const ey=b.y+b.r*.07;
     const eyes=a=>[[b.x-b.r*.1,b.y+b.r*.07],[b.x-b.r*.42,b.y+b.r*.15]];
     if(b.dyShort){const Z=b.dyShort;for(const [x,y] of eyes(Z.a))dyDrawBeam(x,y,Z.a,700,4,1-Z.t/.45*.4);}
@@ -11407,6 +11441,7 @@ function flowerStep(b,dt){
           }
         }
         cs.bounces=(cs.bounces||0)+1;
+        if(cs.bounces>=10)nxt=null; /* 연쇄 자로나 최대 10회 */
         if(nxt){ // 적이 2명 이상이고 아직 아무도 안 죽었으면 연쇄 자로나가 계속 이어짐(최대 횟수 제한 없음), 한 명이라도 죽으면 그 즉시 종료
           const dx=nxt.x-b.x,dy=nxt.y-b.y,dd=Math.hypot(dx,dy)||1,ux=dx/dd,uy=dy/dd;
           cs.sx=b.x;cs.sy=b.y;
