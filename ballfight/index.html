@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v2.10</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v2.11</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12377,8 +12377,8 @@ function drawTenMachine(){for(const b of balls){const M=b.tenMach;if(!M)continue
   ctx.save();ctx.globalAlpha=Math.min(1,t/.3);
   if(t>=.9&&t<1.6){const k=Math.sin((t-.9)/.7*Math.PI);ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(W/2,y+h*.45,0,W/2,y+h*.45,h*.6);g.addColorStop(0,'rgba(120,255,160,'+(.6*k)+')');g.addColorStop(1,'rgba(120,255,160,0)');ctx.fillStyle=g;ctx.fillRect(W/2-h,y,h*2,h);ctx.globalCompositeOperation='source-over';}
   ctx.drawImage(im,W/2-w/2,y,w,h);ctx.restore();}}
-function tenStageStart(){for(const b of balls){if(b.skill!=='seq'||b.clone||b.dummy||!b.alive)continue;spawnClones(b);playMusic();b.tenHidden=true;b.seq=['lor'];b.si=0;b.maxHp=375;b.hp=375;b.tenRev=false;b.tenMach=null;
-  b.cl.forEach((c,i)=>{if(!c)return;c.stage=true;c.hp=c.maxHp=75;c.sx=W*(.18+[0,4,2,1,3][i]*.16); /* 무대 순서: 빨강 초록 하양 파랑 노랑 */c.sy=Math.max(40,H*.09);c.x=c.sx;c.y=c.sy;c.vx=c.vy=0;c.seq=['lor'];c.si=0;c.g=i*.18;});}}
+function tenStageStart(){for(const b of balls){if(b.skill!=='seq'||b.clone||b.dummy||!b.alive)continue;spawnClones(b);playMusic();b.tenHidden=true;b.seq=['lor'];b.si=0;b.maxHp=100;b.hp=100;b.tenRev=false;b.tenMach=null;
+  b.cl.forEach((c,i)=>{if(!c)return;c.stage=true;c.hp=c.maxHp=20;c.sx=W*(.18+[0,4,2,1,3][i]*.16); /* 무대 순서: 빨강 초록 하양 파랑 노랑 */c.sy=Math.max(40,H*.09);c.x=c.sx;c.y=c.sy;c.vx=c.vy=0;c.seq=['lor'];c.si=0;c.g=i*.18;});}}
 function tenStageRelease(b){if(!b.cl)return;b.tenFree=true;for(const c of b.cl){if(!c||!c.alive||!c.stage)continue;c.stage=false;c.seq=['lor','jam','sky','buff','shield'];const a=Math.random()*6.283;c.vx=Math.cos(a)*300;c.vy=Math.sin(a)*300;}}
 function startFinal(b){
   b.show={t0:performance.now(),kind:'final',dur:1.0};b.g=0;b.cnt=0;b.ult=10;b.ftxt=performance.now();playFinal();playMusic();tenStageRelease(b);
