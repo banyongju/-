@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v2.34</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v2.35</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12506,7 +12506,7 @@ function drawTenForm(){const now=performance.now()/1000;
     if(txt){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 22px system-ui,sans-serif';muteTxt=false;colorText(txt,W/2,H-30,'first');ctx.restore();}}}
 
 /* 1010이 전멸하면 네온 J(로봇)가 직접 싸움 */
-function tenSpawnJ(b){const a0=Math.random()*6.283,J={id:90+b.team,x:W/2,y:H*.35,vx:Math.cos(a0)*235,vy:Math.sin(a0)*235,r:34,hp:200,maxHp:200,c:'#ff4fd8',t:0,len:0,dmg:0,cap:0,spin:0,ang:0,flash:0,alive:true,name:'',skill:null,g:0,boost:0,img:null,treasure:false,show:null,seq:null,si:0,ult:999,p:b.p,team:b.team,clone:true,own:b,tenJ:true,jT:1.6,jS:5,jHop:0};
+function tenSpawnJ(b){const a0=Math.random()*6.283,J={id:90+b.team,x:W/2,y:H*.35,vx:Math.cos(a0)*235,vy:Math.sin(a0)*235,r:34,hp:200,maxHp:200,c:'#ff4fd8',t:0,len:0,dmg:0,cap:0,spin:0,ang:0,flash:0,alive:true,name:'',skill:null,g:0,boost:0,img:null,treasure:false,show:null,seq:null,si:0,ult:999,p:b.p,team:b.team,clone:true,own:b,neonJ:true,jT:1.6,jS:5,jHop:0};
   balls.push(J);b.tenJball=J;shk=Math.max(shk,.5);scrFlash=Math.max(scrFlash,.3);burst(J.x,J.y,'#ff4fd8',40,420);tfx.push({k:'ring',x:J.x,y:J.y,r0:20,r1:240,col:'#ff4fd8',t:0,life:.6});return J;}
 function tenJStep(J,dt){if(!J.alive)return;const T=nearest(J);
   if(J.jHop>0){J.jHop-=dt;if(J.jHop<=0){shk=Math.max(shk,.45);burst(J.x,J.y,'#ff4fd8',30,420);tfx.push({k:'ring',x:J.x,y:J.y,r0:20,r1:150,col:'#ff4fd8',t:0,life:.45});tBits(J.x,J.y,20,['#ff4fd8','#ffffff','#9dff6a'],420);
@@ -12515,7 +12515,7 @@ function tenJStep(J,dt){if(!J.alive)return;const T=nearest(J);
   if(J.jVol){const V=J.jVol;V.t+=dt;while(V.n<4&&V.t>=.3+V.n*.2){V.n++;J.jSay={txt:String(V.n),t:0};const T2=nearest(J);if(T2)V.a=Math.atan2(T2.y-J.y,T2.x-J.x);for(const k of [-1,0,1])tenJBolts.push({x:J.x,y:J.y-10,a:V.a+k*.12,t:0,hit:{},team:J.team,src:J});tfx.push({k:'ring',x:J.x,y:J.y-10,r0:10,r1:40,col:'#ff2d37',t:0,life:.2});}if(V.n>=4&&V.t>1.3)J.jVol=null;}
   if(J.jSay){J.jSay.t+=dt;if(J.jSay.t>.5)J.jSay=null;}
   J.jS-=dt;if(J.jS<=0){J.jS=6.5;J.jHop=.35;}J.jRot=(J.jRot||0)+dt*1.4;} /* 메카는 일반 볼처럼 튕겨 다님 */
-function drawTenJ(){const now=performance.now()/1000;for(const J of balls){if(!J.alive||!J.tenJ)continue;const R=J.r,sq=J.jHop>0?1+.25*Math.sin((1-J.jHop/.35)*Math.PI):1;
+function drawTenJ(){const now=performance.now()/1000;for(const J of balls){if(!J.alive||!J.neonJ)continue;const R=J.r,sq=J.jHop>0?1+.25*Math.sin((1-J.jHop/.35)*Math.PI):1;
   ctx.save();ctx.translate(J.x,J.y);ctx.scale(sq,1/sq);
   /* 메카 볼: 금속 테두리 + 1010 멤버 얼굴 홀로그램 룰렛(3등분) */
   let g=ctx.createRadialGradient(-R*.35,-R*.4,R*.1,0,0,R);g.addColorStop(0,'#e6edf2');g.addColorStop(.6,'#9aa5ad');g.addColorStop(1,'#5f6a73');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fill();
@@ -12713,7 +12713,7 @@ function draw(){
   const drawOrder=balls.some(x=>x.ally===true)?balls.slice().sort((a,b2)=>(a.ally===true?0:1)-(b2.ally===true?0:1)):balls;
   for(const b of drawOrder){
     if(!b.alive)continue;
-    if(b.hbsWifeHide||b.evHide||b.agHide||b.tenHidden||b.tenJ)continue;
+    if(b.hbsWifeHide||b.evHide||b.agHide||b.tenHidden||b.neonJ)continue;
     if(b.stanleyJumpT>0)continue; // 스탠리 스킬: 높이 점프해 화면에서 완전히 사라진 동안은 본체도 그리지 않음
     // 황보승 필살기: 보승이 본인은 화면에 그대로 남아있고(사라지지 않음), 대신 오리지널 디자인의 소환수가 나와서 망치를 내려찍음(drawHbsUltFx/drawHbsHammerFx)
     const z=b.z||0;
