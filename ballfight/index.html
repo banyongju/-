@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v2.32</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v2.33</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12506,22 +12506,30 @@ function drawTenForm(){const now=performance.now()/1000;
     if(txt){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 22px system-ui,sans-serif';muteTxt=false;colorText(txt,W/2,H-30,'first');ctx.restore();}}}
 
 /* 1010이 전멸하면 네온 J(로봇)가 직접 싸움 */
-function tenSpawnJ(b){const J={id:90+b.team,x:W/2,y:H*.28,vx:0,vy:0,r:40,hp:200,maxHp:200,c:'#ff4fd8',t:0,len:0,dmg:0,cap:0,spin:0,ang:0,flash:0,alive:true,name:'',skill:null,g:0,boost:0,img:null,treasure:false,show:null,seq:null,si:0,ult:999,p:b.p,team:b.team,clone:true,own:b,tenJ:true,jT:1.6,jS:5,jHop:0};
+function tenSpawnJ(b){const a0=Math.random()*6.283,J={id:90+b.team,x:W/2,y:H*.35,vx:Math.cos(a0)*235,vy:Math.sin(a0)*235,r:34,hp:200,maxHp:200,c:'#ff4fd8',t:0,len:0,dmg:0,cap:0,spin:0,ang:0,flash:0,alive:true,name:'',skill:null,g:0,boost:0,img:null,treasure:false,show:null,seq:null,si:0,ult:999,p:b.p,team:b.team,clone:true,own:b,tenJ:true,jT:1.6,jS:5,jHop:0};
   balls.push(J);b.tenJball=J;shk=Math.max(shk,.5);scrFlash=Math.max(scrFlash,.3);burst(J.x,J.y,'#ff4fd8',40,420);tfx.push({k:'ring',x:J.x,y:J.y,r0:20,r1:240,col:'#ff4fd8',t:0,life:.6});return J;}
 function tenJStep(J,dt){if(!J.alive)return;const T=nearest(J);
   if(J.jHop>0){J.jHop-=dt;if(J.jHop<=0){shk=Math.max(shk,.45);burst(J.x,J.y,'#ff4fd8',30,420);tfx.push({k:'ring',x:J.x,y:J.y,r0:20,r1:150,col:'#ff4fd8',t:0,life:.45});tBits(J.x,J.y,20,['#ff4fd8','#ffffff','#9dff6a'],420);
       for(const o of balls){if(!o.alive||o.team===J.team||air(o))continue;const d=Math.hypot(o.x-J.x,o.y-J.y);if(d<130+o.r){const prev=curAtk;curAtk=J;hurt(o,10);curAtk=prev;const a=Math.atan2(o.y-J.y,o.x-J.x);o.vx+=Math.cos(a)*560;o.vy+=Math.sin(a)*560;}}}}
-  else if(T){const dx=T.x-J.x,dy=T.y-J.y,d=Math.hypot(dx,dy)||1;if(d>130){J.x+=dx/d*85*dt;J.y+=dy/d*85*dt;}}
-  J.vx=0;J.vy=0;J.x=Math.max(J.r,Math.min(W-J.r,J.x));J.y=Math.max(J.r+40,Math.min(H-J.r,J.y));
   J.jT-=dt;if(J.jT<=0&&T){J.jT=2.4;J.jVol={n:0,t:0,a:Math.atan2(T.y-J.y,T.x-J.x)};J.jSay={txt:'Fire!',t:0};}
   if(J.jVol){const V=J.jVol;V.t+=dt;while(V.n<4&&V.t>=.3+V.n*.2){V.n++;J.jSay={txt:String(V.n),t:0};const T2=nearest(J);if(T2)V.a=Math.atan2(T2.y-J.y,T2.x-J.x);for(const k of [-1,0,1])tenJBolts.push({x:J.x,y:J.y-10,a:V.a+k*.12,t:0,hit:{},team:J.team,src:J});tfx.push({k:'ring',x:J.x,y:J.y-10,r0:10,r1:40,col:'#ff2d37',t:0,life:.2});}if(V.n>=4&&V.t>1.3)J.jVol=null;}
   if(J.jSay){J.jSay.t+=dt;if(J.jSay.t>.5)J.jSay=null;}
-  J.jS-=dt;if(J.jS<=0){J.jS=6.5;J.jHop=.7;}}
-function drawTenJ(){for(const J of balls){if(!J.alive||!J.tenJ)continue;const hop=J.jHop>0?Math.sin((1-J.jHop/.7)*Math.PI)*70:0,h=170;
-  ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(J.x,J.y+h*.38,40*(1-hop/140),12*(1-hop/140),0,0,6.283);ctx.fill();ctx.restore();
-  if(J.flash>0){ctx.save();ctx.filter='brightness(1.8)';}drawTenRobot(J.x,J.y-h*.6-hop,h,!!J.jVol);if(J.flash>0)ctx.restore();
-  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 13px system-ui,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(String(Math.ceil(J.hp)),J.x,J.y+h*.42);ctx.fillStyle='#fff';ctx.fillText(String(Math.ceil(J.hp)),J.x,J.y+h*.42);
-  if(J.jSay){ctx.font='900 '+(J.jSay.txt.length>1?24:34)+'px system-ui,sans-serif';ctx.shadowColor='#ff4fd8';ctx.shadowBlur=16;ctx.lineWidth=5;ctx.strokeStyle='rgba(40,0,40,.8)';ctx.strokeText(J.jSay.txt,J.x,J.y-h*.7-hop);ctx.fillStyle='#ff8ff0';ctx.fillText(J.jSay.txt,J.x,J.y-h*.7-hop);}ctx.restore();}}
+  J.jS-=dt;if(J.jS<=0){J.jS=6.5;J.jHop=.35;}} /* 메카는 일반 볼처럼 튕겨 다님 */
+function drawTenJ(){const now=performance.now()/1000;for(const J of balls){if(!J.alive||!J.tenJ)continue;const R=J.r,sq=J.jHop>0?1+.25*Math.sin((1-J.jHop/.35)*Math.PI):1;
+  ctx.save();ctx.translate(J.x,J.y);ctx.scale(sq,1/sq);
+  /* 메카 볼: 금속 몸체 + 초록 유리 캡슐 + 1010 마스크 */
+  let g=ctx.createRadialGradient(-R*.35,-R*.4,R*.1,0,0,R);g.addColorStop(0,'#e6edf2');g.addColorStop(.6,'#9aa5ad');g.addColorStop(1,'#5f6a73');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fill();
+  const cg=ctx.createLinearGradient(-R*.6,0,R*.6,0);cg.addColorStop(0,'#0c3a2e');cg.addColorStop(.5,J.jVol?'#2fd88a':'#1f9a66');cg.addColorStop(1,'#0c3a2e');ctx.fillStyle=cg;ctx.beginPath();ctx.roundRect?ctx.roundRect(-R*.58,-R*.55,R*1.16,R*1.1,R*.3):ctx.rect(-R*.58,-R*.55,R*1.16,R*1.1);ctx.fill();
+  ctx.save();ctx.shadowColor='#8dff6a';ctx.shadowBlur=12;ctx.strokeStyle='#9dff6a';ctx.lineWidth=2.2;const k=R/34;ctx.beginPath();ctx.moveTo(-11*k,-15*k);ctx.lineTo(11*k,-15*k);ctx.lineTo(14*k,6*k);ctx.lineTo(6*k,20*k);ctx.lineTo(-6*k,20*k);ctx.lineTo(-14*k,6*k);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(-9*k,0);ctx.lineTo(-3*k,0);ctx.moveTo(3*k,0);ctx.lineTo(9*k,0);ctx.moveTo(0,3*k);ctx.lineTo(0,12*k);ctx.stroke();ctx.restore();
+  ctx.shadowColor='#ffffff';ctx.shadowBlur=10;ctx.strokeStyle='#eef7ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,R-1.5,0,6.283);ctx.stroke();ctx.shadowBlur=0;
+  for(const sd of [-1,1]){ctx.fillStyle='#ffffff';ctx.shadowColor='#ffffff';ctx.shadowBlur=10;ctx.fillRect(sd*R*.8-3,-R*.2,6,R*.4);ctx.shadowBlur=0;}
+  if(J.flash>0){ctx.globalAlpha=Math.min(1,J.flash*5);ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fill();ctx.globalAlpha=1;}
+  ctx.restore();
+  /* 위에 조그맣게 올라탄 네온 J */
+  const jr=R*.42,jx=J.x,jy=J.y-R*sq-jr*.75+Math.sin(now*5)*1.5;ctx.save();ctx.strokeStyle='#eee6ff';ctx.lineWidth=2;ctx.shadowColor='#c9b6ff';ctx.shadowBlur=10;ctx.beginPath();ctx.ellipse(jx,J.y-R*sq+2,jr*1.1,jr*.3,0,0,6.283);ctx.stroke();ctx.shadowBlur=0;
+  ctx.beginPath();ctx.arc(jx,jy,jr,0,6.283);ctx.fillStyle='#0a1420';ctx.fill();ctx.save();ctx.clip();if(neonJImg.complete&&neonJImg.naturalWidth)ctx.drawImage(neonJImg,jx-jr,jy-jr,jr*2,jr*2);ctx.restore();ctx.strokeStyle='#5dff7a';ctx.shadowColor='#3dff6a';ctx.shadowBlur=10;ctx.lineWidth=2;ctx.stroke();ctx.restore();
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 13px system-ui,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(String(Math.ceil(J.hp)),J.x,J.y+R+12);ctx.fillStyle='#fff';ctx.fillText(String(Math.ceil(J.hp)),J.x,J.y+R+12);
+  if(J.jSay){ctx.font='900 '+(J.jSay.txt.length>1?22:30)+'px system-ui,sans-serif';ctx.shadowColor='#ff4fd8';ctx.shadowBlur=16;ctx.lineWidth=5;ctx.strokeStyle='rgba(40,0,40,.8)';ctx.strokeText(J.jSay.txt,J.x,jy-jr-18);ctx.fillStyle='#ff8ff0';ctx.fillText(J.jSay.txt,J.x,jy-jr-18);}ctx.restore();}}
 function tenStageStart(){for(const b of balls){if(b.skill!=='seq'||b.clone||b.dummy||!b.alive)continue;spawnClones(b);playMusic();b.tenHidden=true;b.seq=['lor'];b.si=0;b.maxHp=250;b.hp=250;b.tenRev=false;b.tenMach=null;b.tenPh=null;b.tenPhN=0;b.tenRevAt=null;b.tenJball=null;b.tenPre=true;
   b.cl.forEach((c,i)=>{if(!c)return;c.tenIdx=i;c.form=true;c.hp=c.maxHp=50;c.shield=0;c.sx=W*(.18+[0,4,2,1,3][i]*.16); /* 무대 순서: 빨강 초록 하양 파랑 노랑 */c.sy=Math.max(40,H*.09);c.x=c.sx;c.y=c.sy;c.vx=c.vy=0;c.seq=['lor'];c.si=0;c.g=i*.18;});}}
 function tenStageRelease(b){if(!b.cl)return;b.tenFree=true;for(const c of b.cl){if(!c||!c.alive||!c.stage)continue;c.stage=false;c.seq=['lor','jam','sky','buff','shield'];const a=Math.random()*6.283;c.vx=Math.cos(a)*300;c.vy=Math.sin(a)*300;}}
