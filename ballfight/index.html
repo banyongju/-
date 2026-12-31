@@ -5846,7 +5846,7 @@ function evoltoStep(b,dt){
       const NT=evNearest(b);const bx=b.x,by=b.y+b.r*.95;if(NT&&B.t<.25)B.a=Math.atan2(NT.y-by,NT.x-bx);
       const ca=Math.cos(B.a),sa=Math.sin(B.a),sx=bx+ca*12,sy=by+sa*12,L=Math.hypot(W,H);
       if(B.t>.2){B.tick-=dt;
-        if(Math.random()<dt*70){const sp=380+Math.random()*420,d=Math.random()*Math.min(L,600),j=(Math.random()-.5)*1.6;evCorn.push({x:sx+ca*d,y:sy+sa*d,vx:Math.cos(B.a+j)*sp*.5-sa*(Math.random()-.5)*300,vy:Math.sin(B.a+j)*sp*.5+ca*(Math.random()-.5)*300,z:4,vz:150+Math.random()*200,rot:Math.random()*6,vr:(Math.random()-.5)*20,t:0,brown:Math.random()<.35});}
+        B.cornT=(B.cornT||0)-dt;while(B.cornT<=0){B.cornT+=.028;const sp=1100+Math.random()*500,j=(Math.random()-.5)*.22,aa=B.a+j; /* 똥싸포: 옥수수가 탄환처럼 발사 */evCorn.push({x:sx+ca*14,y:sy+sa*14,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,z:6,vz:0,rot:aa,vr:0,t:0,brown:Math.random()<.35,bul:true,team:b.team,src:b});}
         if(B.tick<=0){B.tick=.1;for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const rx=o.x-sx,ry=o.y-sy,along=rx*ca+ry*sa,perp=Math.abs(-rx*sa+ry*ca);if(along>-o.r&&perp<o.r+16){const prev=curAtk;curAtk=b;hurt(o,3);curAtk=prev;o.vx+=ca*60;o.vy+=sa*60;}}}}
       if(B.t>.2){if(!B.launched){B.launched=1;shk=Math.max(shk,.35);burst(sx,sy,'#7a4a22',20,380);}
         const tv=950;b.vx+=(-ca*tv-b.vx)*Math.min(1,dt*10);b.vy+=(-sa*tv-b.vy)*Math.min(1,dt*10);
@@ -5933,11 +5933,15 @@ function evDrawBeam(b){const B=b.evPoopBeam;if(!B||!b.alive||b.evAwake)return;co
   ctx.fillStyle='rgba(200,140,60,.85)';ctx.fillRect(0,-w*.22,L,w*.44);
   ctx.fillStyle='rgba(70,40,10,.9)';for(let i=0;i<30;i++){const x=((i*53+now*900)%L);ctx.beginPath();ctx.ellipse(x,Math.sin(i*7)*w*.45,6,3,0,0,6.283);ctx.fill();}
   ctx.restore();}
-function evDrawCorn(){for(const c of evCorn){ctx.save();ctx.translate(c.x,c.y-c.z);ctx.rotate(c.rot);ctx.globalAlpha=c.z<=0?Math.max(0,1-(c.t-c.land)/3):1;
+function evDrawCorn(){for(const c of evCorn){if(c.bul){ctx.save();ctx.strokeStyle='rgba(255,220,90,.6)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(c.x,c.y-c.z);ctx.lineTo(c.x-c.vx*.018,c.y-c.z-c.vy*.018);ctx.stroke();ctx.restore();}ctx.save();ctx.translate(c.x,c.y-c.z);ctx.rotate(c.bul?c.rot+Math.PI/2:c.rot);if(c.bul)ctx.scale(1.6,1.6);ctx.globalAlpha=c.z<=0?Math.max(0,1-(c.t-c.land)/3):1;
   ctx.fillStyle=c.brown?'#9a6a1e':'#f4c430';ctx.strokeStyle=c.brown?'#5a3a10':'#b88a10';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-3,-3.5);ctx.quadraticCurveTo(0,-5.5,3,-3.5);ctx.lineTo(2.2,3);ctx.quadraticCurveTo(0,4.5,-2.2,3);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='rgba(255,250,210,.7)';ctx.beginPath();ctx.ellipse(-.6,-2,1,1.6,0,0,6.283);ctx.fill();ctx.restore();}}
 function evoltoGlobalStep(dt){
-  for(const c of evCorn){c.t+=dt;if(c.z>0){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vz-=900*dt;c.z+=c.vz*dt;c.rot+=c.vr*dt;if(c.z<=0){c.z=0;c.land=c.t;if(Math.random()<.3)evSplats.push({x:c.x,y:c.y,r:2+Math.random()*3,rot:0,seed:Math.random()*9,drop:true,poo:true});}}}
+  for(const c of evCorn){if(c.bul){c.t+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;let hit=c.x<0||c.x>W||c.y<0||c.y>H||c.t>1.2;
+      if(!hit)for(const o of balls){if(!o.alive||o.team===c.team||air(o))continue;if(Math.hypot(o.x-c.x,o.y-c.y)<o.r+4){const prev=curAtk;curAtk=c.src;hurt(o,.6);curAtk=prev;o.vx+=c.vx*.02;o.vy+=c.vy*.02;burst(c.x,c.y,'#f4c430',2,120);hit=true;break;}}
+      if(hit){c.bul=false;c.x=Math.max(2,Math.min(W-2,c.x));c.y=Math.max(2,Math.min(H-2,c.y));c.vx*=-.12;c.vy*=-.12;c.vz=120+Math.random()*120;c.vr=(Math.random()-.5)*20;}
+      continue;}
+    c.t+=dt;if(c.z>0){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vz-=900*dt;c.z+=c.vz*dt;c.rot+=c.vr*dt;if(c.z<=0){c.z=0;c.land=c.t;if(Math.random()<.3)evSplats.push({x:c.x,y:c.y,r:2+Math.random()*3,rot:0,seed:Math.random()*9,drop:true,poo:true});}}}
   evCorn=evCorn.filter(c=>c.z>0||c.t-c.land<3);if(evCorn.length>400)evCorn.splice(0,evCorn.length-400);
   for(const p of evPoops){p.t+=dt;
     if(!p.boom&&(p.t>.35||fevDuo())&&p.fuse-p.t>.12){for(const o of balls){if(!o.alive||o.team===p.team||air(o))continue;if(Math.hypot(o.x-p.x,o.y-p.y)<o.r+11*p.s){p.fuse=p.t+.12;break;}}}
