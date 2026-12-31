@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v2.52</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v2.53</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -2074,7 +2074,7 @@ function hurt(b,d){
   if(b.glow)d*=.9; // 굴절빛나! 각성: 공격력 2배는 삭제하고, 대신 받는 피해를 소폭(10%)만 경감
   if(b.bakeTransformed)d*=.5;
   if(b.boseungAwaken)d*=2/3;
-  if(b.shield>0){const cost=d*2;if(b.shield>=cost){b.shield-=cost;fl.push({x:b.x,y:b.y-b.r,life:.6,t:'-'+Math.ceil(cost),col:b.skill==='wng'?'#7fbfff':'#ff8fd8'});b.flash=.1;return;}d-=b.shield/2;fl.push({x:b.x,y:b.y-b.r,life:.6,t:'-'+Math.ceil(b.shield),col:b.skill==='wng'?'#7fbfff':'#ff8fd8'});b.shield=0;b.flash=.1;}
+  if(b.shield>0){const cost=d; /* 보호막 피해 2배 삭제 */if(b.shield>=cost){b.shield-=cost;fl.push({x:b.x,y:b.y-b.r,life:.6,t:'-'+Math.ceil(cost),col:b.skill==='wng'?'#7fbfff':'#ff8fd8'});b.flash=.1;return;}d-=b.shield;fl.push({x:b.x,y:b.y-b.r,life:.6,t:'-'+Math.ceil(b.shield),col:b.skill==='wng'?'#7fbfff':'#ff8fd8'});b.shield=0;b.flash=.1;}
   // 분노용주(본체/미니용주 공통): 피해를 입으면 (아직 폭주 전이면) 바로 폭주 상태에 돌입한다
   if(!b.dummy&&isRageUnit(b)&&!b.raging)rageEnter(b);
   if(!b.dummy&&isRageUnit(b)&&b.raging){
@@ -12517,13 +12517,13 @@ function drawTenForm(){const now=performance.now()/1000;
 /* 1010이 전멸하면 네온 J(로봇)가 직접 싸움 */
 function tenSpawnJ(b){const a0=Math.random()*6.283,J={id:90+b.team,x:W/2,y:H*.35,vx:Math.cos(a0)*235,vy:Math.sin(a0)*235,r:34,hp:250,maxHp:250,c:'#ff4fd8',t:0,len:0,dmg:0,cap:0,spin:0,ang:0,flash:0,alive:true,name:'',skill:null,g:0,boost:0,img:null,treasure:false,show:null,seq:null,si:0,ult:999,p:b.p,team:b.team,clone:true,own:b,neonJ:true,jT:1.6,jS:5,jHop:0};
   balls.push(J);b.tenJball=J;shk=Math.max(shk,.5);scrFlash=Math.max(scrFlash,.3);burst(J.x,J.y,'#ff4fd8',40,420);tfx.push({k:'ring',x:J.x,y:J.y,r0:20,r1:240,col:'#ff4fd8',t:0,life:.6});return J;}
-const NJ_COLS=[0,1,3,4],NJ_LINE={0:[3.7,1.4],3:[1.55,1.55,8.65,.85],4:[6.05,2.15]} /* 빨강 Realtek Slash, 파랑 Collateral Damage Attack, 초록 나머지 */,NJ_CYC=3; /* 빨강 톱니돌진, 노랑 미사일, 초록 연쇄링, 파랑 톤파 */
+const NJ_COLS=[0,1,3,4],NJ_LINE={0:[3.7,1.4],1:[6.05,2.15],3:[1.55,1.55],4:[8.65,.85]} /* 빨강 Realtek Slash, 노랑(미사일) Collateral Damage, 파랑(톤파) Attack!, 초록 나머지 */,NJ_CYC=3; /* 빨강 톱니돌진, 노랑 미사일, 초록 연쇄링, 파랑 톤파 */
 function njHit(J,o,d,kn,ax,ay){const prev=curAtk;curAtk=J;hurt(o,d);curAtk=prev;const a=Math.atan2(o.y-ay,o.x-ax);o.vx+=Math.cos(a)*kn;o.vy+=Math.sin(a)*kn;}
 function njFoes(J){return balls.filter(o=>o.alive&&o.team!==J.team&&!air(o)&&!o.tenHidden);}
 function tenNJAttack(J,c){const L=NJ_LINE[c];if(L){tenVoice(njbuf,L[0],L[1],0,1.7);if(L[2]!==undefined)tenVoice(njbuf,L[2],L[3],L[1]+.05,1.7);}const T=nearest(J);
   if(c===0){if(!T)return;J.njA={k:0,t:0,hx:J.x,hy:J.y,tx:T.x,ty:T.y,hit:{}};}
   else if(c===1){J.njA={k:1,t:0,cx:W/2,cy:H/2,boom:0};}
-  else if(c===3){const fs=njFoes(J),pts=[];for(let i=0;i<6;i++){const f=fs.length?fs[i%fs.length]:null,bx=f?f.x:W*(.2+Math.random()*.6),by=f?f.y:H*(.2+Math.random()*.6),a=Math.random()*6.283,r=i<fs.length?Math.random()*30:50+Math.random()*120;pts.push({x:Math.max(40,Math.min(W-40,bx+Math.cos(a)*r)),y:Math.max(40,Math.min(H-40,by+Math.sin(a)*r)),sx:J.x,sy:J.y,te:.62+i*.14,done:0});}J.njA={k:3,t:0,pts};}
+  else if(c===3){const fs=njFoes(J),pts=[],N=13;let te=.5; /* 링 많이, 변칙적으로 */for(let i=0;i<N;i++){const f=fs.length&&Math.random()<.55?fs[Math.floor(Math.random()*fs.length)]:null,bx=f?f.x+(f.vx||0)*.4:W*(.1+Math.random()*.8),by=f?f.y+(f.vy||0)*.4:H*(.1+Math.random()*.8),a=Math.random()*6.283,r=f?Math.random()*70:Math.random()*60;te+=.06+Math.random()*.16;pts.push({x:Math.max(40,Math.min(W-40,bx+Math.cos(a)*r)),y:Math.max(40,Math.min(H-40,by+Math.sin(a)*r)),sx:J.x,sy:J.y,te,fly:.25+Math.random()*.25,arc:30+Math.random()*120,rr:44+Math.random()*36,done:0});}J.njA={k:3,t:0,pts};}
   else if(c===4){const m=60;J.njA={k:4,t:0,sx:J.x,sy:J.y,path:[[m,m],[W-m,m],[W-m,H-m],[m,H-m],[m,m]],hit:{}};}
   if(J.njA){J.vx=0;J.vy=0;}}
 function njPerim(P,u){/* u 0..1 따라 경로 위치 */let tot=0;const seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);tot+=l;}let d=u*tot;for(let i=0;i<seg.length;i++){if(d<=seg[i]||i===seg.length-1){const f=Math.min(1,d/seg[i]);return [P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f];}d-=seg[i];}return P[0];}
@@ -12543,8 +12543,8 @@ function tenNJAtkStep(J,dt){const A=J.njA;A.t+=dt;const t=A.t;J.vx=0;J.vy=0;let 
         for(const o of njFoes(J)){if(Math.hypot(o.x-A.cx,o.y-A.cy)<150+o.r)njHit(J,o,18,720,A.cx,A.cy);}}}
     if(t>1.7)end=true;}
   else if(A.k===3){ /* 초록: 링 뿌려서 연쇄 폭발 */
-    for(const p of A.pts){if(!p.done&&t>=p.te){p.done=1;shk=Math.max(shk,.3);burst(p.x,p.y,'#3dff6a',22,380);tBits(p.x,p.y,12,['#3dff6a','#ffffff','#b6ff4a'],380);tfx.push({k:'ring',x:p.x,y:p.y,r0:14,r1:84,col:'#3dff6a',t:0,life:.35});
-      for(const o of njFoes(J)){if(Math.hypot(o.x-p.x,o.y-p.y)<64+o.r)njHit(J,o,7,380,p.x,p.y);}}}
+    for(const p of A.pts){if(!p.done&&t>=p.te){p.done=1;shk=Math.max(shk,.3);burst(p.x,p.y,'#3dff6a',22,380);tBits(p.x,p.y,12,['#3dff6a','#ffffff','#b6ff4a'],380);tfx.push({k:'ring',x:p.x,y:p.y,r0:14,r1:p.rr+20,col:'#3dff6a',t:0,life:.35});
+      for(const o of njFoes(J)){if(Math.hypot(o.x-p.x,o.y-p.y)<p.rr+o.r)njHit(J,o,5,340,p.x,p.y);}}}
     if(t>A.pts[A.pts.length-1].te+.3)end=true;}
   else if(A.k===4){ /* 파랑: 푸른 톤파 들고 빙글빙글 돌며 맵 한 바퀴 */
     if(t<.25){const u=t/.25;J.x=A.sx+(A.path[0][0]-A.sx)*u;J.y=A.sy+(A.path[0][1]-A.sy)*u;}
@@ -12557,8 +12557,9 @@ function njSpin(J){J.njState='spin';J.njSpinT=0;J.njCn=(J.njCn===undefined?0:J.n
 function tenJStep(J,dt){if(!J.alive)return;
   if(J.njState===undefined)njSpin(J);J.njSpinT+=dt;
   if(J.njState==='spin'){if(J.njSpinT>=1.05){J.njState='atk';tenNJAttack(J,J.njRes);}}
-  else if(J.njState==='atk'){if(J.njA)tenNJAtkStep(J,dt);if(!J.njA){J.njState='wait';J.njW=2;}} /* 무기 쓰고 */
-  else{J.njW-=dt;if(J.njW<=0)njSpin(J);} /* 2초 뒤 다시 */
+  else if(J.njState==='atk'){if(J.njA)tenNJAtkStep(J,dt);if(!J.njA){J.njState='wait';J.njW=2;}}
+  else if(J.njA)tenNJAtkStep(J,dt); /* 무기 쓰고 */
+  else{J.njW-=dt;if(J.njW<=0&&!J.njA)njSpin(J);} /* 2초 뒤 다시 */
   J.jRot=(J.jRot||0)+dt*1.4;}
 function njDrawFx(J,now){const A=J.njA;if(!A)return;ctx.save();
   if(A.k===1&&!A.boom){ /* 큰 조준점 */const p=Math.min(1,A.t/.35),R0=120*(1.6-.6*p),pul=.7+.3*Math.sin(now*16);ctx.translate(A.cx,A.cy);ctx.globalAlpha=p;ctx.shadowColor='#ffd84a';ctx.shadowBlur=18;
@@ -12571,8 +12572,8 @@ function njDrawFx(J,now){const A=J.njA;if(!A)return;ctx.save();
     ctx.fillStyle='rgba(255,154,46,.8)';ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(-40-Math.random()*14,-5);ctx.lineTo(-40-Math.random()*14,5);ctx.closePath();ctx.fill();
     ctx.fillStyle='#e8eef2';ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(6,-6);ctx.lineTo(-14,-6);ctx.lineTo(-14,6);ctx.lineTo(6,6);ctx.closePath();ctx.fill();ctx.fillStyle='#ffd84a';ctx.fillRect(-14,-8,6,16);}
   ctx.restore();
-  if(A.k===3)for(const p of A.pts){if(p.done)continue;const u=Math.min(1,A.t/.4),x=p.sx+(p.x-p.sx)*u,y=p.sy+(p.y-p.sy)*u-Math.sin(u*Math.PI)*60,pul=.6+.4*Math.sin(now*18);ctx.save();
-    /* 바닥 조준점 */ctx.globalAlpha=u;ctx.strokeStyle='rgba(61,255,106,'+pul+')';ctx.shadowColor='#3dff6a';ctx.shadowBlur=12;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y,62,62*.5,0,0,6.283);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-14,p.y);ctx.lineTo(p.x+14,p.y);ctx.moveTo(p.x,p.y-8);ctx.lineTo(p.x,p.y+8);ctx.stroke();ctx.fillStyle='rgba(61,255,106,.12)';ctx.beginPath();ctx.ellipse(p.x,p.y,62,31,0,0,6.283);ctx.fill();
+  if(A.k===3)for(const p of A.pts){if(p.done)continue;const u=Math.min(1,A.t/p.fly),x=p.sx+(p.x-p.sx)*u,y=p.sy+(p.y-p.sy)*u-Math.sin(u*Math.PI)*p.arc,pul=.6+.4*Math.sin(now*18);ctx.save();
+    /* 바닥 조준점 */ctx.globalAlpha=u;ctx.strokeStyle='rgba(61,255,106,'+pul+')';ctx.shadowColor='#3dff6a';ctx.shadowBlur=12;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y,p.rr,p.rr*.5,0,0,6.283);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-14,p.y);ctx.lineTo(p.x+14,p.y);ctx.moveTo(p.x,p.y-8);ctx.lineTo(p.x,p.y+8);ctx.stroke();ctx.fillStyle='rgba(61,255,106,.12)';ctx.beginPath();ctx.ellipse(p.x,p.y,p.rr,p.rr*.5,0,0,6.283);ctx.fill();
     /* 날아가는 초록 링 */ctx.globalAlpha=1;ctx.lineWidth=5;ctx.strokeStyle='#7dff9a';ctx.beginPath();ctx.ellipse(x,y,13,13*(.5+.5*Math.abs(Math.sin(now*12+p.te*9))),now*6,0,6.283);ctx.stroke();ctx.restore();}}
 function njDrawWeap(J,now){const A=J.njA;if(!A)return;ctx.save();
   if(A.k===0){ /* 붉은 피자커터 톱니 */const a=Math.atan2(A.ty-A.hy,A.tx-A.hx),x=J.x+Math.cos(a)*(J.r+16),y=J.y+Math.sin(a)*(J.r+16),R=22;
