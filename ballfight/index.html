@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v2.50</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v2.52</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12378,8 +12378,8 @@ function tenMachineStep(b,dt){const M=b.tenMach;M.t+=dt;
   for(const c of (b.cl||[])){if(!c||!c.alive)continue;const tx=c.tenTx??c.x,ty=c.tenTy??c.y;c.x+=(tx-c.x)*Math.min(1,dt*5);c.y+=(ty-c.y)*Math.min(1,dt*5);c.vx=0;c.vy=0;c.tenHidden=false;c.tenLock=Math.hypot(tx-c.x,ty-c.y)<4;}
   if(M.t>=1.3&&!M.done){M.done=1;b.tenRev=true;const mx=W/2,my=M.y+40;
     for(const c of (b.cl||[])){if(!c)continue;if(!c.alive){c.alive=true;c.x=mx;c.y=my;c.vx=0;c.vy=0;if(!balls.includes(c))balls.push(c);burst(c.x,c.y,'#ff4fd8',24,320);}
-      c.hp=c.maxHp=100;c.shield=75;c.shieldT=12;c.form=true;c.tenHidden=false;} /* Maintain Operation 이후: 체력 100, 보호막 75 */
-    b.maxHp=500;if(M.cut){b.ftxt=performance.now();try{playFinal();}catch(e){}} /* 'Party All Night'는 컷신 전용 */if(b.tenPre)b.tenStartAfter=true; /* 로봇이 완전히 떠난 뒤에 패턴 시작 */
+      c.hp=c.maxHp=75;c.shield=75;c.shieldT=12;c.form=true;c.tenHidden=false;} /* Maintain Operation 이후: 체력 75, 보호막 75 */
+    b.maxHp=375;if(M.cut){b.ftxt=performance.now();try{playFinal();}catch(e){}} /* 'Party All Night'는 컷신 전용 */if(b.tenPre)b.tenStartAfter=true; /* 로봇이 완전히 떠난 뒤에 패턴 시작 */
     shk=Math.max(shk,.4);scrFlash=Math.max(scrFlash,.3);tfx.push({k:'ring',x:mx,y:my,r0:20,r1:260,col:'#ff4fd8',t:0,life:.7});
     const CC=['#ff4fd8','#2ee6ff','#ffd84a','#7bff8a','#ff3b3b'];for(let i=0;i<50;i++){const a=Math.random()*6.283,v=200+Math.random()*380;tfx.push({k:'conf',x:mx,y:my,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,g:380,vr:(Math.random()-.5)*16,s:3+Math.random()*3,col:CC[i%5],t:0,life:1.4+Math.random()*.6});}}
   if(M.t>4.2){b.tenMach=null;if(b.tenStartAfter){b.tenStartAfter=false;b.tenPre=false;b.tenPh={i:0,t:0};b.tenPhN=0;}}}
@@ -12515,7 +12515,7 @@ function drawTenForm(){const now=performance.now()/1000;
     if(txt){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 22px system-ui,sans-serif';muteTxt=false;colorText(txt,W/2,H-30,'first');ctx.restore();}}}
 
 /* 1010이 전멸하면 네온 J(로봇)가 직접 싸움 */
-function tenSpawnJ(b){const a0=Math.random()*6.283,J={id:90+b.team,x:W/2,y:H*.35,vx:Math.cos(a0)*235,vy:Math.sin(a0)*235,r:34,hp:200,maxHp:200,c:'#ff4fd8',t:0,len:0,dmg:0,cap:0,spin:0,ang:0,flash:0,alive:true,name:'',skill:null,g:0,boost:0,img:null,treasure:false,show:null,seq:null,si:0,ult:999,p:b.p,team:b.team,clone:true,own:b,neonJ:true,jT:1.6,jS:5,jHop:0};
+function tenSpawnJ(b){const a0=Math.random()*6.283,J={id:90+b.team,x:W/2,y:H*.35,vx:Math.cos(a0)*235,vy:Math.sin(a0)*235,r:34,hp:250,maxHp:250,c:'#ff4fd8',t:0,len:0,dmg:0,cap:0,spin:0,ang:0,flash:0,alive:true,name:'',skill:null,g:0,boost:0,img:null,treasure:false,show:null,seq:null,si:0,ult:999,p:b.p,team:b.team,clone:true,own:b,neonJ:true,jT:1.6,jS:5,jHop:0};
   balls.push(J);b.tenJball=J;shk=Math.max(shk,.5);scrFlash=Math.max(scrFlash,.3);burst(J.x,J.y,'#ff4fd8',40,420);tfx.push({k:'ring',x:J.x,y:J.y,r0:20,r1:240,col:'#ff4fd8',t:0,life:.6});return J;}
 const NJ_COLS=[0,1,3,4],NJ_LINE={0:[3.7,1.4],3:[1.55,1.55,8.65,.85],4:[6.05,2.15]} /* 빨강 Realtek Slash, 파랑 Collateral Damage Attack, 초록 나머지 */,NJ_CYC=3; /* 빨강 톱니돌진, 노랑 미사일, 초록 연쇄링, 파랑 톤파 */
 function njHit(J,o,d,kn,ax,ay){const prev=curAtk;curAtk=J;hurt(o,d);curAtk=prev;const a=Math.atan2(o.y-ay,o.x-ax);o.vx+=Math.cos(a)*kn;o.vy+=Math.sin(a)*kn;}
@@ -12553,12 +12553,13 @@ function tenNJAtkStep(J,dt){const A=J.njA;A.t+=dt;const t=A.t;J.vx=0;J.vy=0;let 
     for(const o of njFoes(J)){if(A.hit[o.id])continue;if(Math.hypot(o.x-J.x,o.y-J.y)<o.r+J.r+40){A.hit[o.id]=1;njHit(J,o,11,560,J.x,J.y);shk=Math.max(shk,.35);burst(o.x,o.y,'#3aa8ff',22,420);tfx.push({k:'ring',x:o.x,y:o.y,r0:o.r,r1:o.r+60,col:'#3aa8ff',t:0,life:.3});}}
     if(Math.random()<.8)tfx.push({k:'bit',x:J.x,y:J.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,s:2+Math.random()*3,col:'#8fd0ff',t:0,life:.35});}
   if(end){J.njA=null;const a=Math.random()*6.283;J.vx=Math.cos(a)*235;J.vy=Math.sin(a)*235;}}
+function njSpin(J){J.njState='spin';J.njSpinT=0;J.njCn=(J.njCn===undefined?0:J.njCn+1);J.njRes=NJ_COLS[Math.floor(Math.random()*4)];tenVoice(njbuf,.05,.9,0,1.7);} /* 룰렛 돌릴 때마다 Stand down!! */
 function tenJStep(J,dt){if(!J.alive)return;
-  if(!J.njSD){J.njSD=1;tenVoice(njbuf,.05,.9,0,1.7);} /* 등장: Stand down!! */
-  J.slotT=(J.slotT||0)+dt;const cn=Math.floor(J.slotT/NJ_CYC),tc=J.slotT%NJ_CYC;
-  if(cn!==J.njCn){J.njCn=cn;J.njRes=NJ_COLS[Math.floor(Math.random()*4)];J.njFired=0;}
-  if(tc>=1.05&&!J.njFired&&!J.njA){J.njFired=1;tenNJAttack(J,J.njRes);} /* 룰렛 결과 색으로 공격 (3초마다) */
-  if(J.njA)tenNJAtkStep(J,dt);J.jRot=(J.jRot||0)+dt*1.4;}
+  if(J.njState===undefined)njSpin(J);J.njSpinT+=dt;
+  if(J.njState==='spin'){if(J.njSpinT>=1.05){J.njState='atk';tenNJAttack(J,J.njRes);}}
+  else if(J.njState==='atk'){if(J.njA)tenNJAtkStep(J,dt);if(!J.njA){J.njState='wait';J.njW=2;}} /* 무기 쓰고 */
+  else{J.njW-=dt;if(J.njW<=0)njSpin(J);} /* 2초 뒤 다시 */
+  J.jRot=(J.jRot||0)+dt*1.4;}
 function njDrawFx(J,now){const A=J.njA;if(!A)return;ctx.save();
   if(A.k===1&&!A.boom){ /* 큰 조준점 */const p=Math.min(1,A.t/.35),R0=120*(1.6-.6*p),pul=.7+.3*Math.sin(now*16);ctx.translate(A.cx,A.cy);ctx.globalAlpha=p;ctx.shadowColor='#ffd84a';ctx.shadowBlur=18;
     ctx.strokeStyle='rgba(255,216,74,'+pul+')';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,R0,0,6.283);ctx.stroke();ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,R0*.55,0,6.283);ctx.stroke();
@@ -12589,7 +12590,7 @@ function drawTenJ(){const now=performance.now()/1000;for(const J of balls){if(!J
   let g=ctx.createRadialGradient(-R*.35,-R*.4,R*.1,0,0,R);g.addColorStop(0,'#e6edf2');g.addColorStop(.6,'#9aa5ad');g.addColorStop(1,'#5f6a73');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fill();
   const SR=R*.8,SW=SR*2,SH=SR*2,sx=-SR,sy=-SR,RH=SH/3; /* 원형 홀로그램 화면 */
   ctx.fillStyle='#1b2329';ctx.beginPath();ctx.arc(0,0,SR+4,0,6.283);ctx.fill();ctx.fillStyle='#03141a';ctx.beginPath();ctx.arc(0,0,SR,0,6.283);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(0,0,SR,0,6.283);ctx.clip();
-  const st=J.slotT||0,cyc=NJ_CYC,tc=st%cyc,cn=Math.floor(st/cyc),V=11,tgtM=J.njRes===undefined?0:J.njRes;
+  const tc=J.njSpinT||0,cn=J.njCn||0,V=11,tgtM=J.njRes===undefined?0:J.njRes;
   for(let k=0;k<3;k++){const sk=.5+k*.2,seed=cn*5+k*2;let p,spin=tc<sk;
     if(spin)p=seed+V*tc;else{const p0=seed+V*sk;let tg=Math.floor(p0)+1;while(((tg%5)+5)%5!==tgtM)tg++;const u=Math.min(1,(tc-sk)/.15);p=p0+(tg-p0)*(1-Math.pow(1-u,3));}
     const y0=sy+k*RH,fl=Math.floor(p),fr=p-fl;
