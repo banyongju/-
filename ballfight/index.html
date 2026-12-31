@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v1.23</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v1.24</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -2624,8 +2624,8 @@ function startShow(b,force){
     for(let k=0;k<12;k++)lr.push({a:k/12*6.283,len:900,w:12,sp:1.6});
     bursts.push({t:2,rays:lr,long:true,hit:{}});
   }else if(mid){ /* 가사 '빛나': 기본 빛나보다 강하고 필살기보다 약함 — 3연속 파동 + 굵은 광선 */
-    for(let w=0;w<3;w++){const rays=[],m=Math.round((7+Math.floor(Math.random()*3))*(b.glow?1.3:1));for(let k=0;k<m;k++)rays.push({a:R(0,6.283),len:R(220,460),w:R(2,6),sp:R(-2.5,2.5)});
-      if(w===2)for(let k=0;k<8;k++)rays.push({a:k/8*6.283+R(-.1,.1),len:700,w:7,sp:.8});bursts.push({t:w*.3,rays,hit:{},mid:true});}
+    for(let w=0;w<3;w++){const rays=[],m=6+Math.floor(Math.random()*3);for(let k=0;k<m;k++)rays.push({a:R(0,6.283),len:R(220,460),w:R(2,6),sp:R(-2.5,2.5)});
+      if(w===2)for(let k=0;k<4;k++)rays.push({a:k/4*6.283+R(-.3,.3),len:700,w:7,sp:.8});bursts.push({t:w*.3,rays,hit:{},mid:true});}
   }else{
     const rays=[],m=(10+Math.floor(Math.random()*7))*(b.glow?2:1);
     for(let k=0;k<m;k++)rays.push({a:R(0,6.283),len:R(160,340),w:R(1.5,4.5),sp:R(-3,3)});
@@ -2847,7 +2847,7 @@ function prismGlobalStep(dt){for(const p of prisms){p.t+=dt;p.x+=p.vx*dt;p.y+=p.
   prisms=prisms.filter(p=>p.t<PRISM_LIFE&&p.src&&p.src.alive);}
 /* 광선 경로 추적: 프리즘에 닿으면 그 지점에서 3갈래 무지개빛으로 꺾임 */
 function prismTrace(x,y,ang,len,glow,depth,skip,col,src){
-  const pts=depth>0?rayBouncePath(x,y,ang,len,1):glow?rayBouncePath(x,y,ang,len):[{x,y},{x:x+Math.cos(ang)*len,y:y+Math.sin(ang)*len}]; /* 굴절된 빛은 항상 벽에 튕김 */
+  const pts=glow===null?[{x,y},{x:x+Math.cos(ang)*len,y:y+Math.sin(ang)*len}]:depth>0?rayBouncePath(x,y,ang,len,1):glow?rayBouncePath(x,y,ang,len):[{x,y},{x:x+Math.cos(ang)*len,y:y+Math.sin(ang)*len}]; /* 굴절된 빛은 항상 벽에 튕김 */
   const out=[{pts,col,d:depth}];if(depth>=2||!prisms.length)return out;
   let best=null,acc=0;
   for(let i=1;i<pts.length;i++){const p0=pts[i-1],p1=pts[i],dx=p1.x-p0.x,dy=p1.y-p0.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
@@ -12341,10 +12341,10 @@ function drawShows(){
       for(const r of bu.rays){
         const ang=r.a+r.sp*age,len=r.len*grow*(long?1:Math.min(1,age*6+.15));
         /* 각성(글로우) 상태일 때는 기본 "빛나"/필살기 "빛나아아" 광선 전부 벽에 튕기고, 각성 전엔 안 튕기고 직선 그대로 */
-        const paths=prismTrace(b.x,b.y,ang,len,b.glow,0,null,null,b),lw=r.w*(long?(.6+a*.4)*1.6:mid?1.3:1);
+        const paths=prismTrace(b.x,b.y,ang,len,mid?null:b.glow,0,null,null,b), /* 노래 빛나는 튕기지 않음 */lw=r.w*(long?(.6+a*.4)*1.6:mid?1.3:1);
         for(const P of paths){const pts=P.pts,ex=pts[pts.length-1].x,ey=pts[pts.length-1].y,pw=lw*(P.d?.85:1);shineRay(pts,pw,a,b.glow,long||(mid&&r.len>=700),P.col);shineFlare(ex,ey,(long?26:mid?18:13)*(.6+Math.random()*.5)*(P.d?.8:1),a,b.glow);}
         const rh=r.hit||(r.hit={});
-        for(const o of balls){if(o===b||o.team===b.team||!o.alive||bu.nd)continue;const lh=rh[o.id];if(long?(lh!==undefined&&tt-lh<.09):lh)continue;let seghit=false;for(const P of paths){const pts=P.pts;for(let pi=1;pi<pts.length;pi++){if(segDist(o.x,o.y,pts[pi-1].x,pts[pi-1].y,pts[pi].x,pts[pi].y)<o.r+lw/2){seghit=true;break;}}if(seghit)break;}if(seghit){if(mid){s.mh=s.mh||{};if((s.mh[o.id]||0)>=4)continue;s.mh[o.id]=(s.mh[o.id]||0)+1;}rh[o.id]=long?tt:1;hurt(o,(long?3:mid?1:2)*(b.dmgMul||1));}}
+        for(const o of balls){if(o===b||o.team===b.team||!o.alive||bu.nd)continue;const lh=rh[o.id];if(long?(lh!==undefined&&tt-lh<.09):lh)continue;let seghit=false;for(const P of paths){const pts=P.pts;for(let pi=1;pi<pts.length;pi++){if(segDist(o.x,o.y,pts[pi-1].x,pts[pi-1].y,pts[pi].x,pts[pi].y)<o.r+lw/2){seghit=true;break;}}if(seghit)break;}if(seghit){if(mid){s.mh=s.mh||{};if((s.mh[o.id]||0)>=3)continue;s.mh[o.id]=(s.mh[o.id]||0)+1;}rh[o.id]=long?tt:1;hurt(o,(long?3:mid?1:2)*(b.dmgMul||1));}}
       }
     }
     if(!s.long&&tt<.5){const a=1-tt/.5;ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=(b.glow?'rgba(120,225,255,':'rgba(255,224,120,')+a*.8+')';ctx.lineWidth=7*a+1;ctx.shadowColor=b.glow?'#6fe3ff':'#ffe27a';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(b.x,b.y,b.r+200*(tt/.5),0,6.283);ctx.stroke();ctx.restore();}
