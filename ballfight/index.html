@@ -5705,7 +5705,7 @@ function doyunStep(b,dt){if(!b.alive)return;const T=nearest(b);if(b.dyInv>0)b.dy
     if(Z.acc>=.1){Z.acc=0;dyBeamHit(b,b.x,b.y,Z.a,700,6,2);}if(Z.t>=.45)b.dyShort=null;}
   // 스킬: 양눈 레이저 휩쓸기 (1.5초)
   if(b.dyBeam){const B=b.dyBeam;B.t+=dt;B.acc+=dt;b.vx*=Math.pow(.15,dt);b.vy*=Math.pow(.15,dt);
-    if(B.t>.25){if(B.a==null)B.a=B.a0-B.dir*.7;if(T){const ta=Math.atan2(T.y-b.y,T.x-b.x),da=Math.atan2(Math.sin(ta-B.a),Math.cos(ta-B.a));B.a+=Math.sign(da)*Math.min(Math.abs(da),1.25*dt);}if(B.acc>=.08){B.acc=0;for(const off of [-.06,.06])dyBeamHit(b,b.x,b.y,B.a+off,720,7,1);}}else B.a=B.a0-B.dir*.7;
+    if(B.t>.25){if(B.a==null)B.a=B.a0-B.dir*.7;if(T){const ta=Math.atan2(T.y-b.y,T.x-b.x),da=Math.atan2(Math.sin(ta-B.a),Math.cos(ta-B.a));B.a+=Math.sign(da)*Math.min(Math.abs(da),1.25*dt);}if(B.acc>=.08){B.acc=0;for(const off of [-.06,.06])dyBeamHit(b,b.x,b.y,B.a+off,720,7,1.5);}}else B.a=B.a0-B.dir*.7;
     if(B.t>=1.5){b.dyBeam=null;const sp=Math.hypot(b.vx,b.vy);if(sp<200){const a0=sp>1?Math.atan2(b.vy,b.vx):Math.random()*6.283;b.vx=Math.cos(a0)*235;b.vy=Math.sin(a0)*235;}}}
   // 필살기
   if(b.dyUlt){const U=b.dyUlt;U.t+=dt;U.acc+=dt;b.dyInv=Math.max(b.dyInv||0,.1);
