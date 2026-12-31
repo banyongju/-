@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v1.16</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v1.17</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -2846,7 +2846,7 @@ function prismGlobalStep(dt){for(const p of prisms){p.t+=dt;p.x+=p.vx*dt;p.y+=p.
     if(p.fl>0)p.fl-=dt;}
   prisms=prisms.filter(p=>p.t<PRISM_LIFE&&p.src&&p.src.alive);}
 /* 광선 경로 추적: 프리즘에 닿으면 그 지점에서 3갈래 무지개빛으로 꺾임 */
-function prismTrace(x,y,ang,len,glow,depth,skip,col){
+function prismTrace(x,y,ang,len,glow,depth,skip,col,src){
   const pts=(glow||depth>0)?rayBouncePath(x,y,ang,len):[{x,y},{x:x+Math.cos(ang)*len,y:y+Math.sin(ang)*len}]; /* 굴절된 빛은 항상 벽에 튕김 */
   const out=[{pts,col,d:depth}];if(depth>=2||!prisms.length)return out;
   let best=null,acc=0;
@@ -2858,7 +2858,8 @@ function prismTrace(x,y,ang,len,glow,depth,skip,col){
   /* 프리즘까지 자르고 */
   const cut=[pts[0]];let run=0;for(let i=1;i<pts.length;i++){const L=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);if(run+L>=best.dist){cut.push({x:best.hx,y:best.hy});break;}cut.push(pts[i]);run+=L;}
   out[0].pts=cut;best.P.fl=.12;const rem=Math.max(260,(len-best.dist)*.9+180);
-  for(let k=-1;k<=1;k++)out.push(...prismTrace(best.hx,best.hy,best.a+k*.34,rem,glow,depth+1,best.P,null)); /* 굴절된 빛도 원래 빛나 색 그대로 */
+  let ba=best.a;if(src){let bd=1e9;for(const o of balls){if(!o.alive||o.team===src.team)continue;const d=Math.hypot(o.x-best.hx,o.y-best.hy);if(d<bd){bd=d;ba=Math.atan2(o.y-best.hy,o.x-best.hx);}}} /* 보물에 꺾인 빛은 가장 가까운 적을 향함 */
+  for(let k=-1;k<=1;k++)out.push(...prismTrace(best.hx,best.hy,ba+k*.22,rem,glow,depth+1,best.P,null,src)); /* 굴절된 빛도 원래 빛나 색 그대로 */
   return out;}
 function drawGoldItem(k,S,now){ /* 떨어뜨린 보물: 금화 더미 / 금괴 / 황금 잔 / 왕관 */
   const gg=(y0,y1)=>{const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#fff6c0');g.addColorStop(.45,'#ffd23a');g.addColorStop(1,'#b07a0c');return g;};
@@ -12329,7 +12330,7 @@ function drawShows(){
       for(const r of bu.rays){
         const ang=r.a+r.sp*age,len=r.len*grow*(long?1:Math.min(1,age*6+.15));
         /* 각성(글로우) 상태일 때는 기본 "빛나"/필살기 "빛나아아" 광선 전부 벽에 튕기고, 각성 전엔 안 튕기고 직선 그대로 */
-        const paths=prismTrace(b.x,b.y,ang,len,b.glow,0,null,null),lw=r.w*(long?(.6+a*.4)*1.6:mid?1.3:1);
+        const paths=prismTrace(b.x,b.y,ang,len,b.glow,0,null,null,b),lw=r.w*(long?(.6+a*.4)*1.6:mid?1.3:1);
         for(const P of paths){const pts=P.pts,ex=pts[pts.length-1].x,ey=pts[pts.length-1].y,pw=lw*(P.d?.85:1);shineRay(pts,pw,a,b.glow,long||(mid&&r.len>=700),P.col);shineFlare(ex,ey,(long?26:mid?18:13)*(.6+Math.random()*.5)*(P.d?.8:1),a,b.glow);}
         const rh=r.hit||(r.hit={});
         for(const o of balls){if(o===b||o.team===b.team||!o.alive||bu.nd)continue;const lh=rh[o.id];if(long?(lh!==undefined&&tt-lh<.09):lh)continue;let seghit=false;for(const P of paths){const pts=P.pts;for(let pi=1;pi<pts.length;pi++){if(segDist(o.x,o.y,pts[pi-1].x,pts[pi-1].y,pts[pi].x,pts[pi].y)<o.r+lw/2){seghit=true;break;}}if(seghit)break;}if(seghit){if(mid){s.mh=s.mh||{};if((s.mh[o.id]||0)>=6)continue;s.mh[o.id]=(s.mh[o.id]||0)+1;}rh[o.id]=long?tt:1;hurt(o,(long?3:mid?1:2)*(b.dmgMul||1));}}
