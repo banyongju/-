@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v2.21</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v2.22</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12434,7 +12434,7 @@ function tenDirStep(b,dt){const ms=(b.cl||[]).filter(c=>c&&c.alive);if(!b.tenPh)
       else if(c.tenAir===1){c.tenAir=2;c.tenHidden=false;c.x=tx;c.y=ty;shk=Math.max(shk,.3);burst(tx,ty,'#ff3b3b',30,420);burst(tx,ty,'#ffd84a',20,320);
         tfx.push({k:'ring',x:tx,y:ty,r0:15,r1:110,col:'#ff3b3b',t:0,life:.45});tBits(tx,ty,18,['#ff3b3b','#ffffff','#ff9a2e'],420);
         for(const o of balls){if(!o.alive||o.team===c.team||air(o))continue;const d=Math.hypot(o.x-tx,o.y-ty);if(d<100+o.r){const prev=curAtk;curAtk=c;hurt(o,10);curAtk=prev;const a=Math.atan2(o.y-ty,o.x-tx);o.vx+=Math.cos(a)*520;o.vy+=Math.sin(a)*520;}}
-        tenMarks.push({x:tx,y:ty,t:0,life:6,team:c.team,src:c,acc:0});}}
+}}
     else{c.x+=(tx-c.x)*Math.min(1,dt*7);c.y+=(ty-c.y)*Math.min(1,dt*7);}
     c.vx=0;c.vy=0;c.tenTx=tx;c.tenTy=ty;c.tenLock=!(ph.k==='jam'&&!(c.tenJ&&c.tenJ.t>=.32))&&Math.hypot(tx-c.x,ty-c.y)<4;if(c.tenLock){c.x=tx;c.y=ty;}}
   if((ph.k==='lor'||ph.k==='lor2')&&t>=.65&&!P.fx.lor){P.fx.lor=1;for(const c of ms){c.tenDm=.3;startLor(c);}}
@@ -12460,7 +12460,10 @@ function drawTenForm(){const now=performance.now()/1000;
        if(yy!==null&&c.img&&c.img.complete){const r=c.r*sc;ctx.save();ctx.beginPath();ctx.arc(xx,yy,r,0,6.283);ctx.clip();ctx.drawImage(c.img,xx-r,yy-r,r*2,r*2);ctx.restore();ctx.save();ctx.strokeStyle='rgba(255,80,80,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(xx,yy,r,0,6.283);ctx.stroke();
          if(at>1.1){ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(xx,yy-r*4,xx,yy);g.addColorStop(0,'rgba(255,60,60,0)');g.addColorStop(1,'rgba(255,120,80,.7)');ctx.fillStyle=g;ctx.fillRect(xx-r*.8,yy-r*4,r*1.6,r*4);}ctx.restore();}}ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,60,60,.9)';ctx.shadowColor='#ff2a2a';ctx.shadowBlur=14;ctx.lineWidth=2.5;
       for(let k=0;k<2;k++){ctx.beginPath();let x=tx+(Math.random()-.5)*20,y=0;ctx.moveTo(x,y);while(y<ty){y+=24;x+=(Math.random()-.5)*26;ctx.lineTo(x,Math.min(y,ty));}ctx.stroke();}
-      ctx.fillStyle='rgba(255,60,60,.25)';ctx.beginPath();ctx.ellipse(tx,ty,30+Math.random()*6,12,0,0,6.283);ctx.fill();ctx.restore();}
+      ctx.restore();
+      {const k=Math.min(1,(t-.7)/.3),p=.7+.3*Math.sin(performance.now()/60);ctx.save();ctx.translate(tx,ty);ctx.scale(1,.42);ctx.globalAlpha=k;ctx.shadowColor='#ff2d4a';ctx.shadowBlur=18; /* 착지 경고 */
+        ctx.strokeStyle='rgba(255,45,74,'+p+')';ctx.lineWidth=9;ctx.beginPath();ctx.arc(0,0,40,0,6.283);ctx.stroke();ctx.fillStyle='rgba(255,45,74,'+(.35*p)+')';ctx.fill();
+        ctx.fillStyle='rgba(30,0,10,.85)';ctx.shadowBlur=0;ctx.beginPath();for(let i=0;i<4;i++){const a2=i*1.571+.785;ctx.ellipse(Math.cos(a2)*13,Math.sin(a2)*13,12,9,a2,0,6.283);}ctx.fill();ctx.restore();}}
     /* Hold position: 양옆 초상화 */
     if(ph.k==='buff'&&tenPortImg.complete&&tenPortImg.naturalWidth){const k=Math.min(1,t/.35)*Math.min(1,(ph.d-t)/.35),pw=tenPortImg.naturalWidth/5,ph2=tenPortImg.naturalHeight,dw=W*.13,dh=dw*ph2/pw;
       ctx.save();ctx.globalAlpha=k;for(const [side,idx,row] of [[0,0,0],[0,1,1],[1,3,0],[1,4,1]]){const x=side?W-dw-6+(1-k)*dw:6-(1-k)*dw,y=H*.5-dh-6+row*(dh+12);
