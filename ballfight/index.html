@@ -122,11 +122,12 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v1</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
 #pauseOv{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:9998;background:rgba(20,16,30,.8);color:#fff;font:800 22px system-ui,sans-serif;padding:14px 26px;border-radius:14px;display:none;pointer-events:none}
+#verTag{position:fixed;left:10px;bottom:8px;z-index:9999;font:700 12px system-ui,sans-serif;color:#8a8478;pointer-events:none;letter-spacing:.5px}
 #muteBtn{position:fixed;top:10px;left:10px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:16px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px}#muteBtn.off{background:#777}
 #recBtn{display:none;position:fixed;top:10px;right:10px;z-index:9999;padding:6px 12px;border-radius:999px;border:0;background:#222;color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer;opacity:.85}
 #recBtn.on{background:#e02424;animation:recP 1s infinite}
@@ -6509,6 +6510,7 @@ function rnDrawSword(b,ang){
 var rnBgA=0;
 function drawRangoBg(){ // 랑고 필살기: 오메가 플라워리처럼 경기장 배경 자체가 랑고 얼굴로 바뀜
   const on=balls.some(b=>b.skill==='rango'&&b.alive&&(b.rnUlt||b.rnFaceOn));
+  if(!on){let dead=false;for(const b of balls)if(b.skill==='rango'&&!b.alive&&(b.rnUlt||b.rnFaceOn)){b.rnUlt=null;b.rnFaceOn=false;dead=true;}if(dead)rnBgA=0;} // 랑고가 죽으면 배경 즉시 제거
   rnBgA+=((on?1:0)-rnBgA)*.05;
   if(rnBgA<.01||!rnFaceImg.complete||!rnFaceImg.naturalWidth)return;
   const sc=rnFaceSc(),dw=RN_FACE.w*sc,dh=RN_FACE.h*sc;
