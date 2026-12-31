@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v2.53</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v3</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -143,7 +143,7 @@ button:active{transform:scale(.96)}
 <div id="screenCut"></div>
 <div id="dpsPanel" style="display:none"></div>
 <div id="dpsPop" style="display:none"></div>
-<div class="bar" id="prbar" style="display:none"><button class="ghost" data-pf="0u">1P 궁극기 충전</button><button class="ghost" data-pf="0s">1P 스킬 바로</button><button class="ghost" data-pf="1u">2P 궁극기 충전</button><button class="ghost" data-pf="1s">2P 스킬 바로</button><span style="flex-basis:100%;height:0"></span><button class="ghost" data-hp="-50">1P 체력 −50</button><button class="ghost" data-hp="50">1P 체력 절반</button><button class="ghost" data-hp="25">1P 체력 25%</button><button class="ghost" data-hp="10">1P 체력 10%</button><button class="ghost" data-hp="full">1P 체력 회복</button></div>
+<div class="bar" id="prbar" style="display:none"><button class="ghost" data-pf="0u">1P 궁극기 충전</button><button class="ghost" data-pf="0s">1P 스킬 바로</button><button class="ghost" data-pf="1u">2P 궁극기 충전</button><button class="ghost" data-pf="1s">2P 스킬 바로</button><span style="flex-basis:100%;height:0"></span><button class="ghost" data-hp="-50">1P 체력 −50</button><button class="ghost" data-hp="50">1P 체력 절반</button><button class="ghost" data-hp="25">1P 체력 25%</button><button class="ghost" data-hp="10">1P 체력 10%</button><button class="ghost" data-hp="full">1P 체력 회복</button><button class="ghost" data-hp="aw" id="awBtn" style="display:none">1P 각성</button></div>
 <div class="bar" id="bar" style="display:none"><button class="ghost" id="home">메인으로</button><button id="retry">다시하기</button></div>
 <div id="netModal" style="display:none;position:fixed;inset:0;background:rgba(10,8,16,.55);z-index:300;align-items:center;justify-content:center">
  <div style="background:#fff;border-radius:18px;padding:18px 20px 20px;width:min(92vw,420px);box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center">
@@ -1592,10 +1592,18 @@ function pracFill(slot,ult){
   if(b.ult){const c=b.cnt||0;if(ult)b.cnt=Math.max(c,0)+(((b.ult-1)-(c%b.ult)+b.ult)%b.ult);else if(c%b.ult===b.ult-1)b.cnt=c+1;}
   b.g=1;
 }
+function awWant(b){const k=b.skill,mx=b.maxHp||300;if(k==='shiny'||k==='agent')return 150;if(k==='stanley')return mx*.75;if(k==='cuku')return mx*.25;if(k==='caries')return mx/2;if(k==='valbarad'){const st=Math.min(3,Math.floor((mx-b.hp)/50));return st<3?mx-50*(st+1):(b.vbGutsUsed?null:49);}return null;}
+const AW_LBL={shiny:'1P 각성 (빛나 2페이즈)',agent:'1P 각성 (2페이즈)',stanley:'1P 각성 (진짜 스탠리)',cuku:'1P 각성',caries:'1P 각성 (과자 탐닉 변신)',valbarad:'1P 레바테인 다음 단계',seq:'1P 1010 한 명 처치 (컷신)'};
+setInterval(()=>{try{const bt=document.getElementById('awBtn'),pb=document.getElementById('prbar');if(!bt||!pb||pb.style.display==='none')return;const b=balls.find(x=>x.p===1&&!x.clone&&!x.dummy);const lb=b&&AW_LBL[b.skill];
+  let ok=!!lb&&b.alive;if(ok&&b.skill==='seq')ok=!!b.tenPre&&!b.tenMach;if(ok&&(b.glow||b.agP2||b.stanleyTrueForm||b.stanleyUlt||b.kkAw||b.crP2))ok=false;if(ok&&b.skill==='valbarad'){const st=Math.min(3,Math.floor(((b.maxHp||300)-b.hp)/50));bt.textContent=st<3?'1P 레바테인 '+(st+2)+'단계':'1P 초근성';ok=!(st>=3&&b.vbGutsUsed);}else if(lb)bt.textContent=lb;
+  if(ok&&b.skill!=='valbarad'&&b.skill!=='seq'){const w=awWant(b);ok=w!=null&&b.hp>w;}bt.style.display=ok?'':'none';}catch(e){}},300);
 document.getElementById('prbar').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;
   if(t.dataset.hp){sfx('click');const b=balls.find(x=>x.p===1&&!x.clone&&x.alive);if(!b)return;const mx=b.maxHp||300,v=t.dataset.hp; // 연습장: 1P 체력 조절 (변신·각성 확인용)
     if(v==='full'){b.hp=mx;return;}
-    const want=v==='-50'?Math.max(1,b.hp-50):Math.max(1,Math.round(mx*(+v)/100)),d=b.hp-want;
+    let want;if(v==='aw'){const k=b.skill; /* 연습장: 체력 소모로 각성하는 캐릭터 전용 */
+      if(k==='seq'){const c=(b.cl||[]).find(c=>c&&c.alive);if(c){c.shield=0;window.__dyP=true;try{hurt(c,9999);}finally{window.__dyP=false;}}return;}
+      const w=awWant(b);if(w==null)return;want=Math.max(1,Math.min(b.hp-1,Math.floor(w)));if(want>=b.hp)return;}
+    else want=v==='-50'?Math.max(1,b.hp-50):Math.max(1,Math.round(mx*(+v)/100));const d=b.hp-want;
     if(d>0){const sv=[b.kkInv,b.crInv,b.lcInv];b.kkInv=b.crInv=b.lcInv=0;window.__dyP=true;try{hurt(b,d);}finally{window.__dyP=false;}if(b.hp>want+.5&&!b.kkAw)b.hp=want;if(b.kkInv===0)b.kkInv=sv[0];}
     else b.hp=Math.min(mx,want);return;}
   const k=t.dataset.pf;pracFill(+k[0],k[1]==='u');});
@@ -12470,8 +12478,8 @@ function tenDirStep(b,dt){const ms=(b.cl||[]).filter(c=>c&&c.alive);if(!b.tenPh)
   if(ph.k==='lor'||ph.k==='lor2'){ /* Load and Shoot: 무작위 멤버가 한 발씩 (빨강 6발) → 핑크 레이저 2발 */
     const od=ms.slice().sort((a,c)=>tenOrd(a)[a.tenIdx]-tenOrd(c)[c.tenIdx]);
     if(!P.rt){P.rt=Array.from({length:6},()=>1.2+Math.random()*1.5);P.pt=[2.85+Math.random()*.45,2.85+Math.random()*.45];if(Math.random()<.35)P.pt[1]=P.pt[0];} /* 쏘는 타이밍 무작위 (동시 발사도 가능) */
-    for(let i=0;i<6;i++){if(t>=P.rt[i]&&!P.fx['r'+i]){P.fx['r'+i]=1;const c=od[Math.floor(Math.random()*od.length)];if(c){const a=tenAimLoose(c,1.3);tenJBolts.push({x:c.x+Math.cos(a)*c.r,y:c.y+Math.sin(a)*c.r,a,t:0,hit:{},team:c.team,src:c,dmg:4.8});tenSfx('red');tfx.push({k:'ring',x:c.x,y:c.y,r0:c.r,r1:c.r+26,col:'#ff3b3b',t:0,life:.2});}}}
-    for(let j=0;j<2;j++){if(t>=P.pt[j]&&!P.fx['pk'+j]){P.fx['pk'+j]=1;shk=Math.max(shk,.35);scrFlash=Math.max(scrFlash,.2);const c=od[Math.floor(Math.random()*od.length)];if(c){const a=tenAimLoose(c,.9);tenLasers.push({x:c.x,y:c.y,a,t:0,hit:{},team:c.team,src:c});tenSfx('pink');tfx.push({k:'ring',x:c.x,y:c.y,r0:c.r,r1:c.r+70,col:'#ff4fd8',t:0,life:.35});}}}} /* 핑크 레이저 2발: 피유 피유 */
+    for(let i=0;i<6;i++){if(t>=P.rt[i]&&!P.fx['r'+i]){P.fx['r'+i]=1;const c=od[Math.floor(Math.random()*od.length)];if(c){const a=tenAimLoose(c,1.0);tenJBolts.push({x:c.x+Math.cos(a)*c.r,y:c.y+Math.sin(a)*c.r,a,t:0,hit:{},team:c.team,src:c,dmg:4.8});tenSfx('red');tfx.push({k:'ring',x:c.x,y:c.y,r0:c.r,r1:c.r+26,col:'#ff3b3b',t:0,life:.2});}}}
+    for(let j=0;j<2;j++){if(t>=P.pt[j]&&!P.fx['pk'+j]){P.fx['pk'+j]=1;shk=Math.max(shk,.35);scrFlash=Math.max(scrFlash,.2);const c=od[Math.floor(Math.random()*od.length)];if(c){const a=tenAimLoose(c,.7);tenLasers.push({x:c.x,y:c.y,a,t:0,hit:{},team:c.team,src:c});tenSfx('pink');tfx.push({k:'ring',x:c.x,y:c.y,r0:c.r,r1:c.r+70,col:'#ff4fd8',t:0,life:.35});}}}} /* 핑크 레이저 2발: 피유 피유 */
   if(ph.k==='buff'&&t>=.55&&!P.fx.b){P.fx.b=1;let s=0;for(const c of ms){startBuff(c,(s++)%2===0);}}
   if(ph.k==='echo'){for(const c of ms)c.tenDef=t>=.5&&t<4.2?1:0;if(t>=2.4&&!P.fx.e){P.fx.e=1;for(const c of ms){c.shield=Math.min(75,(c.shield||0)+60);burst(c.x,c.y,'#ff4fd8',18,260);}}}
   if(t>=ph.d){for(const c of ms){c.tenHidden=false;c.tenAir=0;c.tenDef=0;}b.tenPh={i:b.tenPre?0:(P.i+1)%TEN_PH.length,t:0};if(!b.tenPre)b.tenPhN=(b.tenPhN||0)+1;}}
@@ -12690,7 +12698,7 @@ function drawLor(b,s,tt){
   ctx.lineCap='round';
   for(const bm of s.beams){
     const age=tt-bm.t;if(age<0||age>.75)continue;
-    if(bm.ang===undefined){if(b.form){bm.ang=tenAimLoose(b,1.3);}else{if(!T)continue;bm.ang=Math.atan2(T.y-b.y,T.x-b.x);}} /* 1010 대형: 조준 없이 아래로 난사 */
+    if(bm.ang===undefined){if(b.form){bm.ang=tenAimLoose(b,1.0);}else{if(!T)continue;bm.ang=Math.atan2(T.y-b.y,T.x-b.x);}} /* 1010 대형: 조준 없이 아래로 난사 */
     /* 길쭉한 레이저 탄환: 1010에서 날아가는 볼트 */
     const SPD=1700,BL=bm.pink?150:95,head=age*SPD,tail=Math.max(0,head-BL),a=Math.min(1,(1000-tail)/200),ca=Math.cos(bm.ang),sa=Math.sin(bm.ang),w=bm.pink?24:14,bc=bm.pink?'255,79,216':'255,45,55';
     let sx=b.x+ca*(b.r+tail),sy=b.y+sa*(b.r+tail),ex=b.x+ca*(b.r+head),ey=b.y+sa*(b.r+head);
