@@ -9722,7 +9722,7 @@ const KK_TL={
   ele:{end:2.35,s:[[.12,'th',3,0,1],[.25,'xR',3,1,1],[.38,'set'],[.5,'rush'],[.55,'up',2,1,1],[.59,'th',2,0,1],[.74,'spin',0],[.87,'X',3,1,2],[1,'over'],[1.12,'X',3,1,2],[1.22,'spin',0],[1.38,'big',4,1,2],[1.48,'cv'],[1.6,'X',3,1,2],[1.72,'spin',2,0,0],[1.88,'X',4,1,2],[2,'tb'],[2.15,'tb2']]},
   disp:{end:3.2,s:[[.2,'up',2,1,1],[.3,'X',3,1,1],[.44,'spin',2,0,0],[.6,'X',3,1,1],[.7,'spin',0],[.86,'over'],[1,'big',4,1,2],[1.14,'rush'],[1.2,'X',3,1,1],[1.34,'spin',2,0,0],[1.5,'X',3,1,1],[1.62,'spin',2,0,0],[1.78,'X',3,1,1],[1.88,'spin',0],[2,'X',3,1,1],[2.12,'spin',2,0,0],[2.24,'rush'],[2.3,'X',3,1,1],[2.42,'over'],[2.55,'rush'],[2.6,'th',4,0,2],[2.8,'shot',8],[2.86,'tb']]}
 };
-function kkArc(x,y,a,r,big){kkFx.push({k:'sl',x,y,a,t:0,life:big?.32:.24,r,big:!!big});}
+function kkArc(x,y,a,r,big){kkFx.push({k:'sl',x,y,a,t:0,life:big?.32:.24,r,big:!!big});kkFx.push({k:'orb',x,y,a:a+Math.PI/2,t:0,life:.34,r:r*1.25,tilt:.35+Math.random()*.4,dir:Math.random()<.5?1:-1,big:!!big});}
 function kkRunTL(b,c,T,dt,ang){
   const tl=KK_TL[c.k],ult=c.k==='disp';
   if(ult){T.vx=0;T.vy=0;T.stun=Math.max(T.stun||0,.15);}
@@ -9740,7 +9740,7 @@ function kkRunTL(b,c,T,dt,ang){
     else if(k==='X'){kkSwing(b,'X');kkArc(T.x,T.y,ang-.8,R);kkArc(T.x,T.y,ang+.8,R);kkSnd('sl');hitAll(dmg);shk=Math.max(shk,.12);}
     else if(k==='big'){kkSwing(b,'big',1);kkArc(T.x,T.y,ang,R+20,true);kkSnd('heavy');hitAll(dmg);shk=Math.max(shk,.2);}
     else if(k==='spin'){b.kkSpin={t:0,dur:.3};kkFx.push({k:'rg',b,t:0,life:.3});kkSnd('heavy');if(dm)hitAll(dmg);}
-    else if(k==='th'){kkSwing(b,'thR');kkFx.push({k:'th',x:b.x,y:b.y,a:ang,t:0,life:.18,len:b.r+T.r+40});kkSnd('th');hitAll(dmg);
+    else if(k==='th'){b.kkAlt=!b.kkAlt;kkSwing(b,b.kkAlt?'R':'K',b.kkAlt?1:-1);kkArc(T.x,T.y,ang+(b.kkAlt?-1:1)*.9,R);kkSnd('sl');hitAll(dmg); /* 영상처럼 찌르기 대신 원형 베기 */
       if(opt==='push'&&!ult){T.vx+=Math.cos(ang)*160;T.vy+=Math.sin(ang)*160;T.x+=Math.cos(ang)*10;T.y+=Math.sin(ang)*10;}}
     else if(k==='set'){kkSwing(b,'set');}
     else if(k==='over'){kkSwing(b,'over');kkSnd('cock');}
@@ -9976,6 +9976,10 @@ function drawKkFx(){
     }else if(f.k==='ev'){ // 예지 회피 잔상
       for(let k=0;k<3;k++){ctx.globalAlpha=a*.35*(1-k*.28);ctx.fillStyle=k?'#ffb0c8':'#ffe7a8';ctx.beginPath();ctx.arc(f.bx+(f.bx-f.x)*k*.8,f.by+(f.by-f.y)*k*.8,f.r,0,6.283);ctx.fill();}
       ctx.globalAlpha=a;ctx.strokeStyle='#ffe7a8';ctx.lineWidth=1.5;for(let k=0;k<4;k++){const yy=f.y-f.r*.6+k*f.r*.4;ctx.beginPath();ctx.moveTo(f.x-f.r*1.6-u*30,yy);ctx.lineTo(f.x-f.r*.8,yy);ctx.stroke();}
+    }else if(f.k==='orb'){ // 영상 스타일: 대상 주변을 감싸는 타원형 베기 궤적 (금빛/분홍)
+      ctx.translate(f.x,f.y);ctx.rotate(f.a);ctx.scale(1,f.tilt);const e=1-Math.pow(1-Math.min(1,u*1.6),3),st=-2.6*f.dir,en=st+e*4.6*f.dir;
+      for(const [col,w,rr] of [['rgba(255,110,140,'+(a*.6)+')',14,f.r*1.08],['rgba(255,215,130,'+a+')',9,f.r],['rgba(255,255,240,'+a+')',3,f.r*.98]]){
+        ctx.strokeStyle=col;ctx.lineWidth=w*(f.big?1.4:1);ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,rr,Math.min(st,en),Math.max(st,en));ctx.stroke();}
     }else if(f.k==='star'){ // 타격 십자 반짝임
       ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.shadowColor='#ff7aa8';ctx.shadowBlur=12;const S=f.s*(.6+u*.6);
       ctx.beginPath();ctx.moveTo(f.x,f.y-S);ctx.lineTo(f.x+S*.12,f.y-S*.12);ctx.lineTo(f.x+S*1.6,f.y);ctx.lineTo(f.x+S*.12,f.y+S*.12);ctx.lineTo(f.x,f.y+S);ctx.lineTo(f.x-S*.12,f.y+S*.12);ctx.lineTo(f.x-S*1.6,f.y);ctx.lineTo(f.x-S*.12,f.y-S*.12);ctx.closePath();ctx.fill();
