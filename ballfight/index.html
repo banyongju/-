@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v2.4</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v2.5</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12422,11 +12422,11 @@ function drawLor(b,s,tt){
     if(bm.ang===undefined){if(!T)continue;bm.ang=Math.atan2(T.y-b.y,T.x-b.x);}
     /* 길쭉한 레이저 탄환: 1010에서 날아가는 볼트 */
     const SPD=1700,BL=bm.pink?150:95,head=age*SPD,tail=Math.max(0,head-BL),a=Math.min(1,(1000-tail)/200),ca=Math.cos(bm.ang),sa=Math.sin(bm.ang),w=bm.pink?24:14,bc=bm.pink?'255,79,216':'255,45,55';
-    const sx=b.x+ca*(b.r+tail),sy=b.y+sa*(b.r+tail),ex=b.x+ca*(b.r+head),ey=b.y+sa*(b.r+head);
-    if(tail>1000)continue;
-    tBolt(sx,sy,ex,ey,w,a,bc);if(age<.12)tMuzzle(b.x+Math.cos(bm.ang)*b.r,b.y+Math.sin(bm.ang)*b.r,bm.ang,bm.pink?34:22,bc,1-age/.12);
+    let sx=b.x+ca*(b.r+tail),sy=b.y+sa*(b.r+tail),ex=b.x+ca*(b.r+head),ey=b.y+sa*(b.r+head);
+    if(bm.pink){ /* 마지막 핑크는 레이저 */if(age>.4)continue;const la=1-age/.4;sx=b.x;sy=b.y;ex=b.x+ca*1000;ey=b.y+sa*1000;tBeam(sx,sy,ex,ey,30*(.5+la*.5),la,bc);}
+    else{if(tail>1000)continue;tBolt(sx,sy,ex,ey,w,a,bc);}if(age<.12)tMuzzle(b.x+Math.cos(bm.ang)*b.r,b.y+Math.sin(bm.ang)*b.r,bm.ang,bm.pink?34:22,bc,1-age/.12);
     if(!bm.fx){bm.fx=1;tfx.push({k:'ring',x:b.x,y:b.y,r0:b.r,r1:b.r+(bm.pink?70:40),col:bm.pink?'#ff4fd8':'#ff3b3b',t:0,life:.3});if(bm.pink)shk=Math.max(shk,.25);}
-    for(const o of balls){if(o===b||o.team===b.team||!o.alive||bm.hit[o.id])continue;if(segDist(o.x,o.y,sx,sy,ex,ey)<o.r+w/2){bm.hit[o.id]=1;tBits(o.x,o.y,bm.pink?22:12,bm.pink?['#ff4fd8','#ffffff','#ff9af0']:['#ff2d37','#ffffff','#ff8a8a'],bm.pink?380:260);tfx.push({k:'ring',x:o.x,y:o.y,r0:o.r*.5,r1:o.r+30,col:bm.pink?'#ff4fd8':'#ff3b3b',t:0,life:.25});hurt(o,(bm.pink?7:2.4)*(b.buffT>0?1.5:1)*(b.clone?.75:1));}}
+    for(const o of balls){if(o===b||o.team===b.team||!o.alive||bm.hit[o.id])continue;if(segDist(o.x,o.y,sx,sy,ex,ey)<o.r+(bm.pink?15:w/2)){bm.hit[o.id]=1;tBits(o.x,o.y,bm.pink?22:12,bm.pink?['#ff4fd8','#ffffff','#ff9af0']:['#ff2d37','#ffffff','#ff8a8a'],bm.pink?380:260);tfx.push({k:'ring',x:o.x,y:o.y,r0:o.r*.5,r1:o.r+30,col:bm.pink?'#ff4fd8':'#ff3b3b',t:0,life:.25});hurt(o,(bm.pink?7:2.4)*(b.buffT>0?1.5:1)*(b.clone?.75:1));}}
   }
   ctx.restore();
 }
