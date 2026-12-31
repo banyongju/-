@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v2.20</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v2.21</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12369,7 +12369,7 @@ const tenMacImg=new Image();tenMacImg.src='data:image/webp;base64,UklGRtJcAABXRU
 function tenMachineStep(b,dt){const M=b.tenMach;M.t+=dt;
   if(M.t>=1.3&&!M.done){M.done=1;b.tenRev=true;const mx=W/2,my=M.y+40;
     for(const c of (b.cl||[])){if(!c)continue;if(!c.alive){c.alive=true;c.x=mx;c.y=my;const a=Math.random()*6.283;c.vx=Math.cos(a)*380;c.vy=Math.sin(a)*380+200;if(!balls.includes(c))balls.push(c);burst(c.x,c.y,'#ff4fd8',24,320);}
-      c.hp=c.maxHp=50;c.shield=100;c.shieldT=12;c.form=true;c.tenHidden=false;}
+      c.hp=c.maxHp=50;c.shield=50;c.shieldT=12;c.form=true;c.tenHidden=false;}
     b.maxHp=250;b.ftxt=performance.now();try{playFinal();}catch(e){}
     shk=Math.max(shk,.4);scrFlash=Math.max(scrFlash,.3);tfx.push({k:'ring',x:mx,y:my,r0:20,r1:260,col:'#ff4fd8',t:0,life:.7});
     const CC=['#ff4fd8','#2ee6ff','#ffd84a','#7bff8a','#ff3b3b'];for(let i=0;i<50;i++){const a=Math.random()*6.283,v=200+Math.random()*380;tfx.push({k:'conf',x:mx,y:my,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,g:380,vr:(Math.random()-.5)*16,s:3+Math.random()*3,col:CC[i%5],t:0,life:1.4+Math.random()*.6});}}
@@ -12439,7 +12439,7 @@ function tenDirStep(b,dt){const ms=(b.cl||[]).filter(c=>c&&c.alive);if(!b.tenPh)
     c.vx=0;c.vy=0;c.tenTx=tx;c.tenTy=ty;c.tenLock=!(ph.k==='jam'&&!(c.tenJ&&c.tenJ.t>=.32))&&Math.hypot(tx-c.x,ty-c.y)<4;if(c.tenLock){c.x=tx;c.y=ty;}}
   if((ph.k==='lor'||ph.k==='lor2')&&t>=.65&&!P.fx.lor){P.fx.lor=1;for(const c of ms){c.tenDm=.3;startLor(c);}}
   if(ph.k==='buff'&&t>=.55&&!P.fx.b){P.fx.b=1;let s=0;for(const c of ms){startBuff(c,(s++)%2===0);}}
-  if(ph.k==='echo'){for(const c of ms)c.tenDef=t>=.5&&t<4.2?1:0;if(t>=2.4&&!P.fx.e){P.fx.e=1;for(const c of ms){c.shield=Math.min(100,(c.shield||0)+60);burst(c.x,c.y,'#ff4fd8',18,260);}}}
+  if(ph.k==='echo'){for(const c of ms)c.tenDef=t>=.5&&t<4.2?1:0;if(t>=2.4&&!P.fx.e){P.fx.e=1;for(const c of ms){c.shield=Math.min(50,(c.shield||0)+30);burst(c.x,c.y,'#ff4fd8',18,260);}}}
   if(t>=ph.d){for(const c of ms){c.tenHidden=false;c.tenAir=0;c.tenDef=0;}b.tenPh={i:(P.i+1)%TEN_PH.length,t:0};}}
 function tenGlobalStep(dt){
   for(const m of tenMarks){m.t+=dt;m.acc+=dt;if(m.acc>=.5){m.acc=0;for(const o of balls){if(!o.alive||o.team===m.team||air(o))continue;if(Math.hypot(o.x-m.x,o.y-m.y)<38+o.r){const prev=curAtk;curAtk=m.src;hurt(o,1);curAtk=prev;}}}}
@@ -12476,7 +12476,7 @@ function drawTenForm(){const now=performance.now()/1000;
     if(txt){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 22px system-ui,sans-serif';muteTxt=false;colorText(txt,W/2,H-30,'first');ctx.restore();}}}
 
 function tenStageStart(){for(const b of balls){if(b.skill!=='seq'||b.clone||b.dummy||!b.alive)continue;spawnClones(b);playMusic();b.tenHidden=true;b.seq=['lor'];b.si=0;b.maxHp=250;b.hp=250;b.tenRev=false;b.tenMach=null;b.tenPh=null;
-  b.cl.forEach((c,i)=>{if(!c)return;c.tenIdx=i;c.form=true;c.hp=c.maxHp=50;c.shield=100;c.sx=W*(.18+[0,4,2,1,3][i]*.16); /* 무대 순서: 빨강 초록 하양 파랑 노랑 */c.sy=Math.max(40,H*.09);c.x=c.sx;c.y=c.sy;c.vx=c.vy=0;c.seq=['lor'];c.si=0;c.g=i*.18;});}}
+  b.cl.forEach((c,i)=>{if(!c)return;c.tenIdx=i;c.form=true;c.hp=c.maxHp=50;c.shield=50;c.sx=W*(.18+[0,4,2,1,3][i]*.16); /* 무대 순서: 빨강 초록 하양 파랑 노랑 */c.sy=Math.max(40,H*.09);c.x=c.sx;c.y=c.sy;c.vx=c.vy=0;c.seq=['lor'];c.si=0;c.g=i*.18;});}}
 function tenStageRelease(b){if(!b.cl)return;b.tenFree=true;for(const c of b.cl){if(!c||!c.alive||!c.stage)continue;c.stage=false;c.seq=['lor','jam','sky','buff','shield'];const a=Math.random()*6.283;c.vx=Math.cos(a)*300;c.vy=Math.sin(a)*300;}}
 function startFinal(b){
   b.show={t0:performance.now(),kind:'final',dur:1.0};b.g=0;b.cnt=0;b.ult=10;b.ftxt=performance.now();playFinal();playMusic();tenStageRelease(b);
