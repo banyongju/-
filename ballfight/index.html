@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v2.24</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v2.25</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -1783,7 +1783,7 @@ function reset(){
     if(practice&&!raidMode&&slot===1){b.dummy=true;b.skill=null;b.name='루아녹스';b.img=ruaImg;b.x=430;b.y=300;b.vx=b.vy=0;}
     if(c===25&&!b.dummy&&Math.random()<0.01){b.deathWish=true;b.name='죽음을각오한이름을도무지뭔지모르겠는년';}
     return b});
-  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];kcHand=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];rnFx=[];rnWaves=[];rnSnots=[];rnKisses=[];rnStamps=[];rnTears=[];rnHairs=[];rnBoogers=[];hbsLeapFx=[];fpIgnQ=[];evPoops=[];evCorn=[];tgDrops=[];tgWhips=[];gfields=[];evHoles=[];evHearts=[];evFx=[];wnFx=[];wnBlues=[];wnCombos=[];agBullets=[];agFx=[];bnPeels=[];bnFly=[];bnFx=[];gkCars=[];gkFx=[];dyFx=[];kkFx=[];kkBul=[];kkBgA=0;kkBgm(false);lcFx=[];lcBalls=[];lcDark=0;crFx=[];hfx=[];hfxCd={};prisms=[];crProj=[];crSplitAbort();crBgA=0;bgmPend['h0djuhl97Kw']=0;bgmPend['e42u_cIreaQ']=0;vbFx=[];tfx=[];tenMarks=[];tenJBolts=[];bgmPend['W-BobfNM1tg']=0;evBlades=[];evPortals=[];evLasers=[];evBlood=[];evSplats=[];fpClouds=[];fpFx=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omSlashes=[];omPlants=[];omSeeds=[];omGrains=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
+  stopSlice();parts=[];fl=[];proj=[];kwaves=[];kfields=[];gifts=[];trees=[];moneyThrows=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];items=[];itemSpawnT=5;banyongThrows=[];banyongBullets=[];banyongInk=[];banyongCages=[];banyongSeen=new Set();dpsLog=[];jamesThrows=[];jamesLanded=[];kingcarCombs=[];kcMirrors=[];kcHand=[];naengIce=[];naengRings=[];naengSticks=[];naengFly=[];rnFx=[];rnWaves=[];rnSnots=[];rnKisses=[];rnStamps=[];rnTears=[];rnHairs=[];rnBoogers=[];hbsLeapFx=[];fpIgnQ=[];evPoops=[];evCorn=[];tgDrops=[];tgWhips=[];gfields=[];evHoles=[];evHearts=[];evFx=[];wnFx=[];wnBlues=[];wnCombos=[];agBullets=[];agFx=[];bnPeels=[];bnFly=[];bnFx=[];gkCars=[];gkFx=[];dyFx=[];kkFx=[];kkBul=[];kkBgA=0;kkBgm(false);lcFx=[];lcBalls=[];lcDark=0;crFx=[];hfx=[];hfxCd={};prisms=[];crProj=[];crSplitAbort();crBgA=0;bgmPend['h0djuhl97Kw']=0;bgmPend['e42u_cIreaQ']=0;vbFx=[];tfx=[];tenMarks=[];tenJBolts=[];tenLasers=[];bgmPend['W-BobfNM1tg']=0;evBlades=[];evPortals=[];evLasers=[];evBlood=[];evSplats=[];fpClouds=[];fpFx=[];omShuri=[];omSprouts=[];omSmoke=[];omRiceThrows=[];omSlashes=[];omPlants=[];omSeeds=[];omGrains=[];omegaBombs=[];wcfx=[];wsplat=[];rgShots=[];rgSplash=[];rgKickBooms=[];rgTops=[];rgBroth=[]; // 이전 판에 남은 제임스 눈·입/킹카 빗이 다음 판에 둥둥 떠다니던 버그 방지
   bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;buildUI();
   try{fuSrc&&fuSrc.stop()}catch(e){}fuSrc=null;
   dkT0=performance.now();
@@ -12422,7 +12422,7 @@ const TEN_SLOT=[0,4,2,1,3]; /* 멤버(빨강·노랑·하양·초록·파랑) �
 const TEN_F={M:[[.12,.44],[.3,.14],[.5,.32],[.7,.14],[.88,.44]],line:[[.1,.1],[.3,.1],[.5,.1],[.7,.1],[.9,.1]],gull:[[.12,.22],[.31,.12],[.5,.07],[.69,.12],[.88,.22]],
   diag:[[.1,.12],[.295,.29],[.49,.46],[.685,.63],[.88,.8]],arrow:[[.5,.18],[.33,.34],[.67,.34],[.5,.5],[.5,.74]],scatter:[[.28,.2],[.5,.2],[.5,.48],[.5,.76],[.72,.76]],cols:[[.2,.32],[.2,.72],[.8,.16],[.8,.5],[.8,.84]]};
 const TEN_PH=[{k:'jam',f:'M',d:3.6},{k:'lor',f:'line',d:4.2},{k:'lor2',f:'gull',d:4.4},{k:'sky',f:'diag',d:3.8},{k:'jam',f:'arrow',d:3.6},{k:'sky',f:'scatter',d:3.4},{k:'buff',f:'scatter',d:3.2},{k:'echo',f:'cols',d:4.4}];
-var tenMarks=[],tenJBolts=[];
+var tenMarks=[],tenJBolts=[],tenLasers=[];
 function tenSlot(c,f){const p=TEN_F[f][TEN_SLOT[c.tenIdx]];return [p[0]*W,p[1]*H];}
 function tenDirStep(b,dt){const ms=(b.cl||[]).filter(c=>c&&c.alive);if(!b.tenPh)b.tenPh={i:0,t:0};const P=b.tenPh,ph=TEN_PH[P.i];P.t+=dt;const t=P.t;
   if(!P.started){P.started=1;P.fx={};
@@ -12443,7 +12443,10 @@ function tenDirStep(b,dt){const ms=(b.cl||[]).filter(c=>c&&c.alive);if(!b.tenPh)
 }}
     else{c.x+=(tx-c.x)*Math.min(1,dt*7);c.y+=(ty-c.y)*Math.min(1,dt*7);}
     c.vx=0;c.vy=0;c.tenTx=tx;c.tenTy=ty;c.tenLock=!(ph.k==='jam'&&!(c.tenJ&&c.tenJ.t>=.32))&&Math.hypot(tx-c.x,ty-c.y)<4;if(c.tenLock){c.x=tx;c.y=ty;}}
-  if((ph.k==='lor'||ph.k==='lor2')&&t>=.65&&!P.fx.lor){P.fx.lor=1;for(const c of ms){c.tenDm=.3;startLor(c);}}
+  if(ph.k==='lor'||ph.k==='lor2'){ /* Load and Shoot: 한 명씩 한 발씩 (빨강 6발) → 마지막에 다 같이 핑크 레이저 */
+    const od=ms.slice().sort((a,c)=>TEN_SLOT[a.tenIdx]-TEN_SLOT[c.tenIdx]);
+    for(let i=0;i<6;i++){if(t>=1.2+i*.25&&!P.fx['r'+i]){P.fx['r'+i]=1;const c=od[i%od.length];if(c){const a=Math.PI/2+(Math.random()-.5)*.5;tenJBolts.push({x:c.x+Math.cos(a)*c.r,y:c.y+Math.sin(a)*c.r,a,t:0,hit:{},team:c.team,src:c,dmg:4.8});tfx.push({k:'ring',x:c.x,y:c.y,r0:c.r,r1:c.r+26,col:'#ff3b3b',t:0,life:.2});}}}
+    if(t>=2.85&&!P.fx.pk){P.fx.pk=1;shk=Math.max(shk,.45);scrFlash=Math.max(scrFlash,.35);for(const c of od){const a=Math.PI/2+(Math.random()-.5)*.25;tenLasers.push({x:c.x,y:c.y,a,t:0,hit:{},team:c.team,src:c});tfx.push({k:'ring',x:c.x,y:c.y,r0:c.r,r1:c.r+70,col:'#ff4fd8',t:0,life:.35});}}}
   if(ph.k==='buff'&&t>=.55&&!P.fx.b){P.fx.b=1;let s=0;for(const c of ms){startBuff(c,(s++)%2===0);}}
   if(ph.k==='echo'){for(const c of ms)c.tenDef=t>=.5&&t<4.2?1:0;if(t>=2.4&&!P.fx.e){P.fx.e=1;for(const c of ms){c.shield=Math.min(100,(c.shield||0)+60);burst(c.x,c.y,'#ff4fd8',18,260);}}}
   if(t>=ph.d){for(const c of ms){c.tenHidden=false;c.tenAir=0;c.tenDef=0;}b.tenPh={i:(P.i+1)%TEN_PH.length,t:0};b.tenPhN=(b.tenPhN||0)+1;}}
@@ -12451,13 +12454,16 @@ function tenGlobalStep(dt){
   for(const m of tenMarks){m.t+=dt;m.acc+=dt;if(m.acc>=.5){m.acc=0;for(const o of balls){if(!o.alive||o.team===m.team||air(o))continue;if(Math.hypot(o.x-m.x,o.y-m.y)<38+o.r){const prev=curAtk;curAtk=m.src;hurt(o,1);curAtk=prev;}}}}
   tenMarks=tenMarks.filter(m=>m.t<m.life);
   for(const q of tenJBolts){q.t+=dt;const d=q.t*1500,BL=90,h=Math.min(d,1200),tl=Math.max(0,d-BL);q.sx=q.x+Math.cos(q.a)*tl;q.sy=q.y+Math.sin(q.a)*tl;q.ex=q.x+Math.cos(q.a)*h;q.ey=q.y+Math.sin(q.a)*h;
-    for(const o of balls){if(!o.alive||o.team===q.team||air(o)||q.hit[o.id])continue;if(segDist(o.x,o.y,q.sx,q.sy,q.ex,q.ey)<o.r+7){q.hit[o.id]=1;const prev=curAtk;curAtk=q.src;hurt(o,3);curAtk=prev;tBits(o.x,o.y,10,['#ff2d37','#ffffff'],260);}}}
-  tenJBolts=tenJBolts.filter(q=>q.t<1);}
+    for(const o of balls){if(!o.alive||o.team===q.team||air(o)||q.hit[o.id])continue;if(segDist(o.x,o.y,q.sx,q.sy,q.ex,q.ey)<o.r+7){q.hit[o.id]=1;const prev=curAtk;curAtk=q.src;hurt(o,q.dmg||3);curAtk=prev;tBits(o.x,o.y,10,['#ff2d37','#ffffff'],260);}}}
+  tenJBolts=tenJBolts.filter(q=>q.t<1);
+  for(const L of tenLasers){L.t+=dt;if(L.t<.3){const ex=L.x+Math.cos(L.a)*1200,ey=L.y+Math.sin(L.a)*1200;for(const o of balls){if(!o.alive||o.team===L.team||air(o)||L.hit[o.id])continue;if(segDist(o.x,o.y,L.x,L.y,ex,ey)<o.r+16){L.hit[o.id]=1;const prev=curAtk;curAtk=L.src;hurt(o,14);curAtk=prev;tBits(o.x,o.y,26,['#ff4fd8','#ffffff','#ff9af0'],440);tfx.push({k:'ring',x:o.x,y:o.y,r0:o.r,r1:o.r+60,col:'#ff4fd8',t:0,life:.35});}}}}
+  tenLasers=tenLasers.filter(L=>L.t<.5);}
 function drawTenForm(){const now=performance.now()/1000;
   for(const m of tenMarks){const a=Math.min(1,m.t/.2)*Math.min(1,(m.life-m.t)/.8),p=.75+.25*Math.sin(now*6+m.x);ctx.save();ctx.translate(m.x,m.y);ctx.scale(1,.42);ctx.globalAlpha=a;ctx.shadowColor='#ff2d4a';ctx.shadowBlur=18;
     ctx.strokeStyle='rgba(255,45,74,'+p+')';ctx.lineWidth=9;ctx.beginPath();ctx.arc(0,0,40,0,6.283);ctx.stroke();ctx.fillStyle='rgba(255,45,74,'+(.35*p)+')';ctx.fill();
     ctx.fillStyle='rgba(30,0,10,.85)';ctx.shadowBlur=0;ctx.beginPath();for(let i=0;i<4;i++){const a2=i*1.571+.785;ctx.ellipse(Math.cos(a2)*13,Math.sin(a2)*13,12,9,a2,0,6.283);}ctx.fill();ctx.restore();}
   for(const q of tenJBolts)if(q.ex!==undefined)tBolt(q.sx,q.sy,q.ex,q.ey,12,Math.min(1,(1-q.t)*3),'255,45,55');
+  for(const L of tenLasers){const a=1-L.t/.5;tBeam(L.x,L.y,L.x+Math.cos(L.a)*1200,L.y+Math.sin(L.a)*1200,34*(.5+a*.5),a,'255,79,216');tMuzzle(L.x,L.y,L.a,40,'255,79,216',a);}
   for(const b of balls){if(!b.alive||!b.tenHidden||b.clone||!b.tenPh||b.tenJball)continue;const P=b.tenPh,ph=TEN_PH[P.i],t=P.t;
     /* 하늘로 사라진 멤버 자리: 붉은 전기 */
     if(ph.k==='sky')for(const c of (b.cl||[])){if(!c||!c.alive||c.tenAir!==1)continue;const [tx,ty]=tenSlot(c,ph.f),at=t-.7,fx=c.tenFx??tx,fy=c.tenFy??ty;
