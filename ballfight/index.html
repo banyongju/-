@@ -107,7 +107,7 @@ button:active{transform:scale(.96)}
 </head>
 <body>
 <div id="sel"><h2>캐릭터 선택</h2><div id="msg"></div><div id="pickSummary"></div><div class="row"><span class="pl p1">1P</span><div class="opts" id="o0"></div></div><div class="row"><span class="pl p2">2P</span><div class="opts" id="o1"></div></div><button id="go">대결 시작</button> <button id="prac" class="ghost">연습장</button> <button id="raidBtn" class="ghost">보스레이드</button> <button id="hidBtn" class="ghost">히든</button> <button id="infBtn" class="ghost">무한모드</button></div>
-<div id="infSel" style="display:none"><h2>무한모드</h2><div id="infMsg"></div><div id="infTop"><div class="infSeg"><button id="infTeamBtn">팀전</button><button id="infFfaBtn" class="ghost">개인전</button></div><div class="infSeg" id="infMapBtns"></div><div id="infSum"></div><div class="infSeg"><button id="infAll" class="ghost">전부 선택</button><button id="infClear" class="ghost">전부 0명</button></div></div><div id="infList"></div><button id="infGo">무한 대난투 시작</button> <button id="infBack" class="ghost">메인으로</button></div>
+<div id="infSel" style="display:none"><h2>무한모드</h2><div id="infMsg"></div><div id="infTop"><div class="infSeg"><button id="infTeamBtn">팀전</button><button id="infFfaBtn" class="ghost">개인전</button></div><div class="infSeg" id="infMapBtns"></div><div id="infSum"></div><div class="infSeg"><button id="infAll" class="ghost">전부 +1명</button><button id="infClear" class="ghost">전부 0명</button></div></div><div id="infList"></div><button id="infGo">무한 대난투 시작</button> <button id="infBack" class="ghost">메인으로</button></div>
 <div id="infHud" style="display:none"></div>
 <div id="raidSel" style="display:none"><h2>보스레이드</h2><div id="raidMsg"></div><div id="raidPickSummary"></div><div class="row"><span class="pl p1">1P</span><div class="opts" id="ro0"></div></div><div class="row"><span class="pl p2">2P</span><div class="opts" id="ro1"></div></div><div class="row"><span class="pl p3">3P</span><div class="opts" id="ro2"></div></div><div class="row"><span class="pl p4">BOSS</span><div class="opts" id="raidBossBox"></div></div><button id="raidGo">레이드 시작</button> <button id="raidBack" class="ghost">메인으로</button></div>
 <div id="hidModal" style="display:none;position:fixed;inset:0;background:rgba(10,8,16,.55);z-index:200;align-items:center;justify-content:center">
@@ -1724,7 +1724,7 @@ document.getElementById('infSel').addEventListener('contextmenu',e=>{if(e.target
 document.getElementById('infTeamBtn').onclick=()=>{sfx('click');infTeamMode=true;infSave();renderInf();};
 document.getElementById('infFfaBtn').onclick=()=>{sfx('click');infTeamMode=false;infSave();renderInf();};
 document.getElementById('infClear').onclick=()=>{sfx('click');infCounts={};infSave();renderInf();};
-document.getElementById('infAll').onclick=()=>{sfx('click');for(const c of infRoster())if(!infCounts[c])infCounts[c]=1;infSave();renderInf();};
+document.getElementById('infAll').onclick=()=>{sfx('click');for(const c of infRoster())infCounts[c]=Math.min(INF_MAX,(infCounts[c]||0)+1);infSave();renderInf();}; // 전부 +1명
 document.getElementById('infBtn').onclick=()=>{sfx('click');over=null;msg='';infCounts={};showInfSelect();};
 document.getElementById('infBack').onclick=()=>{sfx('click');infMode=false;showSelect();};
 document.getElementById('infGo').onclick=()=>{
@@ -2451,6 +2451,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
         for(const o of balls){if(o===b||o.team===b.team||!o.alive)continue;const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1;if(d<(b.clone?110:180)){hurt(o,28*(b.buffT>0?1.5:1)*(b.clone?.75:1));o.vx+=dx/d*650;o.vy+=dy/d*650;}}
       }
     }
+    if(b.ghostT>0&&b.skill!=='wonka')b.ghostT-=dt; // 잔상(충돌 무시) 시간 감소: 카리에스·쿠쿠치나가 계속 통과되던 버그 수정
     if(b.skill==='caries'&&!b.dummy){if(crStep(b,dt))hold=true;}
     if(b.skill==='cuku'&&!b.dummy&&b.kkAw){if(kkStep(b,dt))hold=true;}
     else if(b.skill==='cuku'&&!b.dummy){
