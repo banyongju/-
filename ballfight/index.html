@@ -9627,7 +9627,12 @@ function kkDrawDual(b){ // 공격 중: 쌍검(레이피어 리볼버 + 카타나
     else if(w.k==='thR'){aR=ang;pR=Math.sin(Math.min(1,u)*Math.PI)*b.r*1.3;aK=ang+1.1;}
     else if(w.k==='aimR'){aR=ang;pR=-Math.sin(Math.min(1,u)*Math.PI)*7;aK=ang+1.2;}
     else if(w.k==='X'){aR=ang-1.7+2.25*e;aK=ang+1.7-2.25*e;}
-  }else if(c.k==='pun'||c.k==='buco'){aR=ang;aK=ang+1.2;}
+    else if(w.k==='dn'){aR=ang-1.9+2.3*e;aK=ang-1.5+2.3*e;}
+    else if(w.k==='big'){aK=ang-w.dir*(2.4-4.4*e);aR=ang-w.dir*(2.1-3.6*Math.max(0,e-.15));}
+    else if(w.k==='over'){aR=ang+Math.PI-.45;aK=ang+Math.PI+.45;}
+    else if(w.k==='set'){aR=ang-.35;aK=ang+1.4;}
+  }
+  if(b.kkSpin){const u=b.kkSpin.t/b.kkSpin.dur,base=ang+6.283*(1-Math.pow(1-u,2));aR=base;aK=base+Math.PI;pR=6;pK=6;}else if(c.k==='pun'||c.k==='buco'){aR=ang;aK=ang+1.2;}
   kkDrawBlade(kkKatImg,b,aK,pK);kkDrawBlade(kkRapImg,b,aR,pR);
 }
 function kkSlashFx(b,T,a,big){b.kkAlt=!b.kkAlt;kkSwing(b,big?'X':(b.kkAlt?'R':'K'),b.kkAlt?1:-1);kkFx.push({k:'sl',x:T.x,y:T.y,a,t:0,life:big?.32:.24,r:T.r+(big?46:32),big:!!big});kkSnd('sl');}
@@ -9651,10 +9656,55 @@ function kkTryEvade(b){ // 예지: 공격을 미리 보고 회피 후 반격
   const T=nearest(b);if(T){b.kkCast={k:'con',t:0,T,i:0,a:Math.atan2(T.y-b.y,T.x-b.x),counter:true};}
   return true;
 }
+// 발렌치나 검술 타임라인 (오른손 카타나 / 왼손 리볼버 레이피어, 원심력으로 회전하며 가속)
+// [시간, 동작, 데미지, 화상, 진동, 옵션]
+const KK_TL={
+  tag:{end:1.05,s:[[.18,'hL',3,1,1],[.32,'xR',3,1,1],[.5,'spin',0],[.62,'dn',4,1,1],[.82,'spin',3,0,1]]},
+  pun:{end:1.5,s:[[.15,'up',2,1,0],[.22,'th',2,0,1,'push'],[.32,'th',2,0,1,'push'],[.48,'set'],[.6,'up',2,1,0],[.67,'th',2,0,1,'push'],[.77,'th',2,0,1,'push'],[.93,'set'],[1.04,'rush'],[1.1,'over'],[1.3,'X',4,1,2]]},
+  cer:{end:1.45,s:[[.15,'hL',2,1,1],[.28,'xR',2,1,1],[.4,'spin',2,0,0],[.58,'diag',3,1,1],[.7,'over'],[.83,'X',3,1,2,'aoe'],[.96,'spin',0],[1.1,'X',4,1,2,'aoe'],[1.25,'tb']]},
+  con:{end:.95,s:[[.12,'diag',3,1,1],[.3,'big',4,1,2],[.44,'cv'],[.54,'rush'],[.58,'up',3,1,1],[.63,'th',3,0,2],[.8,'tb']]},
+  ele:{end:2.35,s:[[.12,'th',3,0,1],[.25,'xR',3,1,1],[.38,'set'],[.5,'rush'],[.55,'up',2,1,1],[.59,'th',2,0,1],[.74,'spin',0],[.87,'X',3,1,2],[1,'over'],[1.12,'X',3,1,2],[1.22,'spin',0],[1.38,'big',4,1,2],[1.48,'cv'],[1.6,'X',3,1,2],[1.72,'spin',2,0,0],[1.88,'X',4,1,2],[2,'tb'],[2.15,'tb2']]},
+  disp:{end:3.2,s:[[.2,'up',2,1,1],[.3,'X',3,1,1],[.44,'spin',2,0,0],[.6,'X',3,1,1],[.7,'spin',0],[.86,'over'],[1,'big',4,1,2],[1.14,'rush'],[1.2,'X',3,1,1],[1.34,'spin',2,0,0],[1.5,'X',3,1,1],[1.62,'spin',2,0,0],[1.78,'X',3,1,1],[1.88,'spin',0],[2,'X',3,1,1],[2.12,'spin',2,0,0],[2.24,'rush'],[2.3,'X',3,1,1],[2.42,'over'],[2.55,'rush'],[2.6,'th',4,0,2],[2.8,'shot',8],[2.86,'tb']]}
+};
+function kkArc(x,y,a,r,big){kkFx.push({k:'sl',x,y,a,t:0,life:big?.32:.24,r,big:!!big});}
+function kkRunTL(b,c,T,dt,ang){
+  const tl=KK_TL[c.k],ult=c.k==='disp';
+  if(ult){T.vx=0;T.vy=0;T.stun=Math.max(T.stun||0,.15);}
+  // 표적 근처 유지
+  const gap=ult?22:8,d=T.r+b.r+gap,tx=T.x-Math.cos(ang)*d,ty=T.y-Math.sin(ang)*d;
+  b.x+=(tx-b.x)*Math.min(1,dt*(c.t<.15?16:7));b.y+=(ty-b.y)*Math.min(1,dt*(c.t<.15?16:7));
+  for(;c.i<tl.s.length&&c.t>=tl.s[c.i][0];c.i++){
+    const [_,k,dm,bu,tr,opt]=tl.s[c.i],R=T.r+(k==='big'?50:34);
+    const hitAll=fn=>{fn(T);if(opt==='aoe')for(const o of balls){if(o!==T&&o.alive&&o.team!==b.team&&Math.hypot(o.x-b.x,o.y-b.y)<b.r+150)fn(o);}};
+    const dmg=o=>{if(dm)kkHit(b,o,dm,bu||0,tr||0);};
+    if(k==='hL'){kkSwing(b,'R',1);kkArc(T.x,T.y,ang-.7,R);kkSnd('sl');hitAll(dmg);}
+    else if(k==='xR'){kkSwing(b,'K',-1);kkArc(T.x,T.y,ang+.7,R);kkSnd('sl');hitAll(dmg);}
+    else if(k==='up'){kkSwing(b,'K',1);kkArc(T.x,T.y,ang-1.2,R);kkSnd('sl');hitAll(dmg);}
+    else if(k==='dn'||k==='diag'){kkSwing(b,'dn',1);kkArc(T.x,T.y,ang+(k==='dn'?0:.5),R+6,true);kkSnd('heavy');hitAll(dmg);shk=Math.max(shk,.1);}
+    else if(k==='X'){kkSwing(b,'X');kkArc(T.x,T.y,ang-.8,R);kkArc(T.x,T.y,ang+.8,R);kkSnd('sl');hitAll(dmg);shk=Math.max(shk,.12);}
+    else if(k==='big'){kkSwing(b,'big',1);kkArc(T.x,T.y,ang,R+20,true);kkSnd('heavy');hitAll(dmg);shk=Math.max(shk,.2);}
+    else if(k==='spin'){b.kkSpin={t:0,dur:.3};kkFx.push({k:'rg',b,t:0,life:.3});kkSnd('heavy');if(dm)hitAll(dmg);}
+    else if(k==='th'){kkSwing(b,'thR');kkFx.push({k:'th',x:b.x,y:b.y,a:ang,t:0,life:.18,len:b.r+T.r+40});kkSnd('th');hitAll(dmg);
+      if(opt==='push'&&!ult){T.vx+=Math.cos(ang)*160;T.vy+=Math.sin(ang)*160;T.x+=Math.cos(ang)*10;T.y+=Math.sin(ang)*10;}}
+    else if(k==='set'){kkSwing(b,'set');}
+    else if(k==='over'){kkSwing(b,'over');kkSnd('cock');}
+    else if(k==='rush'){ // 반대편으로 파고들며 돌진
+      const a2=ang+(ult?2.4:.0),x0=b.x,y0=b.y,DD=T.r+b.r+(ult?40:10);
+      b.x=Math.max(b.r,Math.min(W-b.r,T.x+Math.cos(a2)*DD*(ult?1:-1)));b.y=Math.max(b.r,Math.min(H-b.r,T.y+Math.sin(a2)*DD*(ult?1:-1)));b.ghostT=.15;
+      kkFx.push({k:'ln',x0,y0,x1:b.x,y1:b.y,t:0,life:.22});kkSnd('ev');}
+    else if(k==='shot'){const a=Math.atan2(T.y-b.y,T.x-b.x);kkSwing(b,'aimR');kkFx.push({k:'mz',x:b.x+Math.cos(a)*(b.r+30),y:b.y+Math.sin(a)*(b.r+30),a,t:0,life:.25,big:true});kkFx.push({k:'big',x:T.x,y:T.y,t:0,life:.6});
+      kkHit(b,T,dm,3,3);kkSnd('boom');shk=Math.max(shk,.55);scrFlash=Math.max(scrFlash,.25);T.vx=Math.cos(a)*500;T.vy=Math.sin(a)*500;}
+    else if(k==='cv')kkConvert(T);
+    else if(k==='tb')kkTremBurst(b,T,ult?8:3,ult?2:1.5);
+    else if(k==='tb2'){T.kkTrem=Math.max(T.kkTrem||0,3);kkTremBurst(b,T,3,1.5);}
+  }
+  if(c.t>=tl.end)return 'end';
+}
 function kkStep(b,dt){
   if(b.kkInv>0)b.kkInv-=dt;
   if(b.kkEvCd>0)b.kkEvCd-=dt;
   if(b.kkSw){b.kkSw.t+=dt;if(b.kkSw.t>.5)b.kkSw=null;}
+  if(b.kkSpin){b.kkSpin.t+=dt;if(b.kkSpin.t>b.kkSpin.dur)b.kkSpin=null;}
   if(b.kkName){b.kkName.t+=dt;if(b.kkName.t>1.4)b.kkName=null;}
   const c=b.kkCast;
   if(!c){
@@ -9664,7 +9714,7 @@ function kkStep(b,dt){
       const T=nearest(b);if(!T){b.kkT=.3;return false;}
       const k=KK_SEQ[b.kkCnt%KK_SEQ.length];b.kkCnt++;
       b.kkCast={k,t:0,T,i:0,a:Math.atan2(T.y-b.y,T.x-b.x)};kkSay(b,k);
-      if(k==='disp'){b.kkInv=2.4;shk=Math.max(shk,.3);burst(b.x,b.y,'#ffd27a',24,300);kkSnd('ult');}
+      if(k==='disp'){b.kkInv=3.3;shk=Math.max(shk,.3);burst(b.x,b.y,'#ffd27a',24,300);kkSnd('ult');}
       else if(k==='pun'||k==='buco')kkSnd('cock');
     }
     return false;
@@ -9674,7 +9724,8 @@ function kkStep(b,dt){
   const ang=Math.atan2(T.y-b.y,T.x-b.x);c.a=ang;
   const goNear=(k,gap)=>{const d=T.r+b.r+(gap||6);const tx=T.x-Math.cos(ang)*d,ty=T.y-Math.sin(ang)*d;b.x+=(tx-b.x)*Math.min(1,dt*k);b.y+=(ty-b.y)*Math.min(1,dt*k);b.ghostT=.12;};
   const fin=(spd)=>{b.kkCast=null;b.kkT=c.counter?1.4:2.9;const a0=ang+Math.PI+(Math.random()-.5)*1.4;b.vx=Math.cos(a0)*spd;b.vy=Math.sin(a0)*spd;b.x=Math.max(b.r,Math.min(W-b.r,b.x));b.y=Math.max(b.r,Math.min(H-b.r,b.y));};
-  if(c.k==='tag'){ // 콜피 디 탈리오: 파고들어 2연속 베기
+  if(KK_TL[c.k]){if(kkRunTL(b,c,T,dt,ang)==='end')fin(c.k==='disp'?450:430);}
+  else if(c.k==='tag'){ // (구버전)
     if(c.t<.2)goNear(16);
     if(c.i===0&&c.t>=.2){c.i=1;kkHit(b,T,6,2,2);kkSlashFx(b,T,ang-.6);}
     if(c.i===1&&c.t>=.4){c.i=2;kkHit(b,T,7,2,2);kkSlashFx(b,T,ang+.6);T.vx+=Math.cos(ang)*260;T.vy+=Math.sin(ang)*260;}
@@ -9816,6 +9867,9 @@ function drawKkFx(){
     }else if(f.k==='big'){
       const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,40+u*220);g.addColorStop(0,'rgba(255,250,220,'+a+')');g.addColorStop(.4,'rgba(255,170,60,'+(a*.8)+')');g.addColorStop(1,'rgba(192,40,60,0)');
       ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,40+u*220,0,6.283);ctx.fill();
+    }else if(f.k==='rg'){ // 회전 베기 고리
+      const b=f.b;ctx.globalAlpha=a*.85;ctx.strokeStyle='#ffe7a8';ctx.shadowColor='#ffcf4d';ctx.shadowBlur=16;ctx.lineWidth=6*a+1;
+      const R=b.r*2.6,st=u*6.283*1.2;ctx.beginPath();ctx.arc(b.x,b.y,R,st-2.4,st);ctx.stroke();ctx.strokeStyle='#c0283c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,R+4,st-1.8,st);ctx.stroke();
     }else if(f.k==='th'){ // 찌르기 섬광
       ctx.translate(f.x,f.y);ctx.rotate(f.a);ctx.globalAlpha=a;ctx.fillStyle='#fff6d8';ctx.shadowColor='#ffcf4d';ctx.shadowBlur=18;
       ctx.beginPath();ctx.moveTo(0,-6*a);ctx.lineTo(f.len*(.6+u*.6),0);ctx.lineTo(0,6*a);ctx.closePath();ctx.fill();
