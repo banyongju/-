@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v1.19</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v1.20</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -2847,7 +2847,7 @@ function prismGlobalStep(dt){for(const p of prisms){p.t+=dt;p.x+=p.vx*dt;p.y+=p.
   prisms=prisms.filter(p=>p.t<PRISM_LIFE&&p.src&&p.src.alive);}
 /* 광선 경로 추적: 프리즘에 닿으면 그 지점에서 3갈래 무지개빛으로 꺾임 */
 function prismTrace(x,y,ang,len,glow,depth,skip,col,src){
-  const pts=depth>0?rayBouncePath(x,y,ang,len,3):glow?rayBouncePath(x,y,ang,len):[{x,y},{x:x+Math.cos(ang)*len,y:y+Math.sin(ang)*len}]; /* 굴절된 빛은 항상 벽에 튕김 */
+  const pts=depth>0?rayBouncePath(x,y,ang,len,2):glow?rayBouncePath(x,y,ang,len):[{x,y},{x:x+Math.cos(ang)*len,y:y+Math.sin(ang)*len}]; /* 굴절된 빛은 항상 벽에 튕김 */
   const out=[{pts,col,d:depth}];if(depth>=2||!prisms.length)return out;
   let best=null,acc=0;
   for(let i=1;i<pts.length;i++){const p0=pts[i-1],p1=pts[i],dx=p1.x-p0.x,dy=p1.y-p0.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
@@ -2857,7 +2857,7 @@ function prismTrace(x,y,ang,len,glow,depth,skip,col,src){
   if(!best)return out;
   /* 프리즘까지 자르고 */
   const cut=[pts[0]];let run=0;for(let i=1;i<pts.length;i++){const L=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);if(run+L>=best.dist){cut.push({x:best.hx,y:best.hy});break;}cut.push(pts[i]);run+=L;}
-  out[0].pts=cut;best.P.fl=.12;const rem=Math.hypot(W,H)*6; /* 굴절된 빛: 벽에 3번 튕기고 끝 */
+  out[0].pts=cut;best.P.fl=.12;const rem=Math.hypot(W,H)*6; /* 굴절된 빛: 벽에 2번 튕기고 끝 */
   for(let k=-1;k<=1;k++)out.push(...prismTrace(best.hx,best.hy,best.a+k*.34,rem,glow,depth+1,best.P,null,src)); /* 굴절된 빛도 원래 빛나 색 그대로 */
   return out;}
 function drawGoldItem(k,S,now){ /* 떨어뜨린 보물: 금화 더미 / 금괴 / 황금 잔 / 왕관 */
