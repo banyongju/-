@@ -3644,7 +3644,7 @@ function drawFireFx(){
     }
   }
 }
-const NERA_RANGE=95,NERA_SPIN_R=72,NERA_SLAM_R=110,NERA_ULT_USES=3;
+const NERA_RANGE=95,NERA_SPIN_R=72,NERA_SLAM_R=110,NERA_ULT_USES=4;
 function neraAoe(b,range,dmg,kb){
   for(const o of balls){
     if(!o.alive||o===b||o.team===b.team||air(o))continue;
@@ -3689,7 +3689,7 @@ function neraStep(b,dt){
       }
     }
   }else{
-    const A=b.neraAct,ct=(now-A.t0)/1000;
+    const A=b.neraAct,ct=(now-A.t0)/1000/.9; // 필살기 시간 10% 단축
     if(!A.target||!A.target.alive)A.target=nearest(b);
     const T=A.target;
     if(ct<.72){
@@ -9725,11 +9725,26 @@ function bgmSeek(id,sec){bgmPend[id]=sec;if(bgmCur===id)bgmApply(id);}
 document.addEventListener('pointerdown',()=>{if(bgmCur&&ytSt[bgmCur]!==1)bgmApply(bgmCur);},true);
 function kkBgm(on){if(!on)bgmWant(null);}
 var crBgA=0;
-function drawKkBg(){ // 쿠쿠치나 각성 중: 붉은 홀 배경 / 카리에스: 시작부터 회색 폐허 배경 + BGM
+function drawBgLayers(){ // 배경 바꾸는 캐릭터가 여럿이면 화면을 그 수만큼 가로 띠로 나눠 위아래로 배치 (랑고는 항상 최우선으로 맨 위에 전체)
+  const L=[[()=>balls.some(b=>b.alive&&(b.omega||(b.omegaSeq&&b.omegaSeq.done))),()=>drawOmegaBg()],
+    [()=>balls.some(x=>x.alive&&x.skill==='evolto'&&x.evAwake),()=>drawEvoltoBg()],
+    [()=>balls.some(b=>b.skill==='caries'),()=>drawKkBg('cr')],
+    [()=>balls.some(b=>b.alive&&b.kkAw),()=>drawKkBg('kk')],
+    [()=>anyGlow(),()=>{glowA+=((anyGlow()?1:0)-glowA)*.06;if(glowA>.01)drawGlowMap();}],
+    [()=>anyRooftop(),()=>{roofA+=((anyRooftop()?1:0)-roofA)*.08;if(roofA>.01)drawRooftop();}]];
+  const act=L.filter(l=>{try{return l[0]();}catch(e){return false;}}),n=act.length;
+  for(const l of L){const i=act.indexOf(l);
+    if(n<=1||i<0){l[1]();continue;}
+    ctx.save();ctx.beginPath();ctx.rect(0,H*i/n,W,H/n);ctx.clip();l[1]();ctx.restore();}
+  if(n>1){ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';for(let i=1;i<n;i++)ctx.fillRect(0,H*i/n-1.5,W,3);ctx.restore();}
+  drawRangoBg();
+}
+function drawKkBg(part){ // 쿠쿠치나 각성 중: 붉은 홀 배경 / 카리에스: 시작부터 회색 폐허 배경 + BGM (part: 'cr'=카리에스만, 'kk'=쿠쿠치나만)
   const on=balls.some(b=>b.alive&&b.kkAw),crOn=balls.some(b=>b.skill==='caries');
-  bgmWant(over?null:on?'W-BobfNM1tg':crOn?'h0djuhl97Kw':null);
+  if(part!=='kk'){bgmWant(over?null:on?'W-BobfNM1tg':crOn?'h0djuhl97Kw':null);
   crBgA+=((crOn?1:0)-crBgA)*.08;
-  if(crBgA>.01&&crBgImg.complete&&crBgImg.naturalWidth){ctx.save();ctx.globalAlpha=crBgA;ctx.drawImage(crBgImg,0,0,W,H);ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(0,0,W,H);ctx.restore();}kkBgA+=((on?1:0)-kkBgA)*.05;
+  if(crBgA>.01&&crBgImg.complete&&crBgImg.naturalWidth){ctx.save();ctx.globalAlpha=crBgA;ctx.drawImage(crBgImg,0,0,W,H);ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(0,0,W,H);ctx.restore();}}
+  if(part==='cr')return;kkBgA+=((on?1:0)-kkBgA)*.05;
   if(kkBgA<.01||!kkBgImg.complete||!kkBgImg.naturalWidth)return;
   ctx.save();ctx.globalAlpha=kkBgA;ctx.drawImage(kkBgImg,0,0,W,H);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,0,W,H);ctx.restore();
 }
@@ -10192,7 +10207,7 @@ function lucGlobalStep(dt){
   for(const o of balls){
     if(!o.alive){o.lcBurn=0;continue;}
     if(o.lcBurn>0){o.lcBT=(o.lcBT||0)+dt;o.lcBD=(o.lcBD||0)+dt;
-      if(o.lcBT>=1){o.lcBT=0;hurt(o,Math.max(1,Math.round(o.lcBurn*.5)));}
+      if(o.lcBT>=1){o.lcBT=0;hurt(o,2); /* 화상 데미지 2 */}
       if(o.lcBD>=1){o.lcBD=0;o.lcBurn--;}
       if(Math.random()<dt*(5+o.lcBurn*2))parts.push({x:o.x+(Math.random()-.5)*o.r*1.6,y:o.y+o.r*.2,vx:(Math.random()-.5)*20,vy:-70-Math.random()*60,life:.5,col:Math.random()<.5?'#ff3d1a':'#ffb21e'});}
     // 패시브: 루시퍼 몸에 닿으면 화상
@@ -10210,8 +10225,8 @@ function lucGlobalStep(dt){
   }
   lcBalls=lcBalls.filter(q=>!q.dead);
   for(const f of lcFx){f.t+=dt;
-    if(f.k==='warn'&&f.t>=f.life&&!f.done){f.done=1;lcFx.push({k:'pil',x:f.x,y:f.y,t:0,life:.7,r:f.r});lcExplode(f.x,f.y,f.r,8,2,f.team,f.src);for(const o of balls){if(o.alive&&o.team!==f.team&&Math.hypot(o.x-f.x,o.y-f.y)<f.r+o.r)o.stun=Math.max(o.stun||0,.25);}}
-    if(f.k==='mwarn'&&f.t>=f.life&&!f.done){f.done=1;lcExplode(f.x,f.y,f.r,26,5,f.team,f.src);lcFx.push({k:'shock',x:f.x,y:f.y,t:0,life:.9,r:f.r});scrFlash=Math.max(scrFlash,.6);shk=Math.max(shk,.9);
+    if(f.k==='warn'&&f.t>=f.life&&!f.done){f.done=1;lcFx.push({k:'pil',x:f.x,y:f.y,t:0,life:.7,r:f.r});lcExplode(f.x,f.y,f.r,3,1,f.team,f.src); /* 필살기 불기둥 10개 × 3 */for(const o of balls){if(o.alive&&o.team!==f.team&&Math.hypot(o.x-f.x,o.y-f.y)<f.r+o.r)o.stun=Math.max(o.stun||0,.25);}}
+    if(f.k==='mwarn'&&f.t>=f.life&&!f.done){f.done=1;lcExplode(f.x,f.y,f.r,20,2,f.team,f.src); /* 운석 20 → 필살기 전부 맞아도 50(체력의 1/6) */lcFx.push({k:'shock',x:f.x,y:f.y,t:0,life:.9,r:f.r});scrFlash=Math.max(scrFlash,.6);shk=Math.max(shk,.9);
       for(let k=0;k<8;k++){const a=k/8*6.283;lcFx.push({k:'pil',x:f.x+Math.cos(a)*f.r*.75,y:f.y+Math.sin(a)*f.r*.75,t:0,life:.7,r:40});}}
     if(f.k==='trail'){f.tick-=dt;if(f.tick<=0){for(const o of balls){if(o.alive&&o.team!==f.team&&Math.hypot(o.x-f.x,o.y-f.y)<f.r+o.r){f.tick=.6;lcBurnAdd(o,1);break;}}}}}
   lcFx=lcFx.filter(f=>f.t<f.life);
@@ -12089,7 +12104,7 @@ function draw(){
   if(scrFlash>0)scrFlash=Math.max(0,scrFlash-.016*2.2);
   updUI();
   {const d=Math.min(2,window.devicePixelRatio||1),n=Math.round(Math.max(W,(cv.clientWidth||W)*d));if(cv.width!==n){cv.width=n;cv.height=n;}const k=cv.width/W;ctx.setTransform(k,0,0,k,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';}
-  ctx.clearRect(0,0,W,H);drawOmegaBg();drawRangoBg();drawEvoltoBg();drawKkBg();glowA+=((anyGlow()?1:0)-glowA)*.06;if(glowA>.01)drawGlowMap();roofA+=((anyRooftop()?1:0)-roofA)*.08;if(roofA>.01)drawRooftop();drawBloodStains();drawStanleyGlass();drawNaengIce();drawRangoUlt();drawFartClouds();drawEvoltoHoles();drawWngScars();drawBananaPeels();drawGakuyaLegs();drawBeds();drawAquas();drawBooks();drawSeths();drawYellows();drawGreens();drawBlues();drawOranges();
+  ctx.clearRect(0,0,W,H);drawBgLayers();drawBloodStains();drawStanleyGlass();drawNaengIce();drawRangoUlt();drawFartClouds();drawEvoltoHoles();drawWngScars();drawBananaPeels();drawGakuyaLegs();drawBeds();drawAquas();drawBooks();drawSeths();drawYellows();drawGreens();drawBlues();drawOranges();
   drawTg();for(const gf of gfields){const a=Math.min(1,gf.life/.6)*.4;ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#c9ccd1';ctx.beginPath();ctx.ellipse(gf.x,gf.y,gf.r,gf.r*.62,0,0,6.283);ctx.fill();ctx.globalAlpha=Math.min(1,a*2.2);ctx.strokeStyle='#9aa0a8';ctx.lineWidth=2.5;ctx.stroke();ctx.restore();}
   drawLcBack();drawCrBack();drawKkBack();
   const drawOrder=balls.some(x=>x.ally===true)?balls.slice().sort((a,b2)=>(a.ally===true?0:1)-(b2.ally===true?0:1)):balls;
