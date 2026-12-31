@@ -5846,7 +5846,7 @@ function evoltoStep(b,dt){
       const NT=evNearest(b);const bx=b.x,by=b.y+b.r*.95;if(NT&&B.t<.25)B.a=Math.atan2(NT.y-by,NT.x-bx);
       const ca=Math.cos(B.a),sa=Math.sin(B.a),sx=bx+ca*12,sy=by+sa*12,L=Math.hypot(W,H);
       if(B.t>.2){B.tick-=dt;
-        B.cornT=(B.cornT||0)-dt;while(B.cornT<=0){B.cornT+=.028;const sp=1100+Math.random()*500,j=(Math.random()-.5)*.22,aa=B.a+j; /* 똥싸포: 옥수수가 탄환처럼 발사 */evCorn.push({x:sx+ca*14,y:sy+sa*14,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,z:6,vz:0,rot:aa,vr:0,t:0,brown:Math.random()<.35,bul:true,team:b.team,src:b});}
+        B.cornT=(B.cornT||0)-dt;while(B.cornT<=0){B.cornT+=.028;const sp=900+Math.random()*600,j=(Math.random()-.5)*1.1,aa=B.a+j; /* 똥싸포: 옥수수가 탄환처럼 발사 */evCorn.push({x:sx+ca*14,y:sy+sa*14,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,z:6,vz:0,rot:aa,vr:0,t:0,brown:Math.random()<.35,bul:true,team:b.team,src:b});}
         if(B.tick<=0){B.tick=.1;for(const o of balls){if(!o.alive||o.team===b.team||air(o))continue;const rx=o.x-sx,ry=o.y-sy,along=rx*ca+ry*sa,perp=Math.abs(-rx*sa+ry*ca);if(along>-o.r&&perp<o.r+16){const prev=curAtk;curAtk=b;hurt(o,3);curAtk=prev;o.vx+=ca*60;o.vy+=sa*60;}}}}
       if(B.t>.2){if(!B.launched){B.launched=1;shk=Math.max(shk,.35);burst(sx,sy,'#7a4a22',20,380);}
         const tv=950;b.vx+=(-ca*tv-b.vx)*Math.min(1,dt*10);b.vy+=(-sa*tv-b.vy)*Math.min(1,dt*10);
@@ -9690,7 +9690,7 @@ function kkPreEvade(b){ // 예지: 30번까지 모든 공격 회피(잔상)
   if(b.kkOver||window.__dyP)return false;
   const now=performance.now();
   if(now-(b.kkEvLast||0)>=0){b.kkEvLast=now;b.kkPre=(b.kkPre||0)-1;kkFx.push({k:'ev',x:b.x,y:b.y,t:0,life:.45,r:b.r,bx:b.x-b.vx*.04,by:b.y-b.vy*.04});kkSnd('ev');
-    if(b.kkPre<=0){b.kkOver=true;b.kkOverT=0;kkFx.push({k:'ovr',b,t:0,life:.8});kkSnd('cv');}}
+    if(b.kkPre<=0){b.kkOver=true;b.kkOverT=0;b.kkOverDur=0;kkFx.push({k:'ovr',b,t:0,life:.8});kkSnd('cv');}}
   return true;
 }
 const KK_NAME={tag:'콜피 디 탈리오',pun:'콜포 디 푼타',con:'세치오나투라 디 코닐리오',cer:'세치오나투라 디 체르보',buco:'기꺼이 구멍을 뚫어주지',ele:'세치오나투라 디 엘레판테',disp:'처분',pre:'예지'};
@@ -9763,6 +9763,7 @@ function kkStep(b,dt){
   if(b.kkSpin){b.kkSpin.t+=dt;if(b.kkSpin.t>b.kkSpin.dur)b.kkSpin=null;}
   if(b.kkName){b.kkName.t+=dt;if(b.kkName.t>1.4)b.kkName=null;}
   if((b.wb||0)>(b.kkWbL||0)){b.kkWbL=b.wb;if((b.kkFut||0)<5){b.kkFut=(b.kkFut||0)+1;kkFx.push({k:'fut',b,t:0,life:.5});}} // 벽에 부딪힐 때마다 가속하는 미래 +1 (최대 5)
+  if(b.kkOver){b.kkOverDur=(b.kkOverDur||0)+dt;if(b.kkOverDur>=10){b.kkOver=false;b.kkOverDur=0;b.kkPre=30;kkFx.push({k:'fut',b,t:0,life:.6});kkFx.push({k:'ev',x:b.x,y:b.y,t:0,life:.5,r:b.r,bx:b.x,by:b.y});kkSnd('aw');} /* 과열 10초 후 예지 회복 */}
   if(b.kkOver){b.kkOverT=(b.kkOverT||0)+dt;if(b.kkOverT>=1){b.kkOverT=0;const sv=b.kkInv;b.kkInv=0;window.__kkSelf=1;hurt(b,2);window.__kkSelf=0;b.kkInv=sv;}
     if(Math.random()<dt*8)parts.push({x:b.x+(Math.random()-.5)*b.r*1.4,y:b.y+b.r*.2,vx:(Math.random()-.5)*20,vy:-70-Math.random()*50,life:.45,col:Math.random()<.5?'#ff5a2a':'#ffc04d'});}
   // 처분 직전: 적 한 명에게 사냥 표적
