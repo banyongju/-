@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v1.17</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v1.18</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -2857,9 +2857,8 @@ function prismTrace(x,y,ang,len,glow,depth,skip,col,src){
   if(!best)return out;
   /* 프리즘까지 자르고 */
   const cut=[pts[0]];let run=0;for(let i=1;i<pts.length;i++){const L=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);if(run+L>=best.dist){cut.push({x:best.hx,y:best.hy});break;}cut.push(pts[i]);run+=L;}
-  out[0].pts=cut;best.P.fl=.12;const rem=Math.max(260,(len-best.dist)*.9+180);
-  let ba=best.a;if(src){let bd=1e9;for(const o of balls){if(!o.alive||o.team===src.team)continue;const d=Math.hypot(o.x-best.hx,o.y-best.hy);if(d<bd){bd=d;ba=Math.atan2(o.y-best.hy,o.x-best.hx);}}} /* 보물에 꺾인 빛은 가장 가까운 적을 향함 */
-  for(let k=-1;k<=1;k++)out.push(...prismTrace(best.hx,best.hy,ba+k*.22,rem,glow,depth+1,best.P,null,src)); /* 굴절된 빛도 원래 빛나 색 그대로 */
+  out[0].pts=cut;best.P.fl=.12;const rem=Math.hypot(W,H)*6; /* 굴절된 빛: 사거리 무한(벽에 계속 튕김) */
+  for(let k=-1;k<=1;k++)out.push(...prismTrace(best.hx,best.hy,best.a+k*.34,rem,glow,depth+1,best.P,null,src)); /* 굴절된 빛도 원래 빛나 색 그대로 */
   return out;}
 function drawGoldItem(k,S,now){ /* 떨어뜨린 보물: 금화 더미 / 금괴 / 황금 잔 / 왕관 */
   const gg=(y0,y1)=>{const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#fff6c0');g.addColorStop(.45,'#ffd23a');g.addColorStop(1,'#b07a0c');return g;};
