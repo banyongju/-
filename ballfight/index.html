@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v1.13</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v1.14</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -2858,7 +2858,7 @@ function prismTrace(x,y,ang,len,glow,depth,skip,col){
   /* 프리즘까지 자르고 */
   const cut=[pts[0]];let run=0;for(let i=1;i<pts.length;i++){const L=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);if(run+L>=best.dist){cut.push({x:best.hx,y:best.hy});break;}cut.push(pts[i]);run+=L;}
   out[0].pts=cut;best.P.fl=.12;const rem=Math.max(260,(len-best.dist)*.9+180);
-  for(let k=-1;k<=1;k++)out.push(...prismTrace(best.hx,best.hy,best.a+k*.34,rem,glow,depth+1,best.P,PRISM_COL[k+1]));
+  for(let k=-1;k<=1;k++)out.push(...prismTrace(best.hx,best.hy,best.a+k*.34,rem,glow,depth+1,best.P,null)); /* 굴절된 빛도 원래 빛나 색 그대로 */
   return out;}
 function drawGoldItem(k,S,now){ /* 떨어뜨린 보물: 금화 더미 / 금괴 / 황금 잔 / 왕관 */
   const gg=(y0,y1)=>{const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#fff6c0');g.addColorStop(.45,'#ffd23a');g.addColorStop(1,'#b07a0c');return g;};
@@ -2876,7 +2876,7 @@ function drawPrisms(){if(!prisms.length)return;const now=performance.now()/1000;
     ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,PRISM_R*.9-bob,PRISM_R*.9,PRISM_R*.3,0,0,6.283);ctx.fill();
     ctx.rotate(Math.sin(now*.8+p.rot)*.15);const S=PRISM_R;ctx.shadowColor='#ffcc33';ctx.shadowBlur=12+(p.fl>0?20:0);drawGoldItem(p.gem,S*1.1,now);ctx.shadowBlur=0;
     /* 무지개 반사광 */
-    ctx.globalCompositeOperation='lighter';const sh=(now*1.5+p.rot)%3;if(sh<.6){const k=Math.sin(sh/.6*Math.PI);for(let q=0;q<3;q++){ctx.strokeStyle='rgba('+PRISM_COL[q]+','+k*.8+')';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-S*.3+q*3,-S*.3);ctx.lineTo(-S*.6+q*3,S*.35);ctx.stroke();}}
+    ctx.globalCompositeOperation='lighter';const sh=(now*1.5+p.rot)%3;if(sh<.6){const k=Math.sin(sh/.6*Math.PI);for(let q=0;q<3;q++){ctx.strokeStyle='rgba(255,240,170,'+k*.8+')';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-S*.3+q*3,-S*.3);ctx.lineTo(-S*.6+q*3,S*.35);ctx.stroke();}}
     if(p.fl>0){const k=p.fl/.12,g=ctx.createRadialGradient(0,0,0,0,0,S*3);g.addColorStop(0,'rgba(255,255,255,'+k+')');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,S*3,0,6.283);ctx.fill();}
     ctx.restore();}}
 /* ===== 타마토아 빛나: 진짜 빛처럼 ===== */
