@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v2.44</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v2.45</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12447,8 +12447,9 @@ function tenDirStep(b,dt){const ms=(b.cl||[]).filter(c=>c&&c.alive);if(!b.tenPh)
   P.t+=dt;const t=P.t;
   if(!P.started){P.started=1;P.fx={};if(b.tenRev&&!b.tenPre){const o=[0,1,2,3,4];for(let i=4;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}b.tenOrd=o;}
     if(!b.tenPre){}else if(ph.k==='jam')playBuf(jbuf,b,1.76,undefined,1.4,1); /* 앞의 'Fire! 1 2 3 4'(네온 J 목소리)는 빼고 '짜아암~'만 */else if(ph.k==='lor'||ph.k==='lor2')playBuf(lbuf,b,0,undefined,1.4,1);else if(ph.k==='sky')playBuf(kbuf,b,0,undefined,1.4,1);else if(ph.k==='buff')playBuf(ubuf,b,0,undefined,1.3);else if(ph.k==='echo')playBuf(xbuf,b,0,undefined,1);
-    for(const c of ms){c.tenJ=null;c.tenAir=0;c.tenDef=0;}}
-  for(const c of ms){const [tx,ty]=tenSlot(c,ph.f);
+    for(const c of ms){c.tenJ=null;c.tenAir=0;c.tenDef=0;c.tenKx=c.x;c.tenKy=c.y;}}
+  const keep=!b.tenPre&&ph.k!=='jam'&&ph.k!=='sky'; /* 대형 전환은 '1234 짜아암'(과 투룹스 착지)만: 나머지는 그 자리 그대로 */
+  for(const c of ms){const [tx,ty]=keep&&c.tenKx!==undefined?[c.tenKx,c.tenKy]:tenSlot(c,ph.f);
     if(ph.k==='jam'){const k=tenOrd(c)[c.tenIdx],st=.06+k*.3; /* '짜아암~'에 맞춰 한 명씩 */if(t>=st&&!c.tenJ){c.tenJ={x0:c.x,y0:c.y,t:0,hit:{}};}
       if(c.tenJ&&c.tenJ.t<.16){const J=c.tenJ;J.t+=dt;const u=Math.min(1,J.t/.14),px=c.x,py=c.y;c.x=J.x0+(tx-J.x0)*u;c.y=J.y0+(ty-J.y0)*u;c.ghostT=.1;
         for(const o of balls){if(!o.alive||o.team===c.team||air(o)||J.hit[o.id])continue;if(segDist(o.x,o.y,px,py,c.x,c.y)<o.r+c.r){J.hit[o.id]=1;const prev=curAtk;curAtk=c;hurt(o,13);curAtk=prev;const a=Math.atan2(o.y-c.y,o.x-c.x);o.vx+=Math.cos(a)*760;o.vy+=Math.sin(a)*760;shk=Math.max(shk,.45);burst(o.x,o.y,'#ff9a2e',22,420);tfx.push({k:'ring',x:o.x,y:o.y,r0:o.r,r1:o.r+70,col:'#ffd84a',t:0,life:.3});tBits(o.x,o.y,14,['#ffd84a','#ffffff','#ff3b3b'],420);}}
