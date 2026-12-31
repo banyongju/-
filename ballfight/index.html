@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v1.14</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v1.15</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -2829,7 +2829,7 @@ function drawRooftop(){
   ctx.restore();
 }
 function startAwaken(b){
-  b.glow=true;b.img=glowImg;b.songEnd=performance.now()+29600;b.lyrT0=performance.now();b.lyrAC=(typeof AC!=='undefined'&&AC)?AC.currentTime:null;b.lyr=[[1.3,'mid'],[5.45,'mid'],[22.8,'ult']]; /* 노래 음높이 분석: '빛나' 1.3초·5.5초, 마지막 '빛나아~' 24.8초(필살기는 2초 모은 뒤 터지므로 22.8초에 시작) */shk=.3; // 공격력 2배 버프는 삭제(롤백), 받는 피해 소폭 경감은 hurt()의 b.glow*.9 처리
+  b.glow=true;b.img=glowImg;b.songEnd=performance.now()+29600;b.lyrT0=performance.now();b.lyrAC=(typeof AC!=='undefined'&&AC)?AC.currentTime:null;b.lyr=[[2.2,'mid'],[8.65,'mid'],[19.75,'ult']]; /* 보컬 대역 세기 분석: '언제 봐도 나는 빛나' 2.2초, '인생은 그런 거 나는 빛나' 8.65초, 마지막 '빛나아~' 21.75초에 필살기 폭발(2초 모으기 → 19.75초 시작) */shk=.3; // 공격력 2배 버프는 삭제(롤백), 받는 피해 소폭 경감은 hurt()의 b.glow*.9 처리
   b.cnt=Math.floor((b.ult||15)/2); // 각성 직후 바로 필살기가 나가면 순식간에 다 죽는다는 피드백으로 0부터 다시 채우게 했었으나, 그러면 각성 중 스킬을 한 번도 안 쓴 것처럼 게이지가 완전히 비어서 아쉽다는 피드백 -> 각성하자마자 필살기 게이지를 절반 채운 상태로 시작
   if(awbuf){AC.resume();const a=AC.createBufferSource();a.buffer=awbuf;a.connect(AC.destination);a.start(0);b.song=a;}
   fl.push({x:b.x,y:b.y-b.r,o:b,life:3,t:'언제 봐도 나는 빛나',col:'#7be8ff'});
