@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v1.6</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v1.7</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -2631,20 +2631,36 @@ function startShow(b){
   b.show={t0:performance.now(),bursts,dur:long?3.6:1.2,long};b.g=0;if(!quiet)playSlice(!long,b);
   if(!quiet)0;
 }
-function drawTreasure(b){
-  const t=performance.now()/1000,g=ctx.createRadialGradient(b.x,b.y,b.r*.6,b.x,b.y,b.r+22);
-  if(b.glow){g.addColorStop(0,'rgba(255,79,216,.55)');g.addColorStop(1,'rgba(95,230,255,0)');}else{g.addColorStop(0,'rgba(255,200,60,.75)');g.addColorStop(1,'rgba(255,200,60,0)');}
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r+22,0,6.283);ctx.fill();
-  const C=b.glow?['#ff4fd8','#5fe6ff','#ff8fe8','#a8f0ff']:['#ffd84a','#f5b800','#ff8fc8','#7fe0ff'];
-  for(let i=0;i<14;i++){
-    const a=i*.449+t*.5,d=b.r+6+(i%3)*5,x=b.x+Math.cos(a)*d,y=b.y+Math.sin(a)*d;
-    ctx.fillStyle=C[i%4];ctx.beginPath();
-    if(i%4>1){ctx.moveTo(x,y-4);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+4);ctx.lineTo(x-3.5,y);ctx.closePath();}
-    else ctx.arc(x,y,3.5,0,6.283);
-    ctx.fill();
-  }
-}
-function startJam(b){
+function drawTreasure(b,front){ /* 타마토아 보물: 기울어진 궤도로 도는 금화·보석·진주 (뒤쪽은 공 뒤, 앞쪽은 공 앞) */
+  const t=performance.now()/1000,gl=b.glow;
+  if(!front){ctx.save();const g=ctx.createRadialGradient(b.x,b.y+b.r*.3,b.r*.5,b.x,b.y+b.r*.3,b.r+34);
+    if(gl){g.addColorStop(0,'rgba(255,79,216,.45)');g.addColorStop(.6,'rgba(95,230,255,.2)');g.addColorStop(1,'rgba(95,230,255,0)');}else{g.addColorStop(0,'rgba(255,214,90,.6)');g.addColorStop(.6,'rgba(255,190,40,.22)');g.addColorStop(1,'rgba(255,190,40,0)');}
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y+b.r*.3,b.r+34,0,6.283);ctx.fill();ctx.restore();}
+  const N=11,RX=b.r+26,RY=(b.r+26)*.42,cy=b.y+b.r*.15,GEM=gl?[['#ff4fd8','#ffb0f0','#a0157f'],['#5fe6ff','#d0faff','#1a7fa0'],['#c58bff','#efd9ff','#5a2a9a']]:[['#ff3b5c','#ffb3c0','#8a0a22'],['#3b7bff','#bcd4ff','#102f80'],['#27d17f','#b8f5d6','#0a6a3a']];
+  const items=[];for(let i=0;i<N;i++){const a=t*.85+i*6.283/N,z=Math.sin(a);if(front?z<0:z>=0)continue;items.push({i,a,z});}
+  items.sort((p,q)=>p.z-q.z);
+  for(const it of items){const {i,a,z}=it,x=b.x+Math.cos(a)*RX,y=cy+z*RY+Math.sin(t*2.2+i)*2.5,sc=(.78+.22*(z+1)/2)*1.25,dim=.55+.45*(z+1)/2,kind=i%4;
+    ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.globalAlpha=dim;
+    if(kind===0||kind===2){ /* 금화: 빙글빙글 뒤집힘 */
+      const sp=Math.cos(t*4+i*1.3),w=Math.max(.15,Math.abs(sp))*7.5;
+      ctx.fillStyle=gl?'#ffe6ff':'#b07a10';ctx.beginPath();ctx.ellipse(.8,.8,w,7.5,0,0,6.283);ctx.fill();
+      const cg=ctx.createLinearGradient(-w,-7.5,w,7.5);cg.addColorStop(0,gl?'#fff2ff':'#fff2a8');cg.addColorStop(.45,gl?'#ff8fe8':'#ffd23a');cg.addColorStop(1,gl?'#c43aa8':'#c98a0e');ctx.fillStyle=cg;ctx.beginPath();ctx.ellipse(0,0,w,7.5,0,0,6.283);ctx.fill();
+      ctx.strokeStyle=gl?'rgba(140,20,110,.7)':'rgba(130,80,0,.75)';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(0,0,w*.68,5.1,0,0,6.283);ctx.stroke();
+      if(sp>.35){ctx.fillStyle=gl?'rgba(140,20,110,.6)':'rgba(140,90,0,.65)';ctx.beginPath();for(let k=0;k<10;k++){const r=k%2?1.4:3.2,aa=k*Math.PI/5-Math.PI/2;ctx.lineTo(Math.cos(aa)*r*w/7.5,Math.sin(aa)*r);}ctx.closePath();ctx.fill();}
+      ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.ellipse(-w*.35,-3.2,w*.22,1.6,-.5,0,6.283);ctx.fill();}
+    else if(kind===1){ /* 보석: 면을 깎은 컷 */
+      const G=GEM[i%3],S=8;ctx.rotate(Math.sin(t*1.5+i)*.25);ctx.shadowColor=G[0];ctx.shadowBlur=gl?14:8;
+      ctx.fillStyle=G[2];ctx.beginPath();ctx.moveTo(-S,-S*.3);ctx.lineTo(-S*.55,-S*.85);ctx.lineTo(S*.55,-S*.85);ctx.lineTo(S,-S*.3);ctx.lineTo(0,S*1.05);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+      ctx.fillStyle=G[0];ctx.beginPath();ctx.moveTo(-S,-S*.3);ctx.lineTo(S,-S*.3);ctx.lineTo(0,S*1.05);ctx.closePath();ctx.fill();
+      ctx.fillStyle=G[1];ctx.beginPath();ctx.moveTo(-S*.55,-S*.85);ctx.lineTo(S*.55,-S*.85);ctx.lineTo(S*.35,-S*.3);ctx.lineTo(-S*.35,-S*.3);ctx.closePath();ctx.fill();
+      ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.moveTo(0,-S*.3);ctx.lineTo(S,-S*.3);ctx.lineTo(0,S*1.05);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-S*.35,-S*.3);ctx.lineTo(0,S*1.05);ctx.lineTo(S*.35,-S*.3);ctx.stroke();}
+    else{ /* 진주 */
+      const pg=ctx.createRadialGradient(-2,-2.5,.5,0,0,6.5);pg.addColorStop(0,'#ffffff');pg.addColorStop(.55,gl?'#f4dcff':'#f6eedc');pg.addColorStop(1,gl?'#b48ad8':'#c8b89a');ctx.fillStyle=pg;ctx.beginPath();ctx.arc(0,0,6,0,6.283);ctx.fill();
+      ctx.fillStyle=gl?'rgba(95,230,255,.35)':'rgba(255,200,230,.35)';ctx.beginPath();ctx.arc(1.5,2,3,0,6.283);ctx.fill();}
+    ctx.restore();
+    const gp=(t*1.3+i*.37)%3;if(gp<.35&&z>-.3){const k=Math.sin(gp/.35*Math.PI),gx=x+3,gy=y-5;ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,255,240,'+k+')';ctx.beginPath();for(let q=0;q<8;q++){const r=q%2?1.2:8*k,aa=q*Math.PI/4;ctx.lineTo(gx+Math.cos(aa)*r,gy+Math.sin(aa)*r);}ctx.closePath();ctx.fill();ctx.restore();}}
+}function startJam(b){
   let t=null,m=1e9;
   for(const o of balls){if(o===b||o.team===b.team||!o.alive)continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<m){m=d;t=o}}
   b.show={t0:performance.now(),kind:'jam',dur:3.55,target:t,spd:b.fast?1.4:1};b.g=0;playBuf(jbuf,b,0,undefined,1,b.fast?1.4:1);
@@ -12253,6 +12269,7 @@ function rayBouncePath(x0,y0,ang,totalLen){
 }
 function drawShows(){
   const now=performance.now();
+  for(const b of balls)if(b.alive&&b.treasure)drawTreasure(b,true);
   for(const b of balls){
     const s=b.show;muteTxt=!!b.clone;if(!s)continue;
     curAtk=b; // DPS: 쇼(빛나·로랜슈 등) 연출 중 들어가는 피해는 이 캐릭터 몫
