@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v4.5</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v4.6</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12692,7 +12692,7 @@ const NJ_COLS=[0,1,3,4],NJ_LINE={0:[3.7,1.4],1:[6.05,2.15],3:[1.55,1.55],4:[8.65
 function njHit(J,o,d,kn,ax,ay){const prev=curAtk;curAtk=J;hurt(o,d);curAtk=prev;const a=Math.atan2(o.y-ay,o.x-ax);o.vx+=Math.cos(a)*kn;o.vy+=Math.sin(a)*kn;}
 function njFoes(J){return balls.filter(o=>o.alive&&o.team!==J.team&&!air(o)&&!o.tenHidden);}
 function tenNJAttack(J,c){const L=NJ_LINE[c];if(L){tenVoice(njbuf,L[0],L[1],0,1.7);if(L[2]!==undefined)tenVoice(njbuf,L[2],L[3],L[1]+.05,1.7);}const T=nearest(J);
-  if(c===0){if(!T)return;J.njA={k:0,t:0,T,tick:0,saws:[1,-1].map(sd=>({x:J.x+sd*J.r,y:J.y,vx:sd*300,vy:-200,sd,ang:0}))};} /* 빨강: 톱날 2개가 추적 → 양쪽에서 갈아버림 */
+  if(c===0){if(!T)return;J.njA={k:0,t:0,T,tick:0,hx:J.x,hy:J.y,ph:'rush',pt:0,saws:[1,-1].map(sd=>({x:J.x,y:J.y,sd,ang:0}))};} /* 빨강: 양손에 톱날 들고 직접 달려들어 갈아버림 */
   else if(c===1){J.njA={k:1,t:0,cx:W/2,cy:H/2,boom:0};}
   else if(c===3){const pts=[],cols=4,rows=4,cells=[];for(let r=0;r<rows;r++)for(let q=0;q<cols;q++)cells.push([q,r]);for(let k=cells.length-1;k>0;k--){const m=Math.floor(Math.random()*(k+1));[cells[k],cells[m]]=[cells[m],cells[k]];} /* 초록 링: 맵 전체에 골고루 */
     let te=.5;for(const [q,r] of cells){const cw=(W-80)/cols,ch=(H-80)/rows;te+=.05+Math.random()*.12;pts.push({x:40+cw*(q+.2+Math.random()*.6),y:40+ch*(r+.2+Math.random()*.6),sx:J.x,sy:J.y,te,fly:.25+Math.random()*.25,arc:30+Math.random()*120,rr:50+Math.random()*30,done:0});}J.njA={k:3,t:0,pts};}
@@ -12700,16 +12700,18 @@ function tenNJAttack(J,c){const L=NJ_LINE[c];if(L){tenVoice(njbuf,L[0],L[1],0,1.
   if(J.njA){J.vx=0;J.vy=0;}}
 function njPerim(P,u){/* u 0..1 따라 경로 위치 */let tot=0;const seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);tot+=l;}let d=u*tot;for(let i=0;i<seg.length;i++){if(d<=seg[i]||i===seg.length-1){const f=Math.min(1,d/seg[i]);return [P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f];}d-=seg[i];}return P[0];}
 function tenNJAtkStep(J,dt){const A=J.njA;A.t+=dt;const t=A.t;J.vx=0;J.vy=0;let end=false;
-  if(A.k===0){ /* 빨강: 붉은 톱날 2개가 라면가이 방패처럼 상대를 쫓아가다 양쪽에서 갈아버림 → 돌아옴 */
-    const T=A.T&&A.T.alive?A.T:null;if(!T&&t<2.0)A.t=Math.max(t,2.0);
-    const ph=A.t<1.1?'chase':A.t<2.0?'grind':'back';
-    for(const s of A.saws){s.ang+=dt*(ph==='grind'?40:22);let tx,ty;
-      if(ph==='back'){tx=J.x+s.sd*J.r;ty=J.y;}
-      else{const a=Math.atan2(T.y-J.y,T.x-J.x)+Math.PI/2,off=ph==='chase'?T.r+46:T.r+8,wob=ph==='chase'?Math.sin(A.t*6+s.sd)*.5:0;tx=T.x+Math.cos(a+wob)*off*s.sd;ty=T.y+Math.sin(a+wob)*off*s.sd;}
-      const k=ph==='grind'?1:Math.min(1,dt*(ph==='back'?7:4.5));if(ph==='grind'){s.x+=(tx-s.x)*Math.min(1,dt*18);s.y+=(ty-s.y)*Math.min(1,dt*18);}else{s.vx+=((tx-s.x)*6-s.vx)*k;s.vy+=((ty-s.y)*6-s.vy)*k;const sp=Math.hypot(s.vx,s.vy),mx=ph==='back'?900:620;if(sp>mx){s.vx*=mx/sp;s.vy*=mx/sp;}s.x+=s.vx*dt;s.y+=s.vy*dt;}
-      if(Math.random()<.7)tfx.push({k:'bit',x:s.x,y:s.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,s:2+Math.random()*2,col:'#ff5a5a',t:0,life:.25});}
-    if(ph==='grind'&&T){T.vx*=.6;T.vy*=.6;A.tick-=dt;if(A.tick<=0){A.tick=.1;for(const s of A.saws){const prev=curAtk;curAtk=J;hurt(T,1.4);curAtk=prev;}shk=Math.max(shk,.25);tBits(T.x,T.y,8,['#ff2d37','#ffffff','#ffb020'],340);}}
-    if(A.t>=2.4)end=true;}
+  if(A.k===0){ /* 빨강: 네온 J가 양손에 톱날을 들고 달려들어 → 붙잡고 갈아버림 → 제자리 */
+    const T=A.T&&A.T.alive?A.T:null;if(!T&&A.ph!=='back'){A.ph='back';A.pt=0;A.bx=J.x;A.by=J.y;}A.pt+=dt;
+    let dir=T?Math.atan2(T.y-J.y,T.x-J.x):0;
+    if(A.ph==='rush'){const sp=Math.min(760,260+A.pt*1400),d=Math.hypot(T.x-J.x,T.y-J.y);J.x+=Math.cos(dir)*Math.min(sp*dt,Math.max(0,d-(J.r+T.r)));J.y+=Math.sin(dir)*Math.min(sp*dt,Math.max(0,d-(J.r+T.r)));
+      if(Math.random()<.8)tfx.push({k:'bit',x:J.x,y:J.y,vx:(Math.random()-.5)*140,vy:(Math.random()-.5)*140,s:2+Math.random()*3,col:'#ff5a5a',t:0,life:.3});
+      if(d<=J.r+T.r+14||A.pt>1.0){A.ph='grind';A.pt=0;A.tick=0;shk=Math.max(shk,.4);}}
+    else if(A.ph==='grind'){J.x=T.x-Math.cos(dir)*(J.r+T.r-4);J.y=T.y-Math.sin(dir)*(J.r+T.r-4);T.vx*=.5;T.vy*=.5;A.tick-=dt;
+      if(A.tick<=0){A.tick=.1;const prev=curAtk;curAtk=J;hurt(T,2.8);curAtk=prev;shk=Math.max(shk,.25);tBits(T.x,T.y,10,['#ff2d37','#ffffff','#ffb020'],360);}
+      if(A.pt>=.9){A.ph='back';A.pt=0;A.bx=J.x;A.by=J.y;}}
+    else{const u=Math.min(1,A.pt/.4),e=u*u*(3-2*u);J.x=A.bx+(A.hx-A.bx)*e;J.y=A.by+(A.hy-A.by)*e;if(u>=1)end=true;}
+    /* 양손 톱날 위치: 몸 양옆(갈 땐 상대 양옆을 감쌈) */A.dir=dir;for(const sw of A.saws){sw.ang+=dt*(A.ph==='grind'?42:24);const pa=dir+Math.PI/2*sw.sd;
+      if(A.ph==='grind'&&T){sw.x=T.x+Math.cos(pa)*(T.r+6)-Math.cos(dir)*4;sw.y=T.y+Math.sin(pa)*(T.r+6)-Math.sin(dir)*4;}else{sw.x=J.x+Math.cos(pa)*(J.r+14)+Math.cos(dir)*10;sw.y=J.y+Math.sin(pa)*(J.r+14)+Math.sin(dir)*10;}}}
   else if(A.k===1){ /* 노랑: 맵 가운데 큰 조준점 → 미사일 → 폭발 */
     if(t>=1.0&&!A.mis){A.mis={x:J.x,y:J.y-J.r};}
     if(A.mis&&!A.boom){const u=Math.min(1,(t-1.0)/.38);A.mis.u=u;A.mis.cx=J.x+(A.cx-J.x)*u;A.mis.cy=(J.y-J.r)+(A.cy-J.y+J.r)*u-Math.sin(u*Math.PI)*140;
@@ -12750,7 +12752,7 @@ function njDrawFx(J,now){const A=J.njA;if(!A)return;ctx.save();
     /* 바닥 조준점 */ctx.globalAlpha=u;ctx.strokeStyle='rgba(61,255,106,'+pul+')';ctx.shadowColor='#3dff6a';ctx.shadowBlur=12;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y,p.rr,p.rr*.5,0,0,6.283);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-14,p.y);ctx.lineTo(p.x+14,p.y);ctx.moveTo(p.x,p.y-8);ctx.lineTo(p.x,p.y+8);ctx.stroke();ctx.fillStyle='rgba(61,255,106,.12)';ctx.beginPath();ctx.ellipse(p.x,p.y,p.rr,p.rr*.5,0,0,6.283);ctx.fill();
     /* 날아가는 초록 링 */ctx.globalAlpha=1;ctx.lineWidth=5;ctx.strokeStyle='#7dff9a';ctx.beginPath();ctx.ellipse(x,y,13,13*(.5+.5*Math.abs(Math.sin(now*12+p.te*9))),now*6,0,6.283);ctx.stroke();ctx.restore();}}
 function njDrawWeap(J,now){const A=J.njA;if(!A)return;ctx.save();
-  if(A.k===0){ /* 붉은 피자커터 톱날 2개 */for(const sw of A.saws){const R=20;ctx.save();ctx.strokeStyle='rgba(255,60,60,.35)';ctx.lineWidth=2;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(J.x,J.y);ctx.lineTo(sw.x,sw.y);ctx.stroke();ctx.restore();
+  if(A.k===0){ /* 붉은 피자커터 톱날 2개 */for(const sw of A.saws){const R=20;ctx.save();ctx.strokeStyle='#9aa5ad';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(J.x,J.y);ctx.lineTo(sw.x,sw.y);ctx.stroke();ctx.strokeStyle='#5f6a73';ctx.lineWidth=2;ctx.stroke();ctx.restore(); /* 팔 */
     ctx.save();ctx.translate(sw.x,sw.y);ctx.rotate(sw.ang);ctx.shadowColor='#ff2d37';ctx.shadowBlur=16;ctx.fillStyle='#ff2d37';ctx.beginPath();for(let i=0;i<24;i++){const r=i%2?R:R*1.3,aa=i*Math.PI/12;ctx.lineTo(Math.cos(aa)*r,Math.sin(aa)*r);}ctx.closePath();ctx.fill();
     ctx.shadowBlur=0;ctx.fillStyle='#ffd0d0';ctx.beginPath();ctx.arc(0,0,R*.62,0,6.283);ctx.fill();ctx.fillStyle='#b3121b';ctx.beginPath();ctx.arc(0,0,R*.25,0,6.283);ctx.fill();for(let i=0;i<4;i++){ctx.rotate(1.5708);ctx.fillRect(-1.5,R*.25,3,R*.35);}ctx.restore();}}
   else if(A.k===4){ /* 푸른 톤파 2개, 빙글빙글 */ctx.translate(J.x,J.y);ctx.rotate(now*18);ctx.shadowColor='#3aa8ff';ctx.shadowBlur=16;
