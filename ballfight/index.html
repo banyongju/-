@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v4.8</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v5</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -2588,7 +2588,7 @@ for(const o of balls){if(!o.alive||o.team===q.team||air(o))continue;if(Math.hypo
       else if(isD(b)&&!isD(a)){a.vx=b.vx*.8;a.vy=b.vy*.8;}
       else{a.vx+=dv*nx;a.vy+=dv*ny;b.vx-=dv*nx;b.vy-=dv*ny;}
       const key=a.id+'-'+b.id;
-      if(!cd[key]){cd[key]=.3;if(!b.dummy&&!(a.vbRule>0&&vbRuleTrigger(a,b))){curAtk=b.skill==='flower'?b:null;flSelfHit=!!curAtk;hurt(a,dd(b)*(b.clone?.75:1)*(a.skill==='cuku'?(a.kkAw?.8:.9):1));if(b.skill!=='flower')hfxHit(b,a,dd(b));}if(!a.dummy&&!(b.vbRule>0&&vbRuleTrigger(b,a))){curAtk=a.skill==='flower'?a:null;flSelfHit=!!curAtk;hurt(b,dd(a)*(a.clone?.75:1)*(b.skill==='cuku'?(b.kkAw?.8:.9):1));if(a.skill!=='flower')hfxHit(a,b,dd(a));}curAtk=null;flSelfHit=false;}
+      if(!cd[key]){cd[key]=.3;if(!b.dummy&&!(a.vbRule>0&&vbRuleTrigger(a,b))){curAtk=b.skill==='flower'?b:null;flSelfHit=!!curAtk;hurt(a,dd(b)*(b.clone?.75:1)*(a.skill==='cuku'?(a.kkAw?.8:.9):1));if(b.skill!=='flower')hfxHit(b,a,dd(b));}if(!a.dummy&&!(b.vbRule>0&&vbRuleTrigger(b,a))){curAtk=a.skill==='flower'?a:null;flSelfHit=!!curAtk;hurt(b,dd(a)*(a.clone?(a.form?1.3:.75):1)*(b.skill==='cuku'?(b.kkAw?.8:.9):1));if(a.skill!=='flower')hfxHit(a,b,dd(a));}curAtk=null;flSelfHit=false;}
     }
   }
   tenLockFix(); /* 1010 대형: 부딪혀 밀려도 제자리 */
@@ -12610,7 +12610,7 @@ const tenPortImg=new Image();tenPortImg.src='data:image/jpeg;base64,/9j/4AAQSkZJ
 const TEN_SLOT=[0,4,2,1,3]; /* 멤버(빨강·노랑·하양·초록·파랑) → 대형 자리(빨강·초록·하양·파랑·노랑 순) */
 const TEN_F={M:[[.12,.44],[.3,.14],[.5,.32],[.7,.14],[.88,.44]],line:[[.1,.1],[.3,.1],[.5,.1],[.7,.1],[.9,.1]],gull:[[.12,.22],[.31,.12],[.5,.07],[.69,.12],[.88,.22]],
   diag:[[.1,.12],[.295,.29],[.49,.46],[.685,.63],[.88,.8]],arrow:[[.5,.18],[.33,.34],[.67,.34],[.5,.5],[.5,.74]],scatter:[[.28,.2],[.5,.2],[.5,.48],[.5,.76],[.72,.76]],cols:[[.2,.32],[.2,.72],[.8,.16],[.8,.5],[.8,.84]]};
-const TEN_PH=[{k:'jam',f:'M',d:1.58},{k:'jam',f:'line',d:1.58},{k:'lor',f:'line',d:3.5},{k:'jam',f:'gull',d:1.58},{k:'lor2',f:'gull',d:3.5},{k:'sky',f:'diag',d:3.5},{k:'jam',f:'arrow',d:1.58},{k:'sky',f:'scatter',d:3.5},{k:'buff',f:'scatter',d:3.5},{k:'jam',f:'cols',d:1.58},{k:'echo',f:'cols',d:5.35}]; /* 대형은 '1234 짜아암'으로 맞추고 → 그 자리에서 패턴 */ /* 길이를 배경음 마디(1.85초) 단위로 맞춤 */
+const TEN_PH=[{k:'jam',f:'M',d:1.58},{k:'free',d:3.6},{k:'jam',f:'line',d:1.58},{k:'lor',f:'line',d:3.5},{k:'free',d:3.6},{k:'jam',f:'gull',d:1.58},{k:'lor2',f:'gull',d:3.5},{k:'free',d:3.6},{k:'sky',f:'diag',d:3.5},{k:'free',d:3.6},{k:'jam',f:'arrow',d:1.58},{k:'free',d:3.6},{k:'jam',f:'scatter',d:1.58},{k:'buff',f:'scatter',d:3.5},{k:'free',d:3.6},{k:'jam',f:'cols',d:1.58},{k:'echo',f:'cols',d:5.35},{k:'free',d:3.6}]; /* free: 평소처럼 튕기며 몸박 */ /* 대형은 '1234 짜아암'으로 맞추고 → 그 자리에서 패턴 */ /* 길이를 배경음 마디(1.85초) 단위로 맞춤 */
 var tenMarks=[],tenJBolts=[],tenLasers=[]; function tenAimLoose(c,sp){const T=nearest(c);const base=T?Math.atan2(T.y-c.y,T.x-c.x):Math.PI/2;return base+(Math.random()-.5)*sp;} /* 로랜슈: 적 쪽으로 대충 (빗나가게 흩뿌림) */
 var tenVSrc=[];const TEN_MCOL=['#ff3b3b','#ffd84a','#ffffff','#3dff6a','#3aa8ff']; /* 빨강 노랑 하양 초록 파랑 */
 const TEN_BEAT=60/129.9,TEN_BAR=TEN_BEAT*4,TEN_DB=-.05; /* 1010 배경음 박자 (130BPM) */
@@ -12625,6 +12625,10 @@ function tenSfx(k){try{if(typeof AC==='undefined'||!AC||(window.bfIsMuted&&bfIsM
   else{ /* 피융 */o.type='square';o.frequency.setValueAtTime(1500+Math.random()*300,t);o.frequency.exponentialRampToValueAtTime(260,t+.16);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.04,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.start(t);o.stop(t+.2);}
   o.connect(f);f.connect(g);g.connect(AC.destination);}catch(e){}}
 function tenDirStep(b,dt){const ms=(b.cl||[]).filter(c=>c&&c.alive);if(!b.tenPh)b.tenPh={i:0,t:0};const P=b.tenPh,ph=b.tenPre?TEN_PRE:TEN_PH[P.i];
+  if(!b.tenPre&&ph.k==='free'){P.t+=dt; /* 자유 시간: 다섯 명이 흩어져 일반 볼처럼 튕겨 다님 */
+    if(!P.started){P.started=1;for(const c of ms){c.tenJ=null;c.tenAir=0;c.tenDef=0;c.tenHidden=false;const a=Math.random()*6.283;c.vx=Math.cos(a)*320;c.vy=Math.sin(a)*320;burst(c.x,c.y,TEN_MCOL[c.tenIdx]||'#fff',8,220);}}
+    for(const c of ms){c.tenLock=false;c.tenTx=c.x;c.tenTy=c.y;if(Math.hypot(c.vx,c.vy)<60){const a=Math.random()*6.283;c.vx=Math.cos(a)*260;c.vy=Math.sin(a)*260;}}
+    if(P.t>=ph.d)b.tenPh={i:(P.i+1)%TEN_PH.length,t:0};return;}
   if(!b.tenPre&&!P.fireDone){ /* 매 패턴 시작 전 네온 J의 'Fire! 1 2 3 4' */if(P.fireT===undefined){if(fsrc&&window.fEnd&&AC.currentTime<fEnd-.05){for(const c of ms){c.vx=0;c.vy=0;}return;} /* 'Party All Night' 끝난 뒤 시작 */P.fireT=0;stopSlice(b);b.ftxt=0;const isJ=ph.k==='jam',w=tenNextBar(isJ?.15:.08);P.fireW=w;P.fireL=isJ?1.76:0; /* 'Fire!'가 배경음 마디 첫 박에 오게 기다렸다가 → 이어서 패턴 소리 (오디오 시계로 예약) */if(isJ)tenVoice(jbuf,0,undefined,w); /* 'Fire! 1 2 3 4 → 짜아암' */else{const vb={lor:lbuf,lor2:lbuf,sky:kbuf,buff:ubuf,echo:xbuf}[ph.k];if(vb)tenVoice(vb,0,undefined,w);} /* 나머지는 음원 안에 네온 J 콜이 이미 있음 */}P.fireT+=dt;for(const c of ms){c.vx=0;c.vy=0;}if(P.fireT<(P.fireW||0)+(P.fireL||0))return;P.fireDone=1;}
   P.t+=dt;const t=P.t;
   if(!P.started){P.started=1;P.fx={};if(b.tenRev&&!b.tenPre&&(ph.k==='jam'||ph.k==='sky')){const o=[0,1,2,3,4];for(let i=4;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}b.tenOrd=o;}
