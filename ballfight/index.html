@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v6.3</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v6.4</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -9915,7 +9915,7 @@ var kkBgA=0;
 var bgmCur=null,bgmPend={},ytP={},ytSt={},ytReady=false;const BGM_IDS=['WmFBEqtHRv8','h0djuhl97Kw','e42u_cIreaQ','BuzAgy_88HM'];
 (function(){try{const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc);}catch(e){}})();
 window.onYouTubeIframeAPIReady=function(){ytReady=true;for(const id of BGM_IDS)ytMake(id);};
-function ytMake(id){if(ytP[id]||!ytReady||!window.YT)return;try{const w=document.createElement('div');w.style.cssText='position:fixed;right:0;bottom:0;width:200px;height:200px;opacity:.01;pointer-events:none;z-index:-1;overflow:hidden';
+function ytMake(id){if(ytP[id]||!ytReady||!window.YT)return;try{const w=document.createElement('div');w.className='ytHide';w.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1;overflow:hidden;clip-path:inset(0 0 0 0);contain:strict'; /* 재생기는 1px 창으로 잘라 안 보이게 (완전히 숨기면 폰에서 재생이 멈춤) */
   const d=document.createElement('div');d.id='yt_'+id;w.appendChild(d);document.body.appendChild(w);
   ytP[id]=new YT.Player(d.id,{width:200,height:200,videoId:id,playerVars:{playsinline:1,controls:0,loop:1,playlist:id,autoplay:0,rel:0},
     events:{onReady:e=>{e.target.__ok=1;try{e.target.setVolume(70);}catch(x){}if(bgmCur===id)bgmApply(id);},
