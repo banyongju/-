@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v4</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v4.1</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -1471,12 +1471,13 @@ function updUI(){
     e.hf.style.background=ultNow?'linear-gradient(180deg,#ffb347,#e5790a)':b.hp>mhp*.5?'linear-gradient(180deg,#6adf7e,#3fb950)':b.hp>mhp*.25?'linear-gradient(180deg,#ffce6b,#f2b134)':'linear-gradient(180deg,#ff8a6b,#e4572e)'; // 필살기(황보승 점프~내려찍기 / 타마토아,1010 "일정량 사용시 필살기" 롱 발동) 중엔 체력과 무관하게 주황색으로 "지금 필살기 쓰는 중"임을 표시
     e.hn.textContent=Math.max(0,Math.ceil(b.hp));
     if(e.bname&&e.bname.textContent!==b.name)e.bname.textContent=b.name; // 보스레이드 2페이즈 전환 시 이름(마왕 송규호)으로 갱신
-    if(e.th){ /* 1010 전용: 멤버별 체력·보호막 / 네온 J 체력 */const J=b.tenJball&&b.tenJball.alive?b.tenJball:null;let key,h='';
-      if(J){key='J'+Math.ceil(J.hp);if(e.thk!==key){const w=Math.max(0,J.hp)/(J.maxHp||250)*100;h='<div style="display:flex;align-items:center;gap:5px"><b style="font-size:11px;width:44px;color:#1fae4a">네온 J</b><div style="flex:1;height:14px;background:#e3e3e3;border-radius:7px;overflow:hidden;position:relative"><div style="width:'+w+'%;height:100%;background:linear-gradient(180deg,#5dff9a,#1fae4a)"></div><span style="position:absolute;inset:0;text-align:center;font:800 10px/14px system-ui;color:#fff;text-shadow:0 0 2px #000">'+Math.max(0,Math.ceil(J.hp))+'</span></div></div>';}}
-      else{const cl=b.cl||[];key=cl.map(c=>c?(c.alive?Math.ceil(c.hp)+'/'+Math.ceil(c.shield||0):'x'):'').join(',');
-        if(e.thk!==key){const NM=['빨강','노랑','하양','초록','파랑'];for(const i of [0,3,2,4,1]){const c=cl[i];if(!c)continue;const mx=c.maxHp||50,al=c.alive,hp=al?Math.max(0,c.hp):0,sh=al?Math.max(0,c.shield||0):0,col=TEN_MCOL[i],tw=mx+Math.max(sh,0);
-          h+='<div style="display:flex;align-items:center;gap:4px;'+(al?'':'opacity:.35')+'"><i style="width:9px;height:9px;border-radius:50%;background:'+col+';border:1px solid #888;flex:none"></i><div style="flex:1;height:10px;background:#e3e3e3;border-radius:5px;overflow:hidden;display:flex"><div style="width:'+(hp/tw*100)+'%;background:'+(i===2?'#cfd3d8':col)+'"></div><div style="width:'+(sh/tw*100)+'%;background:repeating-linear-gradient(45deg,#7fd0ff,#7fd0ff 3px,#bfe8ff 3px,#bfe8ff 6px)"></div></div><span style="font:800 10px system-ui;min-width:46px;text-align:right">'+(al?Math.ceil(hp)+(sh>0?'<span style="color:#2a9be0"> +'+Math.ceil(sh)+'</span>':''):'✕')+'</span></div>';}}}
-      if(e.thk!==key){e.thk=key;e.th.innerHTML=h;}}
+    if(e.th){ /* 1010 전용(간단): 체력바 하나 + 보호막 빗금 + 멤버 생존 점 / 네온 J면 네온 J 체력 */const J=b.tenJball&&b.tenJball.alive?b.tenJball:null,cl=b.cl||[];let hp,mx,sh,lab;
+      if(J){hp=Math.max(0,J.hp);mx=J.maxHp||250;sh=0;lab='네온 J';}else{hp=0;mx=0;sh=0;for(const c of cl){if(!c)continue;mx+=c.maxHp||50;if(c.alive){hp+=Math.max(0,c.hp);sh+=Math.max(0,c.shield||0);}}lab='';}
+      const dots=J?'':cl.map((c,i)=>c?(c.alive?'1':'0')+i:'').join('');const key=(J?'J':'T')+Math.ceil(hp)+'/'+Math.ceil(sh)+'/'+mx+dots;
+      if(e.thk!==key){e.thk=key;const tw=mx+sh,hc=J?'linear-gradient(180deg,#5dff9a,#1fae4a)':hp>mx*.5?'linear-gradient(180deg,#6adf7e,#3fb950)':hp>mx*.25?'linear-gradient(180deg,#ffce6b,#f2b134)':'linear-gradient(180deg,#ff8a6b,#e4572e)';
+        let h='<div style="position:relative;height:18px;background:#e3e3e3;border-radius:9px;overflow:hidden;display:flex"><div style="width:'+(hp/tw*100)+'%;background:'+hc+'"></div><div style="width:'+(sh/tw*100)+'%;background:repeating-linear-gradient(45deg,#7fd0ff,#7fd0ff 4px,#c4ebff 4px,#c4ebff 8px)"></div><span style="position:absolute;inset:0;text-align:center;font:800 12px/18px system-ui;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000">'+(lab?lab+' ':'')+Math.ceil(hp)+(sh>0?' +'+Math.ceil(sh):'')+'</span></div>';
+        if(!J){h+='<div style="display:flex;gap:6px;justify-content:center;margin-top:3px">';for(const i of [0,3,2,4,1]){const c=cl[i];if(!c)continue;h+='<i style="width:10px;height:10px;border-radius:50%;background:'+(c.alive?TEN_MCOL[i]:'#bbb')+';border:1px solid '+(c.alive?'#666':'#ccc')+';'+(c.alive?'':'opacity:.5')+'"></i>';}h+='</div>';}
+        e.th.innerHTML=h;}}
     if(e.reinc)e.reinc.textContent=(b.reinc||0)>0?('윤회 '+b.reinc):'';
     if(e.wi){const key=(b.wused||[]).join(',');if(e.wk!==key){e.wk=key;const u=b.wused||[];let h='';for(let k=0;k<9;k++)h+=k<u.length?'<span><img title="'+WDEF[u[k]].nm+'" src="'+wicon(u[k])+'"></span>':'<span></span>';e.wi.innerHTML=h;}}
     if(e.kp){const ds=b.deadPetSet||new Set(),cur=b.pet&&b.pet.alive?b.pet.name:'';const key=[...ds].join(',')+'|'+cur;
