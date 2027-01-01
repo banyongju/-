@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v4.7</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v4.8</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12698,6 +12698,11 @@ function drawTenForm(){const now=performance.now()/1000;
 function tenSpawnJ(b){const a0=Math.random()*6.283,J={id:90+b.team,x:W/2,y:H*.35,vx:Math.cos(a0)*235,vy:Math.sin(a0)*235,r:34,hp:250,maxHp:250,c:'#ff4fd8',t:0,len:0,dmg:0,cap:0,spin:0,ang:0,flash:0,alive:true,name:'',skill:null,g:0,boost:0,img:null,treasure:false,show:null,seq:null,si:0,ult:999,p:b.p,team:b.team,clone:true,own:b,neonJ:true,jT:1.6,jS:5,jHop:0};
   balls.push(J);b.tenJball=J;shk=Math.max(shk,.5);scrFlash=Math.max(scrFlash,.3);burst(J.x,J.y,'#ff4fd8',40,420);tfx.push({k:'ring',x:J.x,y:J.y,r0:20,r1:240,col:'#ff4fd8',t:0,life:.6});return J;}
 const NJ_COLS=[0,1,3,4],NJ_LINE={0:[3.7,1.4],1:[6.05,2.15],3:[1.55,1.55],4:[8.65,.85]} /* 빨강 Realtek Slash, 노랑(미사일) Collateral Damage, 파랑(톤파) Attack!, 초록 나머지 */,NJ_CYC=3; /* 빨강 톱니돌진, 노랑 미사일, 초록 연쇄링, 파랑 톤파 */
+function njSfx(k){try{if(typeof AC==='undefined'||(window.bfIsMuted&&bfIsMuted()))return;const t=AC.currentTime,sr=AC.sampleRate,len=k==='boom'?1.4:.6,buf=AC.createBuffer(1,Math.floor(sr*len),sr),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const n=AC.createBufferSource();n.buffer=buf;const f=AC.createBiquadFilter(),g=AC.createGain();n.connect(f);f.connect(g);g.connect(AC.destination);
+  if(k==='whoosh'){ /* 슈우웅 */f.type='bandpass';f.Q.value=2.5;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(3200,t+.25);f.frequency.exponentialRampToValueAtTime(900,t+.55);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+.58);n.start(t);n.stop(t+.6);}
+  else{ /* 퍼엉 */f.type='lowpass';f.frequency.setValueAtTime(2400,t);f.frequency.exponentialRampToValueAtTime(160,t+1.2);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.35);n.start(t);n.stop(t+1.4);
+    const o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(38,t+.6);og.gain.setValueAtTime(.8,t);og.gain.exponentialRampToValueAtTime(.0001,t+.7);o.connect(og);og.connect(AC.destination);o.start(t);o.stop(t+.72);}}catch(e){}}
 function njHit(J,o,d,kn,ax,ay){const prev=curAtk;curAtk=J;hurt(o,d);curAtk=prev;const a=Math.atan2(o.y-ay,o.x-ax);o.vx+=Math.cos(a)*kn;o.vy+=Math.sin(a)*kn;}
 function njFoes(J){return balls.filter(o=>o.alive&&o.team!==J.team&&!air(o)&&!o.tenHidden);}
 function tenNJAttack(J,c){const L=NJ_LINE[c];if(L){tenVoice(njbuf,L[0],L[1],0,1.7);if(L[2]!==undefined)tenVoice(njbuf,L[2],L[3],L[1]+.05,1.7);}const T=nearest(J);
@@ -12722,9 +12727,10 @@ function tenNJAtkStep(J,dt){const A=J.njA;A.t+=dt;const t=A.t;J.vx=0;J.vy=0;let 
     /* 양손 톱날 위치: 몸 양옆(갈 땐 상대 양옆을 감쌈) */A.dir=dir;for(const sw of A.saws){sw.ang+=dt*(A.ph==='grind'?42:24);const pa=dir+Math.PI/2*sw.sd;
       if(A.ph==='grind'&&T){sw.x=T.x+Math.cos(pa)*(T.r+6)-Math.cos(dir)*4;sw.y=T.y+Math.sin(pa)*(T.r+6)-Math.sin(dir)*4;}else{sw.x=J.x+Math.cos(pa)*(J.r+14)+Math.cos(dir)*10;sw.y=J.y+Math.sin(pa)*(J.r+14)+Math.sin(dir)*10;}}}
   else if(A.k===1){ /* 노랑: 맵 가운데 큰 조준점 → 미사일 → 폭발 */
-    if(t>=1.0&&!A.mis){A.mis={x:J.x,y:J.y-J.r};}
+    if(t>=1.0&&!A.mis){A.mis={x:J.x,y:J.y-J.r};njSfx('whoosh');burst(J.x,J.y-J.r,'#ffd84a',10,220);}
     if(A.mis&&!A.boom){const u=Math.min(1,(t-1.0)/.38);A.mis.u=u;A.mis.cx=J.x+(A.cx-J.x)*u;A.mis.cy=(J.y-J.r)+(A.cy-J.y+J.r)*u-Math.sin(u*Math.PI)*140;
-      if(u>=1){A.boom=1;shk=Math.max(shk,.8);scrFlash=Math.max(scrFlash,.35);burst(A.cx,A.cy,'#ffd84a',50,620);burst(A.cx,A.cy,'#ff7a2e',40,520);tBits(A.cx,A.cy,30,['#ffd84a','#ffffff','#ff7a2e'],620);for(let r=0;r<3;r++)tfx.push({k:'ring',x:A.cx,y:A.cy,r0:30+r*20,r1:240+r*30,col:r?'#ff7a2e':'#ffd84a',t:0,life:.4+r*.1});
+      if(A.mis.cx!==undefined)for(let q=0;q<3;q++)tfx.push({k:'bit',x:A.mis.cx+(Math.random()-.5)*8,y:A.mis.cy+(Math.random()-.5)*8,vx:(Math.random()-.5)*40,vy:(Math.random()-.5)*40,s:5+Math.random()*5,col:Math.random()<.5?'#b8b4c0':'#ffb04a',t:0,life:.5});
+      if(u>=1){A.boom=1;njSfx('boom');shk=Math.max(shk,1);scrFlash=Math.max(scrFlash,.35);burst(A.cx,A.cy,'#ffd84a',50,620);burst(A.cx,A.cy,'#ff7a2e',40,520);tBits(A.cx,A.cy,30,['#ffd84a','#ffffff','#ff7a2e'],620);for(let r=0;r<3;r++)tfx.push({k:'ring',x:A.cx,y:A.cy,r0:30+r*20,r1:240+r*30,col:r?'#ff7a2e':'#ffd84a',t:0,life:.4+r*.1});
         for(const o of njFoes(J)){if(Math.hypot(o.x-A.cx,o.y-A.cy)<240+o.r)njHit(J,o,36,900,A.cx,A.cy);}}}
     if(t>1.7)end=true;}
   else if(A.k===3){ /* 초록: 링 뿌려서 연쇄 폭발 */
