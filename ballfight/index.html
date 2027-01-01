@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v3.6</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v3.7</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12784,7 +12784,7 @@ function drawTenJ(){const now=performance.now()/1000;for(const J of balls){if(!J
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 13px system-ui,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(String(Math.ceil(J.hp)),J.x,J.y+R+12);ctx.fillStyle='#fff';ctx.fillText(String(Math.ceil(J.hp)),J.x,J.y+R+12);
   if(J.jSay){ctx.font='900 '+(J.jSay.txt.length>1?22:30)+'px system-ui,sans-serif';ctx.shadowColor='#ff4fd8';ctx.shadowBlur=16;ctx.lineWidth=5;ctx.strokeStyle='rgba(40,0,40,.8)';ctx.strokeText(J.jSay.txt,J.x,(J._jTop||jy)-16);ctx.fillStyle='#ff8ff0';ctx.fillText(J.jSay.txt,J.x,(J._jTop||jy)-16);}ctx.restore();}}
 function tenStageStart(){for(const b of balls){if(b.skill!=='seq'||b.clone||b.dummy||!b.alive)continue;spawnClones(b);playMusic();b.tenHidden=true;b.seq=['lor'];b.si=0;b.maxHp=250;b.hp=250;b.tenRev=false;b.tenMach=null;b.tenPh=null;b.tenPhN=0;b.tenRevAt=null;b.tenJball=null;b.tenPre=true;b.tenOrd=null;
-  b.cl.forEach((c,i)=>{if(!c)return;c.tenIdx=i;c.form=true;c.hp=c.maxHp=50;c.shield=0;c.sx=W*(.18+[0,4,2,1,3][i]*.16); /* 무대 순서: 빨강 초록 하양 파랑 노랑 */c.sy=Math.max(40,H*.09);c.x=c.sx;c.y=c.sy;c.vx=c.vy=0;c.seq=['lor'];c.si=0;c.g=i*.18;});}}
+  b.cl.forEach((c,i)=>{if(!c)return;c.tenIdx=i;c.form=true;c.hp=c.maxHp=50;c.shield=25;c.shieldT=0; /* 시작 로랜슈 구간: 보호막 25 */c.sx=W*(.18+[0,4,2,1,3][i]*.16); /* 무대 순서: 빨강 초록 하양 파랑 노랑 */c.sy=Math.max(40,H*.09);c.x=c.sx;c.y=c.sy;c.vx=c.vy=0;c.seq=['lor'];c.si=0;c.g=i*.18;});}}
 function tenStageRelease(b){if(!b.cl)return;b.tenFree=true;for(const c of b.cl){if(!c||!c.alive||!c.stage)continue;c.stage=false;c.seq=['lor','jam','sky','buff','shield'];const a=Math.random()*6.283;c.vx=Math.cos(a)*300;c.vy=Math.sin(a)*300;}}
 function startFinal(b){
   b.show={t0:performance.now(),kind:'final',dur:1.0};b.g=0;b.cnt=0;b.ult=10;b.ftxt=performance.now();playFinal();playMusic();tenStageRelease(b);
