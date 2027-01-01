@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v5.11</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v5.12</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -1618,7 +1618,7 @@ document.getElementById('pauseBtn').addEventListener('click',e=>{e.stopPropagati
 function pauseSync(inBattle){const pb=document.getElementById('pauseBtn');if(!pb)return;pb.style.display=inBattle?'block':'none';if(!inBattle&&window.__paused){window.__paused=false;pb.textContent='⏸';pb.classList.remove('on');document.getElementById('pauseOv').style.display='none';}}
 function showSelect(){
   pauseSync(false);
-  clearTimeout(timer);stopSlice();mode='select';started=false;
+  crSplitAbort();clearTimeout(timer);stopSlice();mode='select';started=false;
   msg=over?(over.draw?'무승부!':raidMode?(over.isBoss?'레이드 패배...':'레이드 승리!'):over.p+'P 승리!'):'';
   parts=[];fl=[];proj=[];wproj=[];wfall=[];wfx=[];cfb=[];cfx=[];camClear();bfb=[];bfx=[];biaClear();ffb=[];ftrail=[];cd={};over=null;ppeunIng=[];balls=[];bloodStains=[];stanleyGlass=[];shrooms=[];deathBooms=[];freezeT=0;rings=[];scrFlash=0;
   selEl.style.display='';document.getElementById('raidSel').style.display='none';document.getElementById('infSel').style.display='none';document.getElementById('infHud').style.display='none';cv.style.display='none';
@@ -10971,7 +10971,7 @@ function crStep(b,dt){
       crFx.push({k:'ln',x0,y0,x1:b.x,y1:b.y,t:0,life:.25});
       U.cur={W,a,t0:U.t,last:U.i===8,wi};b.crTag={txt:W.n,t:0,ult:1,pow:Math.round(W.d*.9*(b.crP2?1.25:1)),plus:U.i+1};
       crHit(b,T,W.d*.9,U.i===8?500:120);
-      if(U.i===8){const sa=a+Math.PI/2+(Math.random()-.5)*.5;crSplitAbort();crSplit={t:0,a:sa,x:T.x,y:T.y,b}; /* 카리에스 둘이 겹쳐 가르면 앞의 화면 복사본이 남던 버그: 먼저 정리 */crFx.push({k:'wht',b,t:0,life:.35});crBurst(b,T.x,T.y,110);crPetals(b,T.x,T.y,40,500);for(let k=-2;k<=2;k++){const L=Math.hypot(W_(),H)*1.2,ox=Math.cos(sa+Math.PI/2)*k*14,oy=Math.sin(sa+Math.PI/2)*k*14;crStreak(b,T.x-Math.cos(sa)*L+ox,T.y-Math.sin(sa)*L+oy,T.x+Math.cos(sa)*L+ox,T.y+Math.sin(sa)*L+oy,k?3:9,.7);}crShards(b,T.x,T.y,40,600);}
+      if(U.i===8){const sa=a+Math.PI/2+(Math.random()-.5)*.5;crSplitAbort();{const S0=crSplit={t:0,a:sa,x:T.x,y:T.y,b};setTimeout(()=>{if(crSplit===S0)crSplitAbort();},2200);} /* 안전장치 */ /* 카리에스 둘이 겹쳐 가르면 앞의 화면 복사본이 남던 버그: 먼저 정리 */crFx.push({k:'wht',b,t:0,life:.35});crBurst(b,T.x,T.y,110);crPetals(b,T.x,T.y,40,500);for(let k=-2;k<=2;k++){const L=Math.hypot(W_(),H)*1.2,ox=Math.cos(sa+Math.PI/2)*k*14,oy=Math.sin(sa+Math.PI/2)*k*14;crStreak(b,T.x-Math.cos(sa)*L+ox,T.y-Math.sin(sa)*L+oy,T.x+Math.cos(sa)*L+ox,T.y+Math.sin(sa)*L+oy,k?3:9,.7);}crShards(b,T.x,T.y,40,600);}
       else crWeaponFx(b,W,T,a+Math.PI);
       kkSnd(U.i===8?'heavy':'sl');shk=Math.max(shk,U.i===8?.6:.15);if(U.i===8){scrFlash=Math.max(scrFlash,.35);kkSnd('tb');}
     }
@@ -11154,7 +11154,7 @@ function drawCrUI(){ // 하단 무기 사슬 UI + 금빛 테두리 (영상 UI �
 }
 function crPostSplit(){ // 필살기 마지막 대낫: UI까지 포함한 화면 전체를 반으로 가름
   const S=crSplit;if(!S){return;}
-  const nw=performance.now();S.t+=S.lt?Math.min(.05,(nw-S.lt)/1000):0;S.lt=nw;const u=S.t;
+  const nw=performance.now();if(!S.t0)S.t0=nw;const u=S.t=(nw-S.t0)/1000; /* 실제 시간 기준: 버벅여도 1.25초면 무조건 닫힘 */
   const cv=document.getElementById('c'),cr=cv.getBoundingClientRect(),px=cr.left+S.x*cr.width/W,py=cr.top+S.y*cr.height/H,ca=Math.cos(S.a),sa=Math.sin(S.a),nx=-sa,ny=ca,VW=innerWidth,VH=innerHeight,R=Math.hypot(VW,VH)*2;
   const open=u<.1?u/.1:u<.8?1:Math.max(0,1-(u-.8)/.45),D=30*open,th=crTh(S.b);
   const half=sgn=>[[px-ca*R,py-sa*R],[px+ca*R,py+sa*R],[px+ca*R+nx*R*sgn,py+sa*R+ny*R*sgn],[px-ca*R+nx*R*sgn,py-sa*R+ny*R*sgn]];
