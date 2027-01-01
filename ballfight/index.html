@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v5.10</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v5.11</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -10971,7 +10971,7 @@ function crStep(b,dt){
       crFx.push({k:'ln',x0,y0,x1:b.x,y1:b.y,t:0,life:.25});
       U.cur={W,a,t0:U.t,last:U.i===8,wi};b.crTag={txt:W.n,t:0,ult:1,pow:Math.round(W.d*.9*(b.crP2?1.25:1)),plus:U.i+1};
       crHit(b,T,W.d*.9,U.i===8?500:120);
-      if(U.i===8){const sa=a+Math.PI/2+(Math.random()-.5)*.5;crSplit={t:0,a:sa,x:T.x,y:T.y,b};crFx.push({k:'wht',b,t:0,life:.35});crBurst(b,T.x,T.y,110);crPetals(b,T.x,T.y,40,500);for(let k=-2;k<=2;k++){const L=Math.hypot(W_(),H)*1.2,ox=Math.cos(sa+Math.PI/2)*k*14,oy=Math.sin(sa+Math.PI/2)*k*14;crStreak(b,T.x-Math.cos(sa)*L+ox,T.y-Math.sin(sa)*L+oy,T.x+Math.cos(sa)*L+ox,T.y+Math.sin(sa)*L+oy,k?3:9,.7);}crShards(b,T.x,T.y,40,600);}
+      if(U.i===8){const sa=a+Math.PI/2+(Math.random()-.5)*.5;crSplitAbort();crSplit={t:0,a:sa,x:T.x,y:T.y,b}; /* 카리에스 둘이 겹쳐 가르면 앞의 화면 복사본이 남던 버그: 먼저 정리 */crFx.push({k:'wht',b,t:0,life:.35});crBurst(b,T.x,T.y,110);crPetals(b,T.x,T.y,40,500);for(let k=-2;k<=2;k++){const L=Math.hypot(W_(),H)*1.2,ox=Math.cos(sa+Math.PI/2)*k*14,oy=Math.sin(sa+Math.PI/2)*k*14;crStreak(b,T.x-Math.cos(sa)*L+ox,T.y-Math.sin(sa)*L+oy,T.x+Math.cos(sa)*L+ox,T.y+Math.sin(sa)*L+oy,k?3:9,.7);}crShards(b,T.x,T.y,40,600);}
       else crWeaponFx(b,W,T,a+Math.PI);
       kkSnd(U.i===8?'heavy':'sl');shk=Math.max(shk,U.i===8?.6:.15);if(U.i===8){scrFlash=Math.max(scrFlash,.35);kkSnd('tb');}
     }
@@ -11168,7 +11168,7 @@ function crPostSplit(){ // 필살기 마지막 대낫: UI까지 포함한 화면
       const c=el.cloneNode(true);c.style.position='fixed';c.style.left=r.left+'px';c.style.top=r.top+'px';c.style.width=r.width+'px';c.style.height=r.height+'px';c.style.margin='0';c.style.boxSizing='border-box';c.style.transform='none';ov.appendChild(c);
       if(el===cv)S.cc=c;else{const oc=el.querySelector&&el.querySelector('canvas');if(oc===cv)S.cc=c.querySelector('canvas');}}
     const ln=document.createElement('canvas');ln.width=VW;ln.height=VH;for(const [k,v] of [['position','fixed'],['left','0'],['top','0'],['width','100vw'],['height','100vh'],['max-width','none'],['aspect-ratio','auto'],['background','transparent'],['border','none'],['border-radius','0'],['z-index','99999'],['pointer-events','none']])ln.style.setProperty(k,v,'important'); /* 전역 canvas CSS(카드 배경) 무시 */
-    document.documentElement.appendChild(ov);document.documentElement.appendChild(ln); /* body 밖에 붙여야 body의 clip-path에 같이 잘리지 않음 */S.ov=ov;S.ln=ln;S.bodyT=document.body.style.transform;S.bodyC=document.body.style.clipPath;}
+    document.documentElement.appendChild(ov);document.documentElement.appendChild(ln); ov.className=ln.className='crSplitDom'; /* body 밖에 붙여야 body의 clip-path에 같이 잘리지 않음 */S.ov=ov;S.ln=ln;S.bodyT=document.body.style.transform;S.bodyC=document.body.style.clipPath;}
   if(S.cc){try{const g2=S.cc.getContext('2d');g2.clearRect(0,0,S.cc.width,S.cc.height);g2.drawImage(cv,0,0,S.cc.width,S.cc.height);}catch(e){}}
   const br=S.br;
   document.body.style.clipPath=poly(half(1),br.left,br.top);document.body.style.transform='translate('+(nx*D+ca*D*.35).toFixed(1)+'px,'+(ny*D+sa*D*.35).toFixed(1)+'px)';
@@ -11179,7 +11179,7 @@ function crPostSplit(){ // 필살기 마지막 대낫: UI까지 포함한 화면
   if(u<.18){g.globalAlpha=(.18-u)/.18*.85;g.fillStyle='#fff';g.fillRect(0,0,VW,VH);}g.restore();
   if(u>1.25){document.body.style.clipPath=S.bodyC||'';document.body.style.transform=S.bodyT||'';S.ov.remove();S.ln.remove();crSplit=null;}
 }
-function crSplitAbort(){if(crSplit&&crSplit.dom){document.body.style.clipPath='';document.body.style.transform='';crSplit.ov&&crSplit.ov.remove();crSplit.ln&&crSplit.ln.remove();}crSplit=null;}
+function crSplitAbort(){if(crSplit&&crSplit.dom){document.body.style.clipPath='';document.body.style.transform='';crSplit.ov&&crSplit.ov.remove();crSplit.ln&&crSplit.ln.remove();}document.querySelectorAll('.crSplitDom').forEach(e=>e.remove());crSplit=null;}
 
 function drawCukuFx(){
   const now=performance.now();
