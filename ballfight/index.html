@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v4.4</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v4.5</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12694,7 +12694,8 @@ function njFoes(J){return balls.filter(o=>o.alive&&o.team!==J.team&&!air(o)&&!o.
 function tenNJAttack(J,c){const L=NJ_LINE[c];if(L){tenVoice(njbuf,L[0],L[1],0,1.7);if(L[2]!==undefined)tenVoice(njbuf,L[2],L[3],L[1]+.05,1.7);}const T=nearest(J);
   if(c===0){if(!T)return;J.njA={k:0,t:0,T,tick:0,saws:[1,-1].map(sd=>({x:J.x+sd*J.r,y:J.y,vx:sd*300,vy:-200,sd,ang:0}))};} /* 빨강: 톱날 2개가 추적 → 양쪽에서 갈아버림 */
   else if(c===1){J.njA={k:1,t:0,cx:W/2,cy:H/2,boom:0};}
-  else if(c===3){const fs=njFoes(J),pts=[],N=13;let te=.5; /* 링 많이, 변칙적으로 */for(let i=0;i<N;i++){const f=fs.length&&Math.random()<.55?fs[Math.floor(Math.random()*fs.length)]:null,bx=f?f.x+(f.vx||0)*.4:W*(.1+Math.random()*.8),by=f?f.y+(f.vy||0)*.4:H*(.1+Math.random()*.8),a=Math.random()*6.283,r=f?Math.random()*70:Math.random()*60;te+=.06+Math.random()*.16;pts.push({x:Math.max(40,Math.min(W-40,bx+Math.cos(a)*r)),y:Math.max(40,Math.min(H-40,by+Math.sin(a)*r)),sx:J.x,sy:J.y,te,fly:.25+Math.random()*.25,arc:30+Math.random()*120,rr:44+Math.random()*36,done:0});}J.njA={k:3,t:0,pts};}
+  else if(c===3){const pts=[],cols=4,rows=4,cells=[];for(let r=0;r<rows;r++)for(let q=0;q<cols;q++)cells.push([q,r]);for(let k=cells.length-1;k>0;k--){const m=Math.floor(Math.random()*(k+1));[cells[k],cells[m]]=[cells[m],cells[k]];} /* 초록 링: 맵 전체에 골고루 */
+    let te=.5;for(const [q,r] of cells){const cw=(W-80)/cols,ch=(H-80)/rows;te+=.05+Math.random()*.12;pts.push({x:40+cw*(q+.2+Math.random()*.6),y:40+ch*(r+.2+Math.random()*.6),sx:J.x,sy:J.y,te,fly:.25+Math.random()*.25,arc:30+Math.random()*120,rr:50+Math.random()*30,done:0});}J.njA={k:3,t:0,pts};}
   else if(c===4){const m=60;J.njA={k:4,t:0,sx:J.x,sy:J.y,path:[[m,m],[W-m,m],[W-m,H-m],[m,H-m],[m,m]],hit:{}};}
   if(J.njA){J.vx=0;J.vy=0;}}
 function njPerim(P,u){/* u 0..1 따라 경로 위치 */let tot=0;const seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);tot+=l;}let d=u*tot;for(let i=0;i<seg.length;i++){if(d<=seg[i]||i===seg.length-1){const f=Math.min(1,d/seg[i]);return [P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f];}d-=seg[i];}return P[0];}
