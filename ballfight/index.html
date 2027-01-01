@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v3.7</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v3.8</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -12642,7 +12642,7 @@ function tenDirStep(b,dt){const ms=(b.cl||[]).filter(c=>c&&c.alive);if(!b.tenPh)
 function tenGlobalStep(dt){
   for(const m of tenMarks){m.t+=dt;m.acc+=dt;if(m.acc>=.5){m.acc=0;for(const o of balls){if(!o.alive||o.team===m.team||air(o))continue;if(Math.hypot(o.x-m.x,o.y-m.y)<38+o.r){const prev=curAtk;curAtk=m.src;hurt(o,1);curAtk=prev;}}}}
   tenMarks=tenMarks.filter(m=>m.t<m.life);
-  for(const q of tenJBolts){q.t+=dt;const d=q.t*1500,BL=90,h=Math.min(d,1200),tl=Math.max(0,d-BL);q.sx=q.x+Math.cos(q.a)*tl;q.sy=q.y+Math.sin(q.a)*tl;q.ex=q.x+Math.cos(q.a)*h;q.ey=q.y+Math.sin(q.a)*h;
+  for(const q of tenJBolts){q.t+=dt;const d=q.t*1500,BL=Math.min(280,12+q.t*620), /* 처음엔 조그맣다가 날아가며 점점 길어짐 */h=Math.min(d,1200),tl=Math.max(0,d-BL);q.sx=q.x+Math.cos(q.a)*tl;q.sy=q.y+Math.sin(q.a)*tl;q.ex=q.x+Math.cos(q.a)*h;q.ey=q.y+Math.sin(q.a)*h;
     for(const o of balls){if(!o.alive||o.team===q.team||air(o)||q.hit[o.id])continue;if(segDist(o.x,o.y,q.sx,q.sy,q.ex,q.ey)<o.r+7){q.hit[o.id]=1;const prev=curAtk;curAtk=q.src;hurt(o,q.dmg||3);curAtk=prev;tBits(o.x,o.y,10,['#ff2d37','#ffffff'],260);}}}
   tenJBolts=tenJBolts.filter(q=>q.t<1);
   for(const L of tenLasers){L.t+=dt;if(L.t<.3){const ex=L.x+Math.cos(L.a)*1200,ey=L.y+Math.sin(L.a)*1200;for(const o of balls){if(!o.alive||o.team===L.team||air(o)||L.hit[o.id])continue;if(segDist(o.x,o.y,L.x,L.y,ex,ey)<o.r+16){L.hit[o.id]=1;const prev=curAtk;curAtk=L.src;hurt(o,14);curAtk=prev;tBits(o.x,o.y,26,['#ff4fd8','#ffffff','#ff9af0'],440);tfx.push({k:'ring',x:o.x,y:o.y,r0:o.r,r1:o.r+60,col:'#ff4fd8',t:0,life:.35});}}}}
@@ -12651,7 +12651,7 @@ function drawTenForm(){const now=performance.now()/1000;
   for(const m of tenMarks){const a=Math.min(1,m.t/.2)*Math.min(1,(m.life-m.t)/.8),p=.75+.25*Math.sin(now*6+m.x);ctx.save();ctx.translate(m.x,m.y);ctx.scale(1,.42);ctx.globalAlpha=a;ctx.shadowColor='#ff2d4a';ctx.shadowBlur=18;
     ctx.strokeStyle='rgba(255,45,74,'+p+')';ctx.lineWidth=9;ctx.beginPath();ctx.arc(0,0,40,0,6.283);ctx.stroke();ctx.fillStyle='rgba(255,45,74,'+(.35*p)+')';ctx.fill();
     ctx.fillStyle='rgba(30,0,10,.85)';ctx.shadowBlur=0;ctx.beginPath();for(let i=0;i<4;i++){const a2=i*1.571+.785;ctx.ellipse(Math.cos(a2)*13,Math.sin(a2)*13,12,9,a2,0,6.283);}ctx.fill();ctx.restore();}
-  for(const q of tenJBolts)if(q.ex!==undefined)tBolt(q.sx,q.sy,q.ex,q.ey,12,Math.min(1,(1-q.t)*3),'255,45,55');
+  for(const q of tenJBolts)if(q.ex!==undefined)tBolt(q.sx,q.sy,q.ex,q.ey,15,Math.min(1,(1-q.t)*3),'255,45,55');
   for(const L of tenLasers){const a=1-L.t/.5;tBeam(L.x,L.y,L.x+Math.cos(L.a)*1200,L.y+Math.sin(L.a)*1200,34*(.5+a*.5),a,'255,79,216');tMuzzle(L.x,L.y,L.a,40,'255,79,216',a);}
   for(const b of balls){if(!b.alive||!b.tenHidden||b.clone||!b.tenPh||b.tenJball||b.tenMach)continue;const P=b.tenPh,ph=b.tenPre?TEN_PRE:TEN_PH[P.i],t=P.t;
     /* 하늘로 사라진 멤버 자리: 붉은 전기 */
@@ -12856,7 +12856,7 @@ function drawLor(b,s,tt){
     const age=tt-bm.t;if(age<0||age>.75)continue;
     if(bm.ang===undefined){if(b.form){bm.ang=tenAimLoose(b,1.0);}else{if(!T)continue;bm.ang=Math.atan2(T.y-b.y,T.x-b.x);}} /* 1010 대형: 조준 없이 아래로 난사 */
     /* 길쭉한 레이저 탄환: 1010에서 날아가는 볼트 */
-    const SPD=1700,BL=bm.pink?150:95,head=age*SPD,tail=Math.max(0,head-BL),a=Math.min(1,(1000-tail)/200),ca=Math.cos(bm.ang),sa=Math.sin(bm.ang),w=bm.pink?24:14,bc=bm.pink?'255,79,216':'255,45,55';
+    const SPD=1700,BL=bm.pink?150:Math.min(280,12+age*620),head=age*SPD,tail=Math.max(0,head-BL),a=Math.min(1,(1000-tail)/200),ca=Math.cos(bm.ang),sa=Math.sin(bm.ang),w=bm.pink?24:17,bc=bm.pink?'255,79,216':'255,45,55';
     let sx=b.x+ca*(b.r+tail),sy=b.y+sa*(b.r+tail),ex=b.x+ca*(b.r+head),ey=b.y+sa*(b.r+head);
     if(bm.pink){ /* 마지막 핑크는 레이저 */if(age>.4)continue;const la=1-age/.4;sx=b.x;sy=b.y;ex=b.x+ca*1000;ey=b.y+sa*1000;tBeam(sx,sy,ex,ey,30*(.5+la*.5),la,bc);}
     else{if(tail>1000)continue;tBolt(sx,sy,ex,ey,w,a,bc);}if(age<.12)tMuzzle(b.x+Math.cos(bm.ang)*b.r,b.y+Math.sin(bm.ang)*b.r,bm.ang,bm.pink?34:22,bc,1-age/.12);
