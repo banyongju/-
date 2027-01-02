@@ -47,15 +47,14 @@ p.sub{margin:0 0 12px;font-size:13px;opacity:.7}
 .infTm{display:flex;gap:3px}.infTm button{padding:2px 8px;font-size:12px;border-radius:8px;opacity:.35;color:#fff}.infTm button.on{opacity:1;outline:2px solid var(--fg)}
 #infHud{width:100%;max-width:600px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
 #infHud span{font-size:13px;font-weight:800;color:#fff;padding:4px 10px;border-radius:10px}
-#raidSel{width:100%;max-width:696px;text-align:center;max-height:100vh;overflow-y:auto;box-sizing:border-box}
+#raidSel{width:100%;max-width:600px;text-align:center;max-height:100vh;overflow-y:auto}#raidSel h2{margin:0 0 4px;font-size:20px}#raidMsg{min-height:20px;font-size:15px;font-weight:700;margin-bottom:6px;color:#e4a400}#ro0 .opt{position:relative}#ro0 .rbs{position:absolute;top:-8px;left:-4px;right:-4px;display:flex;gap:2px;pointer-events:none}#ro0 .rbs i{font-style:normal;color:#fff;font-size:10px;font-weight:800;padding:2px 5px;border-radius:999px}
 #raidBossBox .opt{flex:0 0 auto;min-width:120px}
 #raidPickSummary,#pickSummary{position:sticky;top:0;z-index:5;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;background:var(--bg);padding:6px 0;margin-bottom:4px}
-#raidPickSummary span,#pickSummary span{font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;color:#fff;cursor:pointer;opacity:.6}#pickSummary span.act{opacity:1;box-shadow:0 0 0 3px #fff,0 0 0 5px #222;font-size:14px}#pickSummary em{flex-basis:100%;text-align:center;font-size:11px;color:#888;font-style:normal}
+#raidPickSummary span,#pickSummary span{font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;color:#fff;cursor:pointer;opacity:.6}#raidPickSummary span.act,#pickSummary span.act{opacity:1;box-shadow:0 0 0 3px #fff,0 0 0 5px #222;font-size:14px}#raidPickSummary em,#pickSummary em{flex-basis:100%;text-align:center;font-size:11px;color:#888;font-style:normal}
 #o0 .opt.s1{border-color:#4aa3ff;box-shadow:0 0 0 2px #4aa3ff inset;position:relative}#o0 .opt.s2{border-color:#ff6a4a;box-shadow:0 0 0 2px #ff6a4a inset;position:relative}#o0 .opt.s1.s2{box-shadow:0 0 0 2px #4aa3ff inset,0 0 0 4px #ff6a4a inset}
 #o0 .opt.s1::before,#o0 .opt.s2::after{position:absolute;top:-8px;color:#fff;font-size:10px;font-weight:800;padding:2px 5px;border-radius:999px}#o0 .opt.s1::before{content:'1P';left:-4px;background:#4aa3ff}#o0 .opt.s2::after{content:'2P';right:-4px;background:#ff6a4a}
-#ro0 .opt.on,#o0 .opt.on{border-color:#4aa3ff;box-shadow:0 0 0 2px #4aa3ff inset}
-#ro1 .opt.on,#o1 .opt.on{border-color:#ff6a4a;box-shadow:0 0 0 2px #ff6a4a inset}
-#ro2 .opt.on{border-color:#6fae2f;box-shadow:0 0 0 2px #6fae2f inset}
+#o0 .opt.on{border-color:#4aa3ff;box-shadow:0 0 0 2px #4aa3ff inset}
+#o1 .opt.on{border-color:#ff6a4a;box-shadow:0 0 0 2px #ff6a4a inset}
 #sel h2{margin:0 0 4px;font-size:20px}
 #msg{min-height:20px;font-size:15px;font-weight:700;margin-bottom:6px;color:#e4a400}
 .row{display:flex;align-items:center;gap:10px;margin:10px 0;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px}
@@ -66,13 +65,13 @@ p.sub{margin:0 0 12px;font-size:13px;opacity:.7}
 .opt{flex:1 1 80px;border:2px solid var(--line);border-radius:12px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 .hidbox{flex:0 0 auto;max-width:90px}.hidbox.locked .th{background:#111!important;filter:brightness(.4)}.hidbox.locked b{color:#888}.hidbox:not(.locked){border-color:#ff8fd6;box-shadow:0 0 0 2px #ff8fd6 inset}
 .opt.on{border-color:#ffd84a;box-shadow:0 0 0 2px #ffd84a inset}
-#o0,#o1{display:grid;grid-template-columns:repeat(5,80px);gap:6px;align-items:start;justify-content:center}
-#sel .row{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;box-sizing:border-box}#o0,#o1{flex:0 0 auto}
-@media (max-width:560px){#sel .row{width:auto}#o0,#o1{flex:1}}
-#o0 .opt,#o1 .opt{min-width:0;padding:6px 2px}
-#o0 .opt .th,#o1 .opt .th{width:50px;height:50px}
-#o0 .opt b,#o1 .opt b{font-size:12px;line-height:1.15;text-align:center;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
-@media (max-width:560px){#o0,#o1{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#o0 .opt .th,#o1 .opt .th{width:42px;height:42px}#o0 .opt b,#o1 .opt b{font-size:11px}}
+#o0,#o1,#ro0{display:grid;grid-template-columns:repeat(5,80px);gap:6px;align-items:start;justify-content:center}
+#sel .row,#raidSel .row{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;box-sizing:border-box}#o0,#o1,#ro0{flex:0 0 auto}
+@media (max-width:560px){#sel .row,#raidSel .row{width:auto}#o0,#o1,#ro0{flex:1}}
+#o0 .opt,#o1 .opt,#ro0 .opt{min-width:0;padding:6px 2px}
+#o0 .opt .th,#o1 .opt .th,#ro0 .opt .th{width:50px;height:50px}
+#o0 .opt b,#o1 .opt b,#ro0 .opt b{font-size:12px;line-height:1.15;text-align:center;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+@media (max-width:560px){#o0,#o1,#ro0{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#o0 .opt .th,#o1 .opt .th,#ro0 .opt .th{width:42px;height:42px}#o0 .opt b,#o1 .opt b,#ro0 .opt b{font-size:11px}}
 .th{width:56px;height:56px;border-radius:50%;overflow:hidden}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
 .opt small{font-size:11px;opacity:.7}
@@ -109,7 +108,7 @@ button:active{transform:scale(.96)}
 <div id="sel"><h2>캐릭터 선택</h2><div id="msg"></div><div id="pickSummary"></div><div class="row"><span class="pl p1">1P</span><div class="opts" id="o0"></div></div><div class="row"><span class="pl p2">2P</span><div class="opts" id="o1"></div></div><button id="go">대결 시작</button> <button id="prac" class="ghost">연습장</button> <button id="raidBtn" class="ghost">보스레이드</button> <button id="hidBtn" class="ghost">히든</button> <button id="infBtn" class="ghost">무한모드</button></div>
 <div id="infSel" style="display:none"><h2>무한모드</h2><div id="infMsg"></div><div id="infTop"><div class="infSeg"><button id="infTeamBtn">팀전</button><button id="infFfaBtn" class="ghost">개인전</button></div><div class="infSeg" id="infMapBtns"></div><div id="infSum"></div><div class="infSeg"><button id="infAll" class="ghost">전부 +1명</button><button id="infClear" class="ghost">전부 0명</button></div></div><div id="infList"></div><button id="infGo">무한 대난투 시작</button> <button id="infBack" class="ghost">메인으로</button></div>
 <div id="infHud" style="display:none"></div>
-<div id="raidSel" style="display:none"><h2>보스레이드</h2><div id="raidMsg"></div><div id="raidPickSummary"></div><div class="row"><span class="pl p1">1P</span><div class="opts" id="ro0"></div></div><div class="row"><span class="pl p2">2P</span><div class="opts" id="ro1"></div></div><div class="row"><span class="pl p3">3P</span><div class="opts" id="ro2"></div></div><div class="row"><span class="pl p4">BOSS</span><div class="opts" id="raidBossBox"></div></div><button id="raidGo">레이드 시작</button> <button id="raidBack" class="ghost">메인으로</button></div>
+<div id="raidSel" style="display:none"><h2>보스레이드</h2><div id="raidMsg"></div><div id="raidPickSummary"></div><div class="row"><div class="opts" id="ro0"></div></div><div class="row"><span class="pl p4">BOSS</span><div class="opts" id="raidBossBox"></div></div><button id="raidGo">레이드 시작</button> <button id="raidBack" class="ghost">메인으로</button></div>
 <div id="hidModal" style="display:none;position:fixed;inset:0;background:rgba(10,8,16,.55);z-index:200;align-items:center;justify-content:center">
   <div style="background:#fff;border-radius:18px;padding:18px 20px 20px;width:min(92vw,560px);max-height:80vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.35)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -122,7 +121,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v7.5</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v8</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -1514,16 +1513,15 @@ function renderSel(){
   document.getElementById('pickSummary').innerHTML=[0,1].map(p=>`<span data-slot="${p}" class="${one&&selSlot===p?'act':''}" style="background:${pCols2[p]}">${one&&selSlot===p?'▶ ':''}${p+1}P: ${NAMES[pick[p]]}</span>`).join('')+(one?'<em>위 버튼으로 고를 쪽을 바꾸고, 캐릭터를 누르면 그쪽에 들어가요</em>':'');
   renderHidden();
 }
+let raidSlot=0; // 레이드도 한 화면 선택: 지금 고르는 쪽 (0=1P, 1=2P, 2=3P)
 function renderRaidSel(){
   document.getElementById('raidMsg').textContent=msg;
-  for(const p of[0,1,2]){
-    const box=document.getElementById('ro'+p);
-    box.innerHTML=ROSTER.map(c=>`<div class="opt${raidPick[p]===c?' on':''}" data-c="${c}"><div class="th" style="background:${COLORS[c]}">${IMGS[c]?'<img src="'+IMGS[c].src+'">':''}</div><b>${NAMES[c]}</b></div>`).join('');
-  }
   const pCols=['#4aa3ff','#ff6a4a','#6fae2f'];
-  document.getElementById('raidPickSummary').innerHTML=[0,1,2].map(p=>`<span style="background:${pCols[p]}">${p+1}P: ${NAMES[raidPick[p]]}</span>`).join('');
-  const dupPrev=3-new Set(raidPick).size,hpPrev=1000+dupPrev*2000;
-  document.getElementById('raidBossBox').innerHTML=`<div class="opt on" style="cursor:default"><div class="th" style="background:${COLORS[19]}"><img src="${songImg.src}"></div><b>${NAMES[19]} (HP ${hpPrev})</b></div>`;
+  document.getElementById('ro0').innerHTML=ROSTER.map(c=>{const P=[0,1,2].filter(p=>raidPick[p]===c);
+    return `<div class="opt" data-c="${c}"${P.length?` style="border-color:${pCols[P[0]]};box-shadow:${P.map((p,i)=>`0 0 0 ${2+i*2}px ${pCols[p]} inset`).join(',')}"`:''}>${P.length?`<div class="rbs">${P.map(p=>`<i style="background:${pCols[p]}">${p+1}P</i>`).join('')}</div>`:''}<div class="th" style="background:${COLORS[c]}">${IMGS[c]?'<img src="'+IMGS[c].src+'">':''}</div><b>${NAMES[c]}</b></div>`;}).join('');
+  document.getElementById('raidPickSummary').innerHTML=[0,1,2].map(p=>`<span data-slot="${p}" class="${raidSlot===p?'act':''}" style="background:${pCols[p]}">${raidSlot===p?'▶ ':''}${p+1}P: ${NAMES[raidPick[p]]}</span>`).join('')+'<em>위 버튼으로 고를 쪽을 바꾸고, 캐릭터를 누르면 그쪽에 들어가요</em>';
+  const sf=1+(3-new Set(raidPick).size)*2;
+  document.getElementById('raidBossBox').innerHTML=`<div class="opt on" style="cursor:default"><div class="th" style="background:${COLORS[19]}"><img src="${songImg.src}"></div><b>${NAMES[19]} (HP ${Math.round(RAID_PHASE1_HP*sf)} → ${Math.round(RAID_PHASE2_HP*sf)})</b></div>`;
 }
 
 const HIDDEN=[17,20,30,44];
@@ -1654,9 +1652,10 @@ selEl.addEventListener('click',e=>{
   renderSel();
 });
 document.getElementById('raidSel').addEventListener('click',e=>{
-  const o=e.target.closest('.opt');if(!o||o.parentNode.id==='raidBossBox')return;
+  const sl=e.target.closest('#raidPickSummary span[data-slot]');if(sl){sfx('click');raidSlot=+sl.dataset.slot;renderRaidSel();return;}
+  const o=e.target.closest('.opt');if(!o||o.parentNode.id!=='ro0')return;
   sfx('click');
-  raidPick[+o.parentNode.id.slice(2)]=+o.dataset.c;renderRaidSel();
+  raidPick[raidSlot]=+o.dataset.c;raidSlot=(raidSlot+1)%3;renderRaidSel(); // 1P → 2P → 3P 차례로
 });
 function go(){
   pauseSync(true);
