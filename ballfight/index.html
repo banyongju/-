@@ -121,7 +121,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v10</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v10.1</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -2895,6 +2895,7 @@ function startAwaken(b){
   burst(b.x,b.y,'#ff4fd8',40,380);burst(b.x,b.y,'#5fe6ff',40,380);
 }
 /* ===== 타마토아: 떨어뜨린 보물 = 프리즘 (빛나 광선을 무지개로 굴절) ===== */
+let TAM_N=1.5,TAM_L=2,TAM_R=.4; /* 타마토아: 빛나 / 필살기 / 진열품에 꺾인 빛 배율 */
 var prisms=[];const PRISM_R=13,PRISM_MAX=5,PRISM_LIFE=25,PRISM_CD=4;
 const PRISM_COL=['255,70,110','110,255,150','110,170,255'];
 function prismDropStep(b,dt){b.prT=(b.prT||0)+dt;if(b.prT<PRISM_CD)return;b.prT=0;
@@ -14437,7 +14438,7 @@ function drawShows(){
         const paths=prismTrace(b.x,b.y,ang,len,mid?null:b.glow,0,null,null,b), /* 노래 빛나는 튕기지 않음 */lw=r.w*(long?(.6+a*.4)*1.6:1);
         for(const P of paths){const pts=P.pts,ex=pts[pts.length-1].x,ey=pts[pts.length-1].y,pw=lw*(P.d?.85:1);shineRay(pts,pw,a,b.glow,long,P.col);shineFlare(ex,ey,(long?26:mid?18:13)*(.6+Math.random()*.5)*(P.d?.8:1),a,b.glow);}
         const rh=r.hit||(r.hit={});
-        for(const o of balls){if(o===b||o.team===b.team||!o.alive||bu.nd)continue;const lh=rh[o.id];if(long?(lh!==undefined&&tt-lh<.09):lh)continue;let seghit=false;for(const P of paths){const pts=P.pts;for(let pi=1;pi<pts.length;pi++){if(segDist(o.x,o.y,pts[pi-1].x,pts[pi-1].y,pts[pi].x,pts[pi].y)<o.r+lw/2){seghit=true;break;}}if(seghit)break;}if(seghit){rh[o.id]=long?tt:1;hurt(o,(long?3:2)*(b.dmgMul||1));}}
+        for(const o of balls){if(o===b||o.team===b.team||!o.alive||bu.nd)continue;const lh=rh[o.id];if(long?(lh!==undefined&&tt-lh<.09):lh)continue;let seghit=false,via=0;const hw=(long?lw/1.6:lw)/2; /* 맞는 굵기는 보이는 굵기가 아니라 원래 광선 굵기 */for(const P of paths){const pts=P.pts;for(let pi=1;pi<pts.length;pi++){if(segDist(o.x,o.y,pts[pi-1].x,pts[pi-1].y,pts[pi].x,pts[pi].y)<o.r+hw){seghit=true;via=P.d;break;}}if(seghit)break;}if(seghit){rh[o.id]=long?tt:1;hurt(o,(long?TAM_L:TAM_N)*(via?TAM_R:1)*(b.dmgMul||1)); /* 진열품에 꺾인 빛은 약하게 */}}
       }
     }
     if(!s.long&&tt<.5){const a=1-tt/.5;ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=(b.glow?'rgba(120,225,255,':'rgba(255,224,120,')+a*.8+')';ctx.lineWidth=7*a+1;ctx.shadowColor=b.glow?'#6fe3ff':'#ffe27a';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(b.x,b.y,b.r+200*(tt/.5),0,6.283);ctx.stroke();ctx.restore();}
