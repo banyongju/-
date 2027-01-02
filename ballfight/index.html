@@ -121,7 +121,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v9</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v10</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -1520,7 +1520,7 @@ function renderRaidSel(){
   document.getElementById('ro0').innerHTML=ROSTER.map(c=>{const P=[0,1,2].filter(p=>raidPick[p]===c);
     return `<div class="opt" data-c="${c}"${P.length?` style="border-color:${pCols[P[0]]};box-shadow:${P.map((p,i)=>`0 0 0 ${2+i*2}px ${pCols[p]} inset`).join(',')}"`:''}>${P.length?`<div class="rbs">${P.map(p=>`<i style="background:${pCols[p]}">${p+1}P</i>`).join('')}</div>`:''}<div class="th" style="background:${COLORS[c]}">${IMGS[c]?'<img src="'+IMGS[c].src+'">':''}</div><b>${NAMES[c]}</b></div>`;}).join('');
   document.getElementById('raidPickSummary').innerHTML=[0,1,2].map(p=>`<span data-slot="${p}" class="${raidSlot===p?'act':''}" style="background:${pCols[p]}">${raidSlot===p?'▶ ':''}${p+1}P: ${NAMES[raidPick[p]]}</span>`).join('')+'<em>위 버튼으로 고를 쪽을 바꾸고, 캐릭터를 누르면 그쪽에 들어가요</em>';
-  const sf=1+(3-new Set(raidPick).size)*2;
+  const sf=1;
   document.getElementById('raidBossBox').innerHTML=`<div class="opt on" style="cursor:default"><div class="th" style="background:${COLORS[19]}"><img src="${songImg.src}"></div><b>${NAMES[19]} (HP ${Math.round(RAID_PHASE1_HP*sf)} → ${Math.round(RAID_PHASE2_HP*sf)})</b></div>`;
 }
 
@@ -1682,6 +1682,8 @@ document.getElementById('hidModal').addEventListener('click',e=>{
 });
 document.getElementById('home').onclick=()=>{sfx('click');if(infMode)showInfSelect();else showSelect();};
 document.getElementById('retry').onclick=()=>{sfx('click');stopSlice();reset();started=true;if(infMode){ui.style.display='none';infHudStr='';}};
+/* R: 바로 재시작 (한글 입력 상태의 ㄱ도 같은 키). 일시정지 중이면 풀고 시작 */
+addEventListener('keydown',e=>{if(e.code!=='KeyR'&&e.key!=='r'&&e.key!=='R'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||mode!=='fight')return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;e.preventDefault();if(window.__paused)document.getElementById('pauseBtn').click();document.getElementById('retry').click();});
 
 // ===== 무한모드: 캐릭터마다 0~10명씩 골라 대난투 (팀전: 캐릭터별로 A~D팀 지정 / 개인전: 전원 각자) =====
 let infMode=false,infTeamMode=true,infCounts={},infTeams={},infMap=600;
@@ -1802,7 +1804,7 @@ function reset(){
   balls=infMode?infBuildBalls():(raidMode?[...raidPick,19]:practice?[pick[0],1]:pick).map((c,slot)=>{const b=mk(c);b.id=slot;b.p=slot+1;if(c===20)b.ppeunOriginal=true;
     if(raidMode){b.team=slot<3?1:2;b.x=raidPos[slot].x;b.y=raidPos[slot].y;
       if(slot===3){b.isBoss=true;b.name=NAMES[19];
-        const dup=3-new Set(raidPick).size;
+        const dup=0; // 같은 캐릭터를 겹쳐 골라도 보스가 강해지지 않음
         // 기존 공식(1000+dup*2000)에서 유도한 배율(dup=0→1배,1→3배,2→5배)을 그대로 2페이즈 시스템에도 곱해서 적용
         b.raidScaleFactor=1+dup*2;b.bossPhase=1;
         b.hp=b.maxHp=Math.round(RAID_PHASE1_HP*b.raidScaleFactor);b.dmgMul=1.4+dup*1.8;
