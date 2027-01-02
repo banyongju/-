@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v7.2</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v7.3</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -1541,7 +1541,7 @@ function renderHidden(){
 window.unlockHidden=(c)=>{if(hiddenUnlocked[c])return;hiddenUnlocked[c]=true;renderHidden();saveHiddenUnlocked();};
 window.unlockFlower=()=>window.unlockHidden(17);
 function checkFlowerUnlock(){
-  if(hiddenUnlocked[17]||mode!=='fight')return;
+  if(hiddenUnlocked[17]||infMode||mode!=='fight')return; /* 무한모드에선 히든 해금 안 됨 */
   const now=performance.now();
   const camBalls=balls.filter(b=>b.alive&&b.skill==='cam'&&b.cu);
   if(!camBalls.length)return;
@@ -1582,7 +1582,7 @@ function checkRamenUnlock(){
   burst(W/2,H/2,'#ff5a3a',30,420);burst(W/2,H/2,'#ffd84a',30,420);
 }
 function checkPpeunOriginalUnlock(){
-  if(hiddenUnlocked[20]||mode!=='fight')return;
+  if(hiddenUnlocked[20]||infMode||mode!=='fight')return;
   for(const b of balls){
     if(b.alive&&b.skill==='ppeun'&&!b.dummy&&!b.ppeunOriginal&&(b.maxHp||0)>=700){
       hiddenUnlocked[20]=true;renderHidden();saveHiddenUnlocked();
@@ -11634,7 +11634,7 @@ function arReset(){arUiReset();arFx=[];arTa=arTt=0;arMuA=0;arW=0;arWhite=0;arInt
 const AR_NEED=['cuku','caries','valbarad','callisto'];
 let arProg={};try{const v=JSON.parse(localStorage.getItem('bf_ar_prog')||'{}');if(v&&typeof v==='object')arProg=v;}catch(e){}
 function arProgN(){return AR_NEED.filter(k=>arProg[k]).length;}
-function arUnlock(win){if(practice||raidMode||hiddenUnlocked[44]||!win||win.draw)return;const L=balls.filter(o=>!o.dummy&&o.team!==win.team&&AR_NEED.includes(o.skill)&&!o.alive);
+function arUnlock(win){if(practice||raidMode||infMode||hiddenUnlocked[44]||!win||win.draw)return;const L=balls.filter(o=>!o.dummy&&o.team!==win.team&&AR_NEED.includes(o.skill)&&!o.alive);
   const ok=win.skill==='boseung'||balls.some(o=>o.skill==='boseung'&&o.team===win.team&&!o.clone);if(!ok)return;let n=0;for(const o of L)if(!arProg[o.skill]){arProg[o.skill]=1;n++;}if(!n)return;
   try{localStorage.setItem('bf_ar_prog',JSON.stringify(arProg));}catch(e){}
   const k=arProgN();if(k<4){fl.push({x:W/2,y:H/2-60,o:null,life:2.6,t:'??? 해금 '+k+' / 4',col:'#8fe6ff'});renderHidden();return;}
@@ -14612,3 +14612,5 @@ showSelect();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
+
+</body></html>
