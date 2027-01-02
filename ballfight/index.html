@@ -122,7 +122,7 @@ button:active{transform:scale(.96)}
 </div>
 <div id="ui"></div>
 <canvas id="c" width="600" height="600"></canvas>
-<div id="verTag">v7.4</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
+<div id="verTag">v7.5</div><button id="muteBtn" title="소리 끄기">🔊</button><button id="pauseBtn" title="일시정지">⏸</button><div id="pauseOv">일시정지</div><button id="recBtn" title="게임 화면 녹화">● 녹화</button>
 <div id="recBox" style="display:none"><div id="recInner"><b>녹화 영상</b><video id="recVid" controls playsinline></video><div id="recRow"><a id="recSave" class="recB">파일로 저장</a><button id="recClose" class="recB ghost">닫기</button></div><div id="recNote"></div></div></div>
 <style>
 #pauseBtn{position:fixed;top:10px;left:52px;z-index:9999;width:36px;height:36px;border-radius:999px;border:0;background:#222;color:#fff;font:15px system-ui,sans-serif;cursor:pointer;opacity:.85;padding:0;line-height:36px;display:none}#pauseBtn.on{background:#ff6a4a}
@@ -3905,7 +3905,7 @@ function barrelUltBlast(b,col){
   if(!T||!T.alive){b.barrelUlt.target=nearest(b);return;}
   const ang=Math.atan2(T.y-b.y,T.x-b.x);
   b.barrelAng=ang;
-  hurt(T,(T.maxHp||300)*BARREL_ULT_DMG*(b.dmgMul||1));
+  hurt(T,(raidMode&&T.isBoss?Math.min(T.maxHp,SG_RB_PCT):T.maxHp||300)*BARREL_ULT_DMG*(b.dmgMul||1));
   T.vx+=Math.cos(ang)*BARREL_ULT_KB;T.vy+=Math.sin(ang)*BARREL_ULT_KB;
   burst(T.x,T.y,col,34,460);
   burst(b.x,b.y,'#2a2a2a',14,220);
@@ -11601,12 +11601,14 @@ function sgReset(){sgClock(false);sg=null;sgFx=[];sgEm=[];sgBgA=0;sgFl=0;sgTn=0;
 function sgRaidStart(){sgReset();if(!raidMode)return;const P=sgP1();if(!P)return;P.sgGak=1;P.sgRg=0;sgBoostHp(P);}
 function sgBoostHp(P){for(const o of [P,...balls.filter(x=>x!==P&&x.clone&&x.skill==='seq'&&sgIsP1(x))]){if(o.sgHpUp||!(o.maxHp>0))continue;o.sgHpUp=1;const a=o.maxHp*.25;o.maxHp=Math.round((o.maxHp+a)*10)/10;o.hp+=a;}}
 function sgFloor(b){const P=sgP1();return !!(P&&P.sgCour&&P.alive&&b.team===1&&sgIsP1(b)&&sgPs().some(o=>o.id!==0));} /* 다가갈 용기: 아군이 남아 있으면 1 미만으로 안 내려감 */
+/* 보스레이드 전용 보정 [주는 피해, 받는 피해] — 1:1·무한모드에는 영향 없음 */
+const SG_RB={kay:[.8,1.45],barrel:[.85,1],gakuya:[.88,1.1]},SG_RB_PCT=450; /* 더블배럴가이 필살기의 체력 비례 피해는 보스 체력을 450으로 계산 */
 function sgHurtMod(b,d){ /* hurt(): 받는 피해 보정. -1이면 무효 */
   if(!raidMode)return d;if(sg&&sg.c&&!window.__sgK)return -1;const P=sgP1();
-  if(b.team===1){if(window.__sgK)return d;if(P&&P.sgGak&&sgIsP1(b))d*=.5;if(P&&P.sgCour&&P.alive)d*=.75;
+  if(b.team===1){if(window.__sgK)return d;{const q=SG_RB[(sgMain(b)||b).skill];if(q)d*=q[1];}if(P&&P.sgGak&&sgIsP1(b))d*=.5;if(P&&P.sgCour&&P.alive)d*=.75;
     if(sg){const B=sg.b;if(sg.tn)d*=1.15;if(sg.bufT>0)d*=1.1;if(B.sgMis&&sgMain(b).sgBolt)d*=1.25;}return d;}
   const A=typeof curAtk!=='undefined'&&curAtk&&curAtk!==b?sgMain(curAtk):dpsMain(dpsGuessSrc(b));
-  if(A&&A.team===1){if(A.id===0){if(A.sgCour)d*=1.5;else if(A.sgGak)d*=1.25;}
+  if(A&&A.team===1){if(b.isBoss&&SG_RB[A.skill])d*=SG_RB[A.skill][0];if(A.id===0){if(A.sgCour)d*=1.5;else if(A.sgGak)d*=1.25;}
     if(sg&&b===sg.b&&A.sgUl>0){d*=1.25;if(A.sgBolt)sgBoltUse(A);}}
   if(sg&&b===sg.b&&sg.bufT>0)d/=1.1;return d;}
 function sgHurtCap(b,d){if(!raidMode)return d;
